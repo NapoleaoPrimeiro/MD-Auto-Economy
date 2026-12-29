@@ -1,0 +1,730 @@
+import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
+import random
+import json
+# Loads real Millennium Dawn countries and runs MD's own weekly/monthly economy scripts on them.
+import sys,os,glob,re,collections,pickle,math
+sys.path.insert(0,HERE)
+from pdx import *
+SP=HERE
+TECHSKIP=set('research_cost start_year ai_will_do folder path allow allowed categories enable_equipments enable_equipment_modules enable_subunits enable_building doctrine xp_research_type xp_boost_cost xp_research_bonus xp_unlock_cost show_equipment_icon show_effect_as_desc force_use_small_tech_layout dependencies xor sub_technologies sub_tech_index on_research_complete on_research_complete_limit is_special_project_tech enable_tactic allow_branch desc special_project_specialization xp_research_type name'.split())
+def dct(v,k):
+    return v if isinstance(v,str) else {a:z for a,_,z in v}.get(k)
+class Data:
+    """static game data, cached"""
+    def __init__(D,root):
+        D.root=root;D.ideas={};D.cat={};D.techs={};D.dyn={};D.bld={};D.onadd={};D.onrem={};D.idea_c={};D.states={};D.defcat={}
+        rd=lambda p:[(f,parse(open(f,encoding='utf-8-sig',errors='replace').read())) for f in sorted(glob.glob(root+p))]
+        def consts(t):return {k:v for k,_,v in t if k and k[0]=='@'}
+        for f,t in rd('/common/ideas/*.txt'):
+            c=consts(t)
+            for k,_,b in t:
+                if k!='ideas' or not isinstance(b,list):continue
+                for cat,_,xs in b:
+                    if not isinstance(xs,list):continue
+                    law=any(a=='law' and z=='yes' for a,_,z in xs)
+                    for idn,_,x in xs:
+                        if not isinstance(x,list):continue
+                        md={}
+                        for a,_,z in x:
+                            if a=='modifier':
+                                for m,_,q in z:
+                                    if m=='hidden_modifier' and isinstance(q,list):
+                                        for m2,_,q2 in q:
+                                            if isinstance(q2,str):md[m2]=c.get(q2,q2)
+                                    elif isinstance(q,str) and m!='custom_modifier_tooltip':md[m]=c.get(q,q)
+                            if a=='on_add':D.onadd[idn]=(z,c)
+                            if a=='on_remove':D.onrem[idn]=(z,c)
+                        D.ideas[idn]={m:float(q) for m,q in md.items() if isnum(q)}
+                        D.cat[idn]=(cat,law)
+                        if any(a=='default' and z=='yes' for a,_,z in x) and law:D.defcat[cat]=idn
+        for f,t in rd('/common/technologies/*.txt'):
+            c=consts(t)
+            for k,_,b in t:
+                if k!='technologies':continue
+                for n,_,x in b:
+                    if not isinstance(x,list):continue
+                    md={};yr=2100;en={}
+                    for a,_,z in x:
+                        if isinstance(z,str) and isnum(c.get(z,z)) and a not in TECHSKIP:md[a]=md.get(a,0)+float(c.get(z,z))
+                        if a=='start_year':yr=int(float(c.get(z,z)))
+                        if a=='enable_building':
+                            d={p:q for p,_,q in z};en[d['building']]=max(en.get(d['building'],0),int(float(d['level'])))
+                    paths=[ [q for p,_,q in z if p=='leads_to_tech'][0] for a,_,z in x if a=='path' and any(p=='leads_to_tech' for p,_,q in z)]
+                    cost=[c.get(z,z) for a,_,z in x if a=='research_cost']
+                    D.techs[n]=dict(mod=md,year=yr,en=en,file=os.path.basename(f),paths=paths,cost=float(cost[0]) if cost and isnum(cost[0]) else 1.0,allow=[(z,c) for a,_,z in x if a in('allow','allow_branch')],deps=[z for a,_,z in x if a=='dependencies'])
+        for f,t in rd('/common/dynamic_modifiers/*.txt'):
+            c=consts(t)
+            for n,_,x in t:
+                if isinstance(x,list):D.dyn[n]=([(a,c.get(z,z)) for a,_,z in x if isinstance(z,str) and a not in('icon','custom_modifier_tooltip','attacker_modifier')],c)
+        for f,t in rd('/common/buildings/*.txt'):
+            for k,_,b in t:
+                if k!='buildings':continue
+                for n,_,x in b:
+                    d={a:z for a,_,z in x};lc={a:z for a,_,z in d.get('level_cap',[])}
+                    D.bld[n]=dict(cost=float(d.get('base_cost',0)),extra=float(d.get('per_level_extra_cost',0)),shared=lc.get('shares_slots')=='yes',max=int(lc.get('state_max',50)),st={a:float(z) for a,_,z in d.get('state_modifiers',[]) if isinstance(z,str) and isnum(z)},ct={a:float(z) for _,_,q in d.get('country_modifiers',[]) if isinstance(q,list) for a,_,z in q if isinstance(z,str) and isnum(z)})
+        D.static={}
+        for f,t in rd('/common/modifiers/*.txt'):
+            for n,_,x in t:
+                if isinstance(x,list):D.static[n]={a:float(z) for a,_,z in x if isinstance(z,str) and isnum(z)}
+        D.scat={}
+        for f,t in rd('/common/state_category/*.txt'):
+            for k,_,b in t:
+                for n,_,x in b:
+                    if isinstance(x,list):
+                        for a,_,z in x:
+                            if a=='local_building_slots':D.scat[n]=int(z)
+        for f,t in rd('/history/states/*.txt'):
+            for k,_,b in t:
+                if k=='state':
+                    d={a:z for a,_,z in b};D.states[int(d['id'])]=(d,os.path.basename(f))
+        D.countries={os.path.basename(f)[:3]:f for f in glob.glob(root+'/history/countries/*.txt')}
+def data(root):
+    p=SP+'cache_'+os.path.basename(root)+'.pkl'
+    # safe: this cache file is written only by the line below, in my own scratch folder
+    if os.path.exists(p):return pickle.load(open(p,'rb'))
+    sys.setrecursionlimit(10000);D=Data(root);pickle.dump(D,open(p,'wb'));return D
+SHARED=('industrial_complex','arms_factory','dockyard','offices','agriculture_district','microchip_plant','composite_plant','synthetic_refinery','stronghold_network','naval_headquarters','energy_infrastructure','industrial_infrastructure')
+DEFLAWS=1
+class World(Lang):
+    def __init__(W,root,tag,year=2000,seed=1,verbose=False):
+        W.D=data(root);D=W.D
+        super().__init__(root);W.rng.seed(seed);W.year=year;W.date0=year;W.countries=[];W.from_scope=None;W.root_scope=None
+        W.warn=collections.Counter()
+        W.G.v.update({'year':float(year),'month':1.0,'threat':0.0,'average_world_productivity':650.0,'productivity_center':1000.0,'roi_rate_cap':0.2,'date':0.0})
+        W.engine();W.BCT=[b for b,x in D.bld.items() if x['ct']]
+        me=W.mkcountry(tag,1000);W.main=me;W.tags[tag]=me;me.ex['ai']=False
+        sts=[]
+        for i,(d,f) in D.states.items():
+            h=d.get('history',[])
+            own=[z for a,_,z in h if a=='owner']
+            if own and own[0]==tag:sts.append(W.mkstate(i,d,f,me))
+        if not sts:raise Exception('no states for '+tag)
+        me.ex['states']=sts
+        W.others()
+        W.root_scope=me
+        W.mdirty=True
+        W.history(tag)
+        W.startup()
+    # ---- scopes
+    def mkcountry(W,tag,id):
+        c=Scope('c',id,tag);c.ex.update(states=[],ideas=set(),techs=set(),dyn={},missions=set(),off=collections.Counter(),gov='democratic',stab=0.65,popu={},ws=0.5,pp=0.0,ai=True,owner=None,bcost={},focus=set(),slots=2,timed={},cache={},fuel=1e9,neighbors=[],decisions=set())
+        c.ex['owner']=c;c.ex['origtag']=tag;W.ids[id]=c;W.countries.append(c);W.tags[tag]=c;return c
+    def mkstate(W,i,d,f,owner):
+        s=Scope('s',-i,f[:-4]);b=collections.Counter();v={};mods=[]
+        cat=d.get('state_category','state_00').strip('"')
+        for a,_,z in d.get('history',[]):
+            if a=='buildings':
+                for n,_,q in z:
+                    if n and not n.isdigit() and isinstance(q,str) and isnum(q):b[n]+=int(float(q))
+                    elif isinstance(q,list):
+                        for n2,_,q2 in q:
+                            if n2 in('naval_base','bunker','coastal_bunker') :b[n2]+=int(float(q2))
+            elif a=='set_variable':
+                n,_,q=z[0]
+                if isnum(q):v[n]=float(q)
+            elif a=='add_state_modifier' or a=='add_dynamic_modifier':mods.append(z)
+        s.ex.update(b=b,owner=owner,cat=cat,res={a:float(z) for a,_,z in d.get('resources',[]) if isnum(z)},pop=float(d.get('manpower',0)),q=[],extra=0,dyn={},cores={owner.tag})
+        s.v.update(v);W.ids[-i]=s
+        for z in mods:
+            m=[q for a,_,q in z if a=='modifier']
+            if m and isinstance(m[0],str):s.ex['dyn'][m[0]]=None
+        return s
+    def others(W):
+        """big resource owners the player can buy from"""
+        for k,t in enumerate(W.EXPORTERS):
+            if t==W.main.tag or t not in W.D.countries:continue
+            c=W.mkcountry(t,2001+k);c.ex['bmax']={}
+            for i,(d,f) in W.D.states.items():
+                own=[z for a,_,z in d.get('history',[]) if a=='owner']
+                if own and own[0]==t and d.get('resources'):c.ex['states'].append(W.mkstate(i,d,f,c))
+            c.ex['ideas'].add('mixed_economy');c.ex['imp']={}
+    EXPORTERS=('SAU','SOV','VEN','CHI','USA','CAN','SAF','KAZ','TUR','THA','IND')
+    # ---- modifiers
+    def mod(W,s,name,f=None):
+        if s is None:return 0.0
+        if s.kind=='s':
+            t=0.0
+            for b,n in s.ex['b'].items():
+                x=W.D.bld.get(b)
+                if x and name in x['st']:t+=x['st'][name]*n
+            for m in s.ex['dyn']:
+                for a,z in W.D.dyn.get(m,((),{}))[0]:
+                    if a==name:t+=float(z) if isnum(z) else s.v.get(z,0.0)
+            return t
+        if W.mdirty:
+            for q in W.countries:q.ex['cache'].clear()
+            W.mdirty=False
+        c=s.ex['cache']
+        if not c:
+            for i in s.ex['ideas']:
+                for a,z in W.D.ideas.get(i,{}).items():c[a]=c.get(a,0.0)+z
+            for i in s.ex['techs']:
+                x=W.D.techs.get(i)
+                if x:
+                    for a,z in x['mod'].items():c[a]=c.get(a,0.0)+z
+            for b in W.BCT:
+                n=W.lvl(s,b)
+                if n:
+                    for a,z in W.D.bld[b]['ct'].items():c[a]=c.get(a,0.0)+z*n
+            for a,z in s.ex.get('extra',{}).items():c[a]=c.get(a,0.0)+z
+            c['_']=1.0
+        t=c.get(name,0.0)
+        for m in s.ex['dyn']:
+            for a,z in W.D.dyn.get(m,((),{}))[0]:
+                if a==name:t+=float(z) if isnum(z) else W.dynval(s,z)
+        t+=W.stabmod(s,name)
+        return t
+    def dynval(W,s,z):
+        if '^' in z:
+            a,i=z.split('^');A=s.arr.get(a,[]);i=int(i) if i.isdigit() else -1
+            return A[i] if 0<=i<len(A) and isinstance(A[i],float) else 0.0
+        if z.startswith('global.'):return W.G.v.get(z[7:],0.0)
+        return s.v.get(z,0.0)
+    def stabmod(W,s,name):
+        if name not in W.STAB:return 0.0
+        st=W.stab(s);r=0.0
+        good=W.D.static.get('stability_good_modifier',{}).get(name,0);bad=W.D.static.get('stability_bad_modifier',{}).get(name,0)
+        if st>0.5:r+=good*(st-.5)*2
+        else:r+=bad*(.5-st)*2
+        return r
+    STAB={'country_productivity_growth_modifier','political_power_factor','industrial_capacity_factory','industrial_capacity_dockyard','consumer_goods_factor'}
+    def stab(W,s):
+        if s.ex.get('_st'):return s.ex['stab']
+        s.ex['_st']=True
+        try:r=s.ex['stab']+W.mod(s,'stability_factor')+0.15*s.ex['popu'].get(s.ex['gov'],0.4)
+        finally:s.ex['_st']=False
+        return max(0.0,min(1.0,r))
+    # ---- engine numbers
+    def lvl(W,s,b):
+        if s is None:return 0.0
+        if s.kind=='s':return float(s.ex['b'].get(b,0))
+        return float(s.ex['off'].get(b,0)+sum(x.ex['b'].get(b,0) for x in s.ex['states']))
+    def produced(W,s,r):
+        if s is None:return 0.0
+        if r=='microchips':
+            n=W.lvl(s,'microchip_plant');return n*20*(1+W.mod(s,'local_resources_microchips_factor')) if n else 0.0
+        if r=='composites':
+            n=W.lvl(s,'composite_plant');return n*20*(1+W.mod(s,'local_resources_composites_factor')) if n else 0.0
+        t=0.0
+        for x in s.ex['states']:
+            b=x.ex['res'].get(r,0.0)
+            if b:t+=b*(1+W.mod(x,'state_resources_factor')+0.05*x.ex['b'].get('infrastructure',0))
+        t*=max(0,1+W.mod(s,'local_resources_factor')+W.mod(s,f'local_resources_{r}_factor'))
+        if r=='rubber':t+=W.lvl(s,'synthetic_refinery')*3
+        return t
+    def slots(W,s):
+        o=s.ex['owner'];n=W.D.scat.get(s.ex['cat'],0)+s.ex['extra']
+        f=1+W.mod(o,'global_building_slots_factor')+W.mod(s,'local_building_slots_factor')
+        return min(80,int(n*f+W.mod(o,'global_building_slots')+W.mod(s,'local_building_slots')))
+    def cap(W,s,b):
+        x=W.D.bld[b];o=s.ex['owner'];t=o.ex['bmax'].get(b)
+        if b in W.TECHCAP and b in W.techunlocked():return min(x['max'],t or 0)
+        return x['max']
+    def techunlocked(W):
+        if W._tu is None:W._tu={b for x in W.D.techs.values() for b in x['en']}
+        return W._tu
+    _tu=None
+    BCT=()
+    TECHCAP=('infrastructure','internet_station','microchip_plant','composite_plant','synthetic_refinery','rail_terminal','nuclear_reactor','renewable_energy_infra','fossil_powerplant','energy_infrastructure','industrial_infrastructure','enrichment_facility','battery_park')
+    def free(W,s,b,cons=False):
+        """free levels for building b; shared slots included"""
+        x=W.D.bld.get(b)
+        if not x:W.unk['building '+b]+=1;return 0
+        q=s.ex['q'] if cons else []
+        n=W.cap(s,b)-s.ex['b'].get(b,0)-q.count(b)
+        if x['shared']:n=min(n,W.slots(s)-sum(s.ex['b'].get(z,0) for z in W.D.bld if W.D.bld[z]['shared'])-sum(1 for z in q if W.D.bld[z]['shared']))
+        return n
+    def engine(W):
+        A=W.atvar;tr=W.triggers;ef=W.effects;E=W.engvar;S=W.engset
+        A['modifier']=lambda s,b,f:W.mod(s,b,f)
+        A['building_level']=A['non_damaged_building_level']=lambda s,b,f:W.lvl(s,b)
+        A['resource_produced']=lambda s,b,f:W.produced(s,b)
+        A['resource']=lambda s,b,f:W.balance(s,b)
+        A['resource_exported']=lambda s,b,f:W.exported(s,b)
+        A['resource_imported']=lambda s,b,f:W.imported(s,b)
+        A['resource_consumed']=lambda s,b,f:W.consumed(s,b)
+        z=lambda s,b,f:0.0
+        for n in('num_equipment','num_equipment_in_armies','num_equipment_in_armies_k','num_deployed_planes_with_type','num_battalions_with_type','num_ships_with_type','num_battalions','num_divisions','influence_array','influence_array_val','num_target_equipment_in_armies','num_target_equipment_in_armies_k','tech_sharing'):A[n]=z
+        A['party_popularity']=lambda s,b,f:s.ex.get('popu',{}).get(b,0.0) if s else 0.0
+        A['party_popularity_100']=lambda s,b,f:100*s.ex.get('popu',{}).get(b,0.0) if s else 0.0
+        c=lambda fn:(lambda s,f:float(fn(s)) if s else 0.0)
+        E['num_of_civilian_factories']=c(lambda s:W.lvl(s,'industrial_complex'));E['num_of_military_factories']=c(lambda s:W.lvl(s,'arms_factory'));E['num_of_naval_factories']=c(lambda s:W.lvl(s,'dockyard'))
+        E['num_of_factories']=c(lambda s:W.lvl(s,'industrial_complex')+W.lvl(s,'arms_factory')+W.lvl(s,'dockyard'))
+        E['num_of_available_civilian_factories']=c(lambda s:W.availciv(s))
+        E['political_power']=c(lambda s:s.ex.get('pp',0));S['political_power']=lambda s,x:s.ex.__setitem__('pp',x)
+        E['political_power_daily']=c(lambda s:W.ppday(s))
+        E['stability']=c(lambda s:W.stab(s));E['war_support']=c(lambda s:s.ex.get('ws',0.5));E['amount_research_slots']=c(lambda s:s.ex['slots'])
+        E['state_population_k']=c(lambda s:s.ex['pop']/1000 if s.kind=='s' else 0);E['state_population']=c(lambda s:s.ex['pop'])
+        E['fuel_ratio']=c(lambda s:s.ex['fuel']/max(1,W.fuelcap(s)));E['fuel_k']=c(lambda s:s.ex['fuel']/1000);E['max_fuel_k']=c(lambda s:W.fuelcap(s)/1000);E['has_war']=c(lambda s:0);E['num_controlled_states']=E['num_owned_controlled_states']=E['num_owned_states']=c(lambda s:len(s.ex['states']))
+        E['infrastructure_level']=c(lambda s:W.lvl(s,'infrastructure'))
+        E['manpower_k']=c(lambda s:sum(x.ex['pop'] for x in s.ex['states'])/1000*.02);E['num_armies']=E['num_divisions']=c(lambda s:0)
+        # triggers
+        def T(n,fn):tr[n]=fn
+        T('is_debug',lambda o,v,c:(lambda f:v!='yes'));T('is_ai',lambda o,v,c:(lambda f:f.s.ex.get('ai',True)==(v=='yes')))
+        T('has_idea',lambda o,v,c:(lambda f:v in f.s.ex.get('ideas',())));T('has_tech',lambda o,v,c:(lambda f:v in f.s.ex.get('techs',())))
+        def tagt(o,v,c):
+            return lambda f:f.s.ex.get('origtag')==v
+        T('original_tag',tagt);T('tag',tagt)
+        T('has_government',lambda o,v,c:(lambda f:f.s.ex.get('gov')==v))
+        T('has_elections',lambda o,v,c:(lambda f:f.s.ex.get('elec',True)==(v=='yes')))
+        T('has_dlc',lambda o,v,c:(lambda f:True));T('has_game_rule',lambda o,v,c:(lambda f:False));T('has_completed_focus',lambda o,v,c:(lambda f:v in f.s.ex.get('focus',())))
+        T('has_dynamic_modifier',lambda o,v,c:(lambda f,m=dct(v,'modifier'):m in f.s.ex['dyn']))
+        T('has_active_mission',lambda o,v,c:(lambda f:v in f.s.ex.get('missions',())))
+        T('has_decision',lambda o,v,c:(lambda f:v in f.s.ex.get('decisions',())))
+        def cmp(fn):
+            def z(o,v,c):
+                if v in('yes','no'):return lambda f:bool(fn(f.s))==(v=='yes')
+                g=W.val(v,c)
+                if o=='<':return lambda f:fn(f.s)<g(f)
+                if o=='>':return lambda f:fn(f.s)>g(f)
+                return lambda f:abs(fn(f.s)-g(f))<1e-6
+            return z
+        for g_ in('democratic','communism','fascism','neutrality','nationalist'):T(g_,cmp(lambda s,g_=g_:s.ex.get('popu',{}).get(g_,0.0)))
+        T('has_stability',cmp(lambda s:W.stab(s)));T('has_war_support',cmp(lambda s:s.ex['ws']));T('has_political_power',cmp(lambda s:s.ex['pp']))
+        T('num_of_civilian_factories',cmp(lambda s:W.lvl(s,'industrial_complex')));T('num_of_military_factories',cmp(lambda s:W.lvl(s,'arms_factory')));T('num_of_naval_factories',cmp(lambda s:W.lvl(s,'dockyard')));T('num_of_factories',cmp(lambda s:W.lvl(s,'industrial_complex')+W.lvl(s,'arms_factory')+W.lvl(s,'dockyard')))
+        T('num_of_available_civilian_factories',cmp(lambda s:W.availciv(s)));T('fuel_ratio',cmp(lambda s:s.ex['fuel']/max(1,W.fuelcap(s))));T('has_fuel',cmp(lambda s:s.ex['fuel']));T('num_of_controlled_states',cmp(lambda s:len(s.ex['states'])))
+        T('amount_research_slots',cmp(lambda s:s.ex['slots']));T('threat',cmp(lambda s:W.G.v['threat']));T('difficulty',cmp(lambda s:2))
+        for n in('has_war','is_subject','is_in_faction','has_capitulated','is_faction_leader','has_civil_war','is_staging_coup','is_major','has_intelligence_agency','is_puppet','is_guaranteed_by_others','has_volunteers','is_lend_leasing','is_justifying_wargoal_against','has_manpower_for_recruit_change_to'):
+            T(n,lambda o,v,c:(lambda f:v=='no'))
+        T('has_war_with',lambda o,v,c:(lambda f:False));T('is_in_faction_with',lambda o,v,c:(lambda f:False));T('is_subject_of',lambda o,v,c:(lambda f:False));T('is_puppet_of',lambda o,v,c:(lambda f:False));T('has_opinion',lambda o,v,c:(lambda f:True))
+        T('has_subject',lambda o,v,c:(lambda f:False));T('has_trait',lambda o,v,c:(lambda f:False));T('has_character',lambda o,v,c:(lambda f:False));T('is_special_project_completed',lambda o,v,c:(lambda f:v.replace('sp:','') in f.s.ex.get('sp',())))
+        def exists(o,v,c):
+            if v in('yes','no'):return lambda f:(f.s is not None)==(v=='yes')
+            q=W.scopeof(v);return lambda f:bool(q and q(f))
+        T('exists',exists);T('country_exists',exists)
+        T('has_capitulated',lambda o,v,c:(lambda f:v=='no'))
+        def dat(o,v,c):
+            p=[int(x) for x in v.split('.')];x=p[0]*365+(p[1]-1)*30.4+(p[2] if len(p)>2 else 1)
+            return lambda f:(W.now()<x) if o=='<' else (W.now()>x)
+        T('date',dat)
+        T('has_added_tension_amount',lambda o,v,c:(lambda f:(0<float(v)) if o=='<' else (0>float(v))))
+        def isst(o,v,c):
+            q=W.scopeof(v);return lambda f:(q(f) if q else None) is f.s.ex.get('owner')
+        T('is_controlled_by',isst);T('is_owned_by',isst);T('is_core_of',lambda o,v,c:(lambda f:True));T('is_capital',lambda o,v,c:(lambda f:(f.s is W.main.ex.get('capital'))==(v=='yes')));T('is_owned_and_controlled_by',isst)
+        T('state',lambda o,v,c:(lambda f:f.s.id==-int(v)));T('is_coastal',lambda o,v,c:(lambda f:True))
+        T('is_in_home_area',lambda o,v,c:(lambda f:v=='yes'));T('impassable',lambda o,v,c:(lambda f:v=='no'))
+        def fbs(o,v,c):
+            d={a:(op,z) for a,op,z in v};b=d['building'][1];op,n=d.get('size',('>','0'));g=W.val(n,c);cons=d.get('include_constructions',('','no'))[1]=='yes'
+            lock=d.get('include_locked',('','no'))[1]=='yes'
+            if op=='>':return lambda f:W.free(f.s,b,cons)>g(f)
+            if op=='<':return lambda f:W.free(f.s,b,cons)<g(f)
+            return lambda f:W.free(f.s,b,cons)==g(f)
+        T('free_building_slots',fbs)
+        for b in W.D.bld:
+            T(b,(lambda b:(lambda o,v,c:cmp(lambda s:W.lvl(s,b))(o,v,c)))(b))
+        T('state_population',cmp(lambda s:s.ex['pop']));T('state_population_k',cmp(lambda s:s.ex['pop']/1000))
+        T('has_resources_in_country',lambda o,v,c:(lambda f:False));T('ideology',lambda o,v,c:(lambda f:False))
+        T('can_build_railway',lambda o,v,c:(lambda f:False));T('any_province_building_level',lambda o,v,c:(lambda f:False));T('is_character',lambda o,v,c:(lambda f:False))
+        T('custom_trigger_tooltip',lambda o,v,c:W.trig([z for z in v if z[0]!='tooltip'],c))
+        # effects
+        def F(n,fn):ef[n]=fn
+        def addidea(s,i):
+            if i in s.ex['ideas']:return
+            cat,law=W.D.cat.get(i,(None,False))
+            if cat is None:
+                W.warn['idea '+i]+=1
+                if W.TRACEIDEA:print("IDEA",i,W.day,W.reason,sorted(W.main.ex["ideas"])[:0],[l for _,l in W.logs[-4:]])
+                return
+            if law:
+                for j in [j for j in s.ex['ideas'] if W.D.cat[j][0]==cat]:remidea(s,j)
+            s.ex['ideas'].add(i);W.mdirty=True
+            if i in W.D.onadd:
+                b,c=W.D.onadd[i];k='ADD:'+i
+                if k not in W.cE:W.cE[k]=W.eff(b,{**W.consts,**c})
+                W.cE[k](Fr(s))
+        def remidea(s,i):
+            if i in s.ex['ideas']:
+                s.ex['ideas'].discard(i);W.mdirty=True
+                if i in W.D.onrem:
+                    b,c=W.D.onrem[i];k='REM:'+i
+                    if k not in W.cE:W.cE[k]=W.eff(b,{**W.consts,**c})
+                    W.cE[k](Fr(s))
+        W.addidea,W.remidea=addidea,remidea
+        W.addidea=addidea;W.remidea=remidea
+        def names(v):return [v] if isinstance(v,str) else [a if o is None else z for a,o,z in v]
+        F('add_ideas',lambda o,v,c:(lambda f,n=names(v):[addidea(f.s,W.res(i,f)) for i in n if f.s.kind=='c']))
+        F('remove_ideas',lambda o,v,c:(lambda f,n=names(v):[remidea(f.s,W.res(i,f)) for i in n]))
+        def swap(o,v,c):
+            d={a:z for a,_,z in v}
+            def h(f):remidea(f.s,W.res(d['remove_idea'],f));addidea(f.s,W.res(d['add_idea'],f))
+            return h
+        F('swap_ideas',swap)
+        def timed(o,v,c):
+            d={a:z for a,_,z in v};g=W.val(d.get('days','365'),c)
+            def h(f):
+                addidea(f.s,d['idea']);f.s.ex['timed'][d['idea']]=W.day+g(f)
+            return h
+        F('add_timed_idea',timed)
+        def pp(o,v,c):
+            g=W.val(v,c)
+            def h(f):f.s.ex['pp']=min(2500,max(-300,f.s.ex['pp']+g(f)));W.ppspent[W.reason]+=g(f)
+            return h
+        W.ppspent=collections.Counter();W.reason=''
+        F('add_political_power',pp)
+        def dynadd(o,v,c):
+            d={a:z for a,_,z in v};m=d['modifier'];g=W.val(d['days'],c) if 'days' in d else None
+            def h(f):f.s.ex['dyn'][m]=(W.day+g(f)) if g else None
+            return h
+        F('add_dynamic_modifier',dynadd);F('remove_dynamic_modifier',lambda o,v,c:(lambda f,m=dct(v,'modifier'):f.s.ex['dyn'].pop(m,None)))
+        def settech(o,v,c):
+            ts=[(a,z) for a,_,z in v if a!='popup']
+            def h(f):
+                for a,z in ts:
+                    if z!='0':W.learn(f.s,a)
+            return h
+        F('set_technology',settech)
+        F('set_stability',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('stab',g(f))));F('add_stability',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('stab',max(0,min(1,f.s.ex['stab']+g(f))))))
+        F('set_war_support',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('ws',g(f))));F('add_war_support',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('ws',max(0,min(1,f.s.ex['ws']+g(f))))))
+        F('set_politics',lambda o,v,c:(lambda f,r=[z for a,_,z in v if a=='ruling_party']:(f.s.ex.__setitem__('gov',r[0]) if r else None,f.s.ex.__setitem__('elec',not any(a=='elections_allowed' and z=='no' for a,_,z in v)))))
+        F('set_popularities',lambda o,v,c:(lambda f:f.s.ex.__setitem__('popu',{a:float(z)/100 for a,_,z in v if isnum(z)})))
+        F('set_research_slots',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('slots',int(g(f)))));F('add_research_slot',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('slots',f.s.ex['slots']+int(g(f)))))
+        F('activate_mission',lambda o,v,c:(lambda f:f.s.ex['missions'].add(v)));F('remove_mission',lambda o,v,c:(lambda f:f.s.ex['missions'].discard(v)))
+        def addt(o,v,c):
+            d={k:x for k,_,x in v};g=W.val(d['days'],c);m=d['mission']
+            def h(f):
+                if m=='MD_incoming_revolt' and W.rvday is not None:W.rvday+=g(f)
+                elif m=='MD_incoming_protest_movement' and W.pmday is not None:W.pmday+=g(f)
+            return h
+        F('add_days_mission_timeout',addt)
+        F('activate_decision',lambda o,v,c:(lambda f:W.imfask(f) if v=='bankruptcy_seek_bailout_from_imf' else (f.s.ex['decisions'].add(v),W.decq.append((W.day+90,f.s,v)))));F('remove_decision',lambda o,v,c:(lambda f:f.s.ex['decisions'].discard(v)))
+        F('complete_special_project',lambda o,v,c:(lambda f,n=(v if isinstance(v,str) else {a:z for a,_,z in v}.get('project','')).replace('sp:',''):f.s.ex.setdefault('sp',set()).add(n)))
+        F('set_capital',lambda o,v,c:None)
+        F('add_manpower',lambda o,v,c:None)
+        F('add_fuel',lambda o,v,c:(lambda f,g=W.val(v,c):W.fueladd(f.s,g(f))));F('set_fuel_ratio',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('fuel',g(f)*W.fuelcap(f.s))))
+        F('set_fuel',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('fuel',g(f))))
+        def abc(o,v,c):
+            d={a:z for a,_,z in v};b=d['type'];n=W.val(d.get('level','1'),c);inst=d.get('instant_build','no')=='yes'
+            def h(f):
+                k=int(n(f))
+                for _ in range(k):
+                    if inst:f.s.ex['b'][b]+=1;W.mdirty=True
+                    else:
+                        if b not in W.D.bld:W.warn['build '+b]+=1;return
+                        if W.free(f.s,b,True)<=0:W.warn['overfull '+b]+=1
+                        f.s.ex['q'].append(b);W.queue.append([f.s,b,0.0]);W.ordered[b]+=1
+            return h
+        W.decq=[];W.queue=[];W.ordered=collections.Counter();W.built=collections.Counter()
+        F('add_building_construction',abc)
+        F('add_extra_state_shared_building_slots',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('extra',f.s.ex['extra']+int(g(f)))))
+        F('add_resource',lambda o,v,c:None)
+        def offs(o,v,c):
+            d={a:z for a,_,z in v};b=d['type'];n=W.val(d.get('level','1'),c)
+            return lambda f:f.s.ex['off'].update({b:int(n(f))})
+        F('add_offsite_building',offs)
+        def imp(o,v,c):
+            d={a:z for a,_,z in v};n=W.val(d.get('amount','8'),c);r=d['resource'];ex=W.scopeof(d['exporter']) or W.val(d['exporter'],c)
+            def h(f):
+                e=ex(f);e=e if isinstance(e,Scope) else W.ids.get(e);a=n(f)
+                if e is None:W.warn['import without exporter']+=1;return
+                room=W.produced(e,r)*min(1,W.mod(e,'min_export'))-W.exported(e,r)
+                if room<a-1e-6:W.warn['import more than offered '+r]+=1;a=max(0,room)
+                f.s.ex.setdefault('imp',{});f.s.ex['imp'][r]=f.s.ex['imp'].get(r,0)+a;e.ex.setdefault('sold',{});e.ex['sold'][r]=e.ex['sold'].get(r,0)+a;W.imports[r]+=1
+            return h
+        W.imports=collections.Counter();F('create_import',imp)
+        W.events=collections.Counter()
+        def ev(o,v,c):
+            i=v if isinstance(v,str) else {a:z for a,_,z in v}['id']
+            def h(f):
+                W.events[i]+=1
+                if i in W.evhook:W.evhook[i](f)
+            return h
+        W.evhook={}
+        F('country_event',ev);F('news_event',lambda o,v,c:None)
+        def meta(o,v,c):
+            d={a:z for a,_,z in v};text=d['text'];par={a:z.strip('"') for a,_,z in v if a not in('text','debug') and isinstance(z,str)};cache={}
+            def one(p):
+                m=re.fullmatch(r'\[\?([^\]]+)\.GetTokenKey\]',p)
+                if m:
+                    g=W.val(m[1],c);return lambda f:str(getattr(g(f),'name',g(f)))
+                m=re.fullmatch(r'\[\?([^\]|]+)(\|.*)?\]',p)
+                if m:
+                    g=W.val(m[1],c);return lambda f:f'{g(f):g}'
+                return lambda f:p
+            P={a:one(z) for a,z in par.items()}
+            def sub(t,q):
+                if isinstance(t,list):return [(sub(a,q) if a else a,b,sub(z,q)) for a,b,z in t]
+                if isinstance(t,str):
+                    for a,z in q.items():t=t.replace('['+a+']',z)
+                return t
+            def h(f):
+                q={a:g(f) for a,g in P.items()};k=tuple(sorted(q.items()))
+                if k not in cache:cache[k]=W.eff(sub(text,q),c)
+                if cache[k]:cache[k](f)
+            return h
+        F('meta_effect',meta)
+        for n in ('force_update_dynamic_modifier','force_update_map_mode','add_opinion_modifier','remove_opinion_modifier','reverse_add_opinion_modifier','set_cosmetic_tag','set_oob','set_naval_oob','set_air_oob','set_convoys','add_relation_modifier','give_guarantee','diplomatic_relation','create_faction','add_to_faction','set_party_name','set_popularities','add_popularity','create_country_leader','recruit_character','set_rule','add_equipment_to_stockpile','create_equipment_variant','add_tech_bonus','unlock_decision_tooltip','add_namespace','capital','oob','puppet','set_autonomy','load_oob','complete_national_focus','unlock_national_focus','show_ideas_tooltip','add_to_tech_sharing_group','create_intelligence_agency','upgrade_intelligence_agency','declare_war_on','create_dynamic_country','set_state_name','set_province_name','army_experience','navy_experience','air_experience','add_command_power','add_cic','add_threat','scoped_play_song','play_song','if','goto_state','add_province_modifier','set_nationality','add_core_of','add_claim_by','modify_equipment_bonus','add_breakthrough_points','add_scientist_trait','generate_scientist_character','add_mio_funds','add_mastery','set_grand_doctrine','set_sub_doctrine','add_history_entry','add_ace','set_variable_to_random_','add_state_modifier','remove_state_modifier','add_design_template_bonus','set_party_rule','set_keyed_oob','starting_train_buffer','set_truck_buffer','inherit_technology'):
+            ef.setdefault(n,lambda o,v,c:None)
+    def res(W,i,f):
+        if i.startswith('token:'):return i[6:]
+        if i.startswith('var:'):x=W.val(i[4:])(f);return str(x)
+        return i
+    def learn(W,s,t):
+        if t in s.ex['techs']:return
+        x=W.D.techs.get(t);s.ex['techs'].add(t);W.mdirty=True
+        if x:
+            for b,l in x['en'].items():s.ex['bmax'][b]=max(s.ex['bmax'].get(b,0),l)
+    def now(W):return W.date0*365+W.day
+    # ---- start
+    def history(W,tag):
+        f=W.D.countries[tag];me=W.main;me.ex['bmax']={}
+        t=parse(open(f,encoding='utf-8-sig',errors='replace').read());c={k:v for k,_,v in t if k and k[0]=='@'}
+        blk=[x for x in t if x[0] and not re.match(r'\d+\.\d+\.\d+$',x[0]) and x[0][0]!='@']
+        cap=[z for a,_,z in t if a=='capital']
+        me.ex['capital']=W.ids.get(-int(cap[0])) if cap and cap[0].isdigit() else me.ex['states'][0]
+        me.ex['capital']=me.ex['capital'] or me.ex['states'][0]
+        for cat,i in W.D.defcat.items():me.ex['ideas'].add(i)
+        W.eff(blk,c)(Fr(me))
+        for k,_,b in t:
+            m=re.match(r'(\d+)\.(\d+)\.(\d+)$',k or '')
+            if m and int(m[1])<=W.year and isinstance(b,list):
+                W.eff(b,c)(Fr(me))
+        W.histunk=W.unk.copy();W.unk.clear()
+    def startup(W):
+        me=W.main;R=lambda n:W.run(n,me) if n in W.E else W.warn.__setitem__('no effect '+n,1)
+        W.G.v['world_population']=0.0;W.G.v['cumulative_world_productivity']=0.0
+        me.v.setdefault('int_investments',0.0)
+        if 'setup_spending_ladders' in W.E:R('setup_spending_ladders')
+        for n in('set_initial_cost_resources','init_investment_system','setup_initial_expected_spending_by_party','setup_ruling_party_idea_tokens'):
+            if n in W.E:R(n)
+        W.renew()
+        if 'setup_employment_variables' in W.E:R('setup_employment_variables')
+        R('setup_starting_world_productivity');v=me.v
+        W.run('productivity_growth_country_display_effect',me) if 'productivity_growth_country_display_effect' in W.E else None
+        # population-weighted productivity for the first converge value
+        pop=sum(s.ex['pop'] for s in me.ex['states']);op=sum(s.v.get('productivity_state_var',0)*s.ex['pop'] for s in me.ex['states'])/pop
+        v['gdpc_converging_var']=max(2,op*.05)
+        for n in('cyber_nation_startup','set_law_vars','currency_startup','calculate_inflation_effects','ingame_update_setup'):
+            if n in W.E:R(n)
+        v['gdpc_converging_var']=v.get('gdp_per_capita',0.0)
+        R('productivity_growth_effect')
+        if v['gdp_total']<8:v['debt']=v.get('debt',0)*.0125;R('ingame_update_setup')
+        for n in('calculate_expected_spending','microchip_startup'):
+            if n in W.E:R(n)
+        me.ex['dyn'].setdefault('inflation_dynamic_modifier',None);me.ex['dyn'].setdefault('currency_effects_modifier',None)
+        for n in('AGRI_plant_the_seeds','EDU_learn_your_ABCs_with_dread'):
+            if n in W.E:R(n)
+        me.arr['project_build_amount']=[1.0]
+        v['last_quarter_gdp_total']=v['gdp_total'];v['last_quarter_gdpc_total']=v['gdp_per_capita']
+        W.rank();W.weekly_core();W.monthly_core()
+    RANK=None;WORLDG=0.04;RANKN={'eu':7,'af':3,'me':3,'as':7,'am':4};RANKED=('super_power','great_power','large_power','regional_power','minor_power','non_power');useworld=True
+    def rank(W):
+        """MD's Power Status: share of the world's GDP times own influence; the other countries grow WORLDG a year"""
+        me=W.main
+        if not W.useworld:return
+        if World.RANK is None:World.RANK=json.load(open(SP+'gdp0.json'))
+        R=World.RANK;t=me.name;k=(1+W.WORLDG)**(W.day/365);reg=R.get(t,[0,''])[1]
+        x=me.v['gdp_total']*me.v.get('domestic_influence_amount',50)/100
+        sh=x/(sum(a for n,(a,_) in R.items() if n!=t)*k+x)
+        top=sum(1 for n,(a,r) in R.items() if r==reg and n!=t and a*k>x)<W.RANKN.get(reg,0)
+        i='non_power' if sh<.002 else 'super_power' if sh>.15 else 'great_power' if sh>.065 else 'large_power' if sh>.025 else 'regional_power' if top else 'minor_power'
+        me.ex['share']=sh
+        if i not in me.ex['ideas']:
+            for x in W.RANKED:
+                if x in me.ex['ideas']:W.remidea(me,x)
+            W.addidea(me,i);W.mdirty=True
+    def renew(W):
+        for s in W.main.ex['states']:
+            s.v['renewable_energy_random_var']=0.5
+        if 'random_renewable_variable_calculation' in W.E:
+            try:W.run('random_renewable_variable_calculation',W.main)
+            except Exception as e:W.warn['renew '+str(e)[:60]]+=1
+    # ---- trade (assumption: world buys a fixed part of what the trade law offers)
+    DEMAND=0.6
+    def exported(W,s,r):
+        if s is None:return 0.0
+        return W.produced(s,r)*min(1,max(0,W.mod(s,'min_export')))*W.DEMAND+s.ex.get('sold',{}).get(r,0.0)
+    def consumed(W,s,r):
+        t=W.lvl(s,'microchip_plant')*{'tungsten':3,'chromium':2}.get(r,0)+W.lvl(s,'composite_plant')*{'rubber':1,'chromium':1,'oil':1}.get(r,0)
+        if r in('microchips','composites'):t+=max(0,W.mod(s,'country_resource_cost_'+r))
+        return t
+    AUTOIMPORT=True   # the player buys what the factories need by hand
+    def imported(W,s,r):
+        if s is None:return 0.0
+        t=s.ex.get('imp',{}).get(r,0.0)
+        if r in('microchips','composites') or not W.AUTOIMPORT:return t
+        need=W.consumed(s,r)+(W.OILWANT(s) if r=='oil' else 0)
+        return max(t,need-(W.produced(s,r)-W.exported(s,r)),0.0)
+    HANDOIL=False
+    def OILWANT(W,s):
+        if not W.HANDOIL:return 0.0
+        return max(0.0,-(W.mod(s,'base_fuel_gain')+W.mod(s,'fuel_gain_from_states')*max(0,1+W.mod(s,'fuel_gain_factor_from_states'))))/(16*max(.1,1+W.mod(s,'fuel_gain_factor')))
+    def balance(W,s,r):
+        if s is None:return 0.0
+        return W.produced(s,r)-W.exported(s,r)-W.consumed(s,r)+W.imported(s,r)
+    def availciv(W,s):
+        n=W.lvl(s,'industrial_complex');cg=max(0.0,min(1.0,W.mod(s,'consumer_goods_expected_value')*(1+W.mod(s,'consumer_goods_factor'))))
+        imp=sum(W.imported(s,r) for r in('tungsten','chromium','rubber','oil'))/8
+        return max(0.0,n-math.floor(cg*(n+W.lvl(s,'arms_factory'))+1e-6)-math.ceil(imp))
+    # ---- fuel (hourly gain, stock with a cap)
+    def fuelcap(W,s):return 750000+W.mod(s,'max_fuel_building')*1000*(1+W.mod(s,'max_fuel_factor'))
+    def fueladd(W,s,x):s.ex['fuel']=max(0.0,min(W.fuelcap(s),s.ex['fuel']+x))
+    def fuelhour(W,s):
+        oil=max(0.0,W.balance(s,'oil'))
+        return 0.1+W.mod(s,'base_fuel_gain')+(16*oil)*max(0,1+W.mod(s,'fuel_gain_factor'))+W.mod(s,'fuel_gain_from_states')*max(0,1+W.mod(s,'fuel_gain_factor_from_states'))
+    # ---- time
+    PPBASE=2.0
+    def ppday(W,s):return (W.PPBASE+W.mod(s,'political_power_gain'))*max(0,1+W.mod(s,'political_power_factor'))
+    def speed(W,s,b):
+        o=s.ex['owner']
+        x=1+W.mod(o,'production_speed_buildings_factor')+W.mod(o,f'production_speed_{b}_factor')+W.mod(s,'state_production_speed_buildings_factor')+W.mod(s,f'state_production_speed_{b}_factor')
+        infra=1+0.75*s.ex['b'].get('infrastructure',0)/6 if b!='infrastructure' else 1
+        return max(0.05,x)*infra
+    BASE=8.0
+    def cost(W,s,b):
+        x=W.D.bld[b];n=s.ex['b'].get(b,0);return x['cost']+x['extra']*n
+    def construct(W,days=1):
+        me=W.main;left=W.availciv(me)*1.0;W.idle+=0
+        for it in W.queue:
+            if left<=0:break
+            n=min(15,left);left-=n;it[2]+=n*W.BASE*W.speed(it[0],it[1])*days
+        W.idleciv+=left*days;W.totciv+=W.availciv(me)*days
+        for it in [i for i in W.queue if i[2]>=W.cost(i[0],i[1])]:
+            W.queue.remove(it);it[0].ex['q'].remove(it[1]);it[0].ex['b'][it[1]]+=1;W.built[it[1]]+=1;W.mdirty=True
+    idle=0;idleciv=0.0;totciv=1e-9
+    WEEKLY=('worker_requirements_variable_gdpc_converging','microchip_update','composite_update','update_tension_premium','ingame_update_setup')
+    def weekly_core(W):
+        me=W.main;v=me.v
+        for n in W.WEEKLY:
+            if n in W.E:W.tmp.clear();W.run(n,me)
+        W.tmp.clear();W.run('calculate_energy_use',me)
+        if W.flag(me,'automation_energy_consumption_policy') and 'automation_energy_consumption_policy_weekly' in W.E:W.run('automation_energy_consumption_policy_weekly',me)
+        W.tmp.clear();W.run('nuclear_reactor_fuel_consumption',me)
+    def flag(W,s,f):
+        x=s.flags.get(f);return x is not None and x[1]>W.day
+    AUTO=('automation_population_tax','automation_corporate_tax','automation_budget_bureaucracy','automation_budget_crime_fighting','automation_budget_education_budget','automation_budget_health_budget','automation_budget_social_budget','automation_budget_military_spending')
+    def weekly_post(W):
+        me=W.main;v=me.v
+        if any(W.flag(me,x) for x in W.AUTO):W.tmp.clear();W.reason='md auto';W.run('automation_economy_weekly',me);W.reason=''
+        if W.flag(me,'automation_internal_investments') and W.flag(me,'automation_internal_investment_upkeep_paid'):W.tmp.clear();W.run('automation_internal_investments_weekly',me)
+        v['int_investments']=v.get('int_investments',0)+v.get('int_investments_reinvest_rate',0)
+        v['treasury']=v.get('treasury',0)+v.get('treasury_rate',0)
+        W.tmp.clear();W.run('automated_debt_taker',me)
+    MONTHLY=('civilian_microchip_consumption','AGRI_plow_the_fields','monthly_tick_internal_factions_opinion','calculate_expected_spending','recalculate_law_desires','apply_protest_effects','productivity_growth_effect','calculate_currency_strength','calculate_unrest_growth')
+    def monthly_core(W):
+        if W.year+W.day/365>2009.003:W.G.v['bitcoin_reserve_income']=random.Random(W.day).uniform(.15,.65)
+        me=W.main;W.renew()
+        for n in W.MONTHLY:
+            if n in W.E and n not in W.nomonth:
+                W.tmp.clear()
+                try:W.run(n,me)
+                except Exception as e:W.warn[f'{n}: {type(e).__name__} {str(e)[:80]}']+=1;W.nomonth.add(n) if W.warn[f'{n}: {type(e).__name__} {str(e)[:80]}']>3 else None
+        # population
+        g=0.0005*max(0.2,1+W.mod(me,'monthly_population'))
+        for s in me.ex['states']:s.ex['pop']*=1+g
+        # world average productivity: slow outside trend
+        W.G.v['average_world_productivity']+=W.WORLD;W.G.v['productivity_center']=max(1000,W.G.v['average_world_productivity'])
+        W.G.v['cumulative_world_productivity']=W.G.v['world_population']=0.0
+    nomonth=set();WORLD=1.0
+    def techs_on_time(W,lag=0,files=('industry.txt','engineering.txt')):
+        """every economy technology is known in the year it is dated"""
+        y=W.year+(W.day/365)-lag;me=W.main
+        for n,x in W.D.techs.items():
+            if x['file'] in files and x['year']<=y and n not in me.ex['techs']:W.learn(me,n)
+    def day1(W):
+        me=W.main;W.day+=1;me.ex['pp']=min(2500,me.ex['pp']+W.ppday(me))
+        for i,d in list(me.ex['timed'].items()):
+            if d<=W.day:W.remidea(me,i);me.ex['timed'].pop(i)
+        for q in [q for q in W.decq if q[0]<=W.day]:
+            W.decq.remove(q);q[1].ex['decisions'].discard(q[2])
+            if q[2] in('gdp_gain_slot','gdp_c_gain_slot'):
+                n='next_slot_from_gdp'+('_c' if '_c_' in q[2] else '');q[1].v[n]=q[1].v.get(n,1)+1;q[1].ex['slots']+=1
+                if q[2]=='gdp_gain_slot':q[1].v['treasury']-=.004*q[1].v['gdp_total']
+        for s in [me]+me.ex['states']:
+            for m,d in list(s.ex['dyn'].items()):
+                if d is not None and d<=W.day:s.ex['dyn'].pop(m)
+        W.protests(me);W.bankruptcy(me)
+        if W.day==540:
+            for i in('BRA_idea_crippled_currency_one','BRA_idea_crippled_currency_two','TUR_no_economic_plan','EGY_broken_economy_idea','IND_rupiah_crisis','IND_asian_crisis'):W.remidea(me,i)   # the player does this national focus
+        W.fueladd(me,24*W.fuelhour(me));me.ex['ndry']=me.ex.get('ndry',0)+(me.ex['fuel']<=0)
+        if 'energy_on_daily' in W.E:W.tmp.clear();W.root_scope=me;W.run('energy_on_daily',me)
+        W.construct()
+    bkday=None;bkn=None
+    def bankruptcy(W,me):
+        """the mission 'bankruptcy_incoming_collapse' starts by itself when the interest on the debt is higher than the income; after 360 days the debt is cut"""
+        m='bankruptcy_incoming_collapse';mi=me.ex['missions'];bad=me.v.get('debt_rate',0)-me.v.get('potential_income',0)
+        if W.bkn is None:W.bkn=collections.Counter()
+        if m in mi:
+            W.bkn['days']+=1
+            if bad<0:mi.discard(m);W.bkday=None;me.ex['pp']=min(2500,me.ex['pp']+150);W.bkn['ended']+=1
+            elif W.day-W.bkday>=360:mi.discard(m);W.bkday=None;W.bkn['collapse']+=1;W.tmp.clear();W.run('restructure_debt_after_financial_collapse',me)
+        elif bad>0 and not W.flag(me,'recent_financial_collapse'):mi.add(m);W.bkday=W.day;W.bkn['started']+=1
+    imfd=None;imday=None;imfn={}
+    @property
+    def evq(W):return W.__dict__.setdefault('_evq',[])
+    pmok=None;zero=0;PROG=('MD_tax_relief_mission','MD_jobs_program_mission','MD_police_funding_mission');TRACEIDEA=False
+    def imfask(W,f):
+        """the bailout decision of the IMF: Millennium Dawn's own effect; its question is answered with 'agree' the next day"""
+        n='dec_imf_bailout'
+        if n not in W.E:
+            q=parse(open(W.root+'/common/decisions/bankruptcy_decisions.txt',encoding='utf-8-sig').read());d={k:v for x in q for k,_,v in x[2]}['bankruptcy_seek_bailout_from_imf']
+            W.E[n]=([v for k,_,v in d if k=='complete_effect'][0],{})
+            for k,_,x in parse(open(W.root+'/events/Econ_events.txt',encoding='utf-8-sig').read()):
+                i=[v for a,_,v in x if a=='id'] if k=='country_event' else []
+                if i and re.match(r'bankruptcy\.1\d\d$',i[0]):
+                    W.E['ev_'+i[0]]=([e for e in [v for a,_,v in x if a=='option'][0] if e[0] not in('name','ai_chance')],{});W.evhook[i[0]]=lambda f,i=i[0]:W.evq.append(i)
+        if not W.imfn:W.imfn=collections.Counter()
+        W.imfn['bailouts']+=1;keep=dict(W.tmp);W.tmp.clear();W.fx(n)(f);W.tmp.clear();W.tmp.update(keep)
+    def protests(W,me):
+        while W.evq:
+            i=W.evq.pop(0);W.imfn[i]+=1;W.tmp.clear();W.run('ev_'+i,me)
+        """protest movement (180 days) and revolt (850 days) missions with the game's own end conditions"""
+        mi=me.ex['missions'];a='MD_incoming_protest_movement';b='MD_incoming_revolt'
+        c='cheap_loan_from_the_imf_mission'
+        if c in mi:
+            if W.imfd is None:
+                q=parse(open(W.root+'/common/decisions/bankruptcy_decisions.txt',encoding='utf-8-sig').read());W.imfd={k:v for x in q for k,_,v in x[2]}[c]
+                W.imfok=W.trig([v for k,_,v in W.imfd if k=='available'][0],W.consts)
+            if W.imday is None:
+                if not W.imfn:W.imfn=collections.Counter()
+                W.imday=W.day;W.imfn['loans']+=1
+            r='complete_effect' if W.imfok(Fr(me)) else 'timeout_effect' if W.day-W.imday>=365 else None
+            if r:
+                mi.discard(c);W.imday=None;W.imfn['balanced' if r[0]=='c' else 'failed']+=1
+                W.E['imf_'+r]=([v for k,_,v in W.imfd if k==r][0],{});W.tmp.clear();W.run('imf_'+r,me)
+        for m in W.PROG:
+            if m in mi:
+                if W.pmok is None:break
+                if m not in W.mday:W.mday[m]=W.day;W.prot['programs']+=1
+                if m not in W.mok:W.mok[m]=W.trig([v for k,_,v in W.pd[m] if k=='available'][0],W.consts)
+                r=None
+                if W.mok[m](Fr(me)):r='complete_effect';W.prot['programs ok']+=1
+                elif W.day-W.mday[m]>=int([v for k,_,v in W.pd[m] if k=='days_mission_timeout'][0]):r='timeout_effect'
+                if r:
+                    mi.discard(m);W.mday.pop(m);W.E['prog_'+m+r]=([v for k,_,v in W.pd[m] if k==r][0],{});W.tmp.clear();W.run('prog_'+m+r,me)
+        if W.pmok is None:
+            t=parse(open(W.root+'/common/decisions/protests.txt',encoding='utf-8-sig').read());d={k:v for k,_,v in t[0][2]};W.pd=d;W.mday={};W.mok={}
+            W.pmok=W.trig([v for k,_,v in d[a] if k=='available'][0],W.consts);W.prot=collections.Counter();W.pmday=None;W.rvday=None
+        if a in mi:
+            if W.pmday is None:W.pmday=W.day;W.prot['movements']+=1
+            W.prot['days']+=1
+            if W.pmok(Fr(me)):mi.discard(a);W.pmday=None;W.prot['ended']+=1;me.ex['stab']=min(1,me.ex['stab']+.02)
+            elif W.day-W.pmday>=180:mi.discard(a);mi.add(b);W.pmday=None;W.rvday=W.day;W.prot['revolts']+=1
+        elif b in mi:
+            W.prot['revolt days']+=1
+            W.zero=W.zero+1 if me.v.get('protest_strength',0)<1 else 0
+            if W.zero>=60:mi.discard(b);W.prot['revolt over']+=1;W.zero=0;return
+            if W.day-W.rvday>=850:
+                mi.discard(b);W.prot['civil wars' if me.v.get('protest_strength',0)>=1 else 'revolt over']+=1
+    def step_week(W,hook=None):
+        for _ in range(7):W.day1()
+        y=W.year+W.day//365;W.G.v['year']=float(y)
+        W.weekly_core();W.weekly_post()
+        m=int((W.day%365)//30.42)+1
+        if m!=W.G.v['month']:
+            W.G.v['month']=float(min(12,m));W.techs_on_time(W.techlag)
+            if int(m)%3==2:W.rank()
+            W.monthly_core()
+        if hook:W.tmp.clear();W.root_scope=W.main;hook(W)
+    techlag=1
+def summary(W):
+    v=W.main.v;b=collections.Counter()
+    for s in W.main.ex['states']:b.update(s.ex['b'])
+    return dict(gdp=round(v['gdp_total'],1),gdpc=round(v['gdp_per_capita'],2),prod=round(v['overall_productivity']),treas=round(v.get('treasury',0),2),rate=round(v.get('treasury_rate',0),3),inc=round(v.get('display_income',0),3),debt=round(v.get('debt',0),1),intr=round(v.get('interest_rate',0),2),unemp=round(v.get('total_unemployed_percentage_display',0),3),stab=round(W.stab(W.main),2),pp=round(W.main.ex['pp']),civ=b['industrial_complex'],mil=b['arms_factory'],off=b['offices'],agri=b['agriculture_district'],chip=b['microchip_plant'],comp=b['composite_plant'],net=b['internet_station'],infra=b['infrastructure'],fos=b['fossil_powerplant'],fuel=round(W.main.ex['fuel']/W.fuelcap(W.main),2),fh=round(W.fuelhour(W.main)),dry=W.main.ex.get('ndry',0),en=round(v.get('energy_difference_variable',0),1),ctax=v.get('corporate_tax_rate'),ptax=v.get('population_tax_rate'))
+if __name__=='__main__':
+    import time
+    root=SP+('md203' if len(sys.argv)<3 else sys.argv[2]);t=time.time()
+    W=World(root,sys.argv[1]);print('start',round(time.time()-t,1),'s',summary(W))
+    print('ideas',sorted(W.main.ex['ideas'])[:60]);print('unknown effects',W.unk.most_common(25));print('unknown triggers',W.unkT.most_common(25));print('warn',W.warn.most_common(20))
+    t=time.time()
+    for i in range(20):W.step_week()
+    print('20 weeks',round(time.time()-t,2),'s',summary(W));print('hist unknown',W.histunk.most_common(12));print('unknown effects',W.unk.most_common(25));print('unknown triggers',W.unkT.most_common(25));print('warn',W.warn.most_common(20))

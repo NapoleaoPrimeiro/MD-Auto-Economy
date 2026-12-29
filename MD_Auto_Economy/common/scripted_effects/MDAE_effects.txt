@@ -1,11 +1,11 @@
-# Auto Economy for Millennium Dawn, version 1.0
+# Auto Economy for Millennium Dawn, version 1.1
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.
 
 MDAE_enable = {
 	set_country_flag = MDAE_enabled
-	set_variable = { MDAE_version = 100 }
+	set_variable = { MDAE_version = 110 }
 	if = {
 		limit = { NOT = { has_variable = automation_pp_reserve } }
 		set_variable = { automation_pp_reserve = 0 }
@@ -242,7 +242,7 @@ MDAE_upgrade = {
 		clr_country_flag = MDAE_set_automation_budget_social_budget
 	}
 	MDAE_enable = yes
-	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.0"
+	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.1"
 }
 
 MDAE_weekly = {
@@ -251,6 +251,7 @@ MDAE_weekly = {
 		MDAE_upgrade = yes
 	}
 	add_to_variable = { MDAE_week = 1 }
+	set_temp_variable = { mdt_moved = 0 }
 	# the plan is over but the game goes on: plan five more years
 	if = {
 		limit = { NOT = { check_variable = { global.year < MDAE_end_year } } }
@@ -408,7 +409,13 @@ MDAE_read = {
 	set_temp_variable = {
 		mdt_speed = { value = modifier@production_speed_buildings_factor add = 1 max = 0.2 }
 	}
-	set_temp_variable = { mdt_fac = { value = num_of_civilian_factories add = num_of_military_factories } }
+	# a factory leased or given back in this same run may only show up in the game's own count the next day
+	set_temp_variable = { mdt_ncf = num_of_civilian_factories }
+	if = {
+		limit = { NOT = { check_variable = { mdt_moved = 0 } } }
+		set_temp_variable = { mdt_ncf = { value = mdt_ncf0 add = mdt_moved } }
+	}
+	set_temp_variable = { mdt_fac = { value = mdt_ncf add = num_of_military_factories } }
 	set_temp_variable = {
 		mdt_cgf = { value = modifier@consumer_goods_factor add = 1 max = 0 multiply = 0.015 }
 	}
@@ -427,9 +434,7 @@ MDAE_read = {
 	set_temp_variable = {
 		mdt_goods = { value = mdt_fac multiply = mdt_cg subtract = 0.499 round = yes max = 0 }
 	}
-	set_temp_variable = {
-		mdt_civs = { value = num_of_civilian_factories subtract = mdt_goods subtract = mdt_oilciv max = 0 }
-	}
+	set_temp_variable = { mdt_civs = { value = mdt_ncf subtract = mdt_goods subtract = mdt_oilciv max = 0 } }
 	set_temp_variable = {
 		mdt_cw = { value = mdt_speed multiply = 292 multiply = MDAE_worth_now divide = mdt_gdp }
 	}
@@ -662,7 +667,7 @@ MDAE_zero = {
 	set_temp_variable = { mdt_lump = 0 }
 }
 
-# What 1% of GDP of extra money per year is worth when the balance is t.x: a lot in a deficit, little in a surplus
+# What 1% of GDP of extra money per year is worth when the balance is mdt_x: a lot in a deficit, little in a surplus
 MDAE_money_worth = {
 	if = {
 		limit = { check_variable = { mdt_x > 0 } }
@@ -1571,6 +1576,10 @@ MDAE_try_other_laws = {
 			set_temp_variable = { mdt_go = 0 }
 		}
 		if = {
+			limit = { has_country_flag = MDAE_oil_home }
+			set_temp_variable = { mdt_go = 0 }
+		}
+		if = {
 			limit = { check_variable = { mdt_go = 1 } }
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 83 }
@@ -1597,6 +1606,53 @@ MDAE_try_other_laws = {
 			}
 			MDAE_judge = yes
 		}
+	}
+	# the tanks ran dry and nobody sells enough: a step back keeps more of the country's own oil at home
+	if = {
+		limit = {
+			check_variable = { mdt_lv > 2 }
+			has_country_flag = MDAE_dry
+			check_variable = { resource_produced@oil > 4 }
+			NOT = { has_country_flag = trade_decrease_blocked }
+			NOT = { has_country_flag = MDAE_x_trade }
+		}
+		set_temp_variable = { mdt_share = 0.15 }
+		if = {
+			limit = { check_variable = { mdt_lv = 4 } }
+			set_temp_variable = { mdt_share = 0.1 }
+		}
+		if = {
+			limit = { check_variable = { mdt_lv = 3 } }
+			set_temp_variable = { mdt_share = 0.2 }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 113 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@trade_laws_cost_factor add = 1 max = 0 multiply = 150 }
+		}
+		# fuel per hour this saves, compared with what the country burns
+		set_temp_variable = {
+			mdt_save = { value = resource_produced@oil multiply = mdt_share multiply = 16 }
+		}
+		set_temp_variable = {
+			mdt_save = { value = modifier@fuel_gain_factor add = 1 max = 0.1 multiply = mdt_save }
+		}
+		set_temp_variable = {
+			mdt_gv = { value = mdt_save divide = { value = MDAE_fuel_use max = 1 } multiply = 9 }
+		}
+		set_temp_variable = {
+			mdt_gv = {
+				value = mdt_gv
+				subtract = {
+					value = mdt_fac
+					multiply = corporate_tax_rate
+					multiply = 0.00045
+					multiply = mdt_cw
+				}
+			}
+		}
+		set_temp_variable = { mdt_dm = { value = resource_sale_rate multiply = -0.24 } }
+		MDAE_judge = yes
 	}
 	# employment rules: looser when workers run out, stricter when unemployment hurts stability
 	set_temp_variable = { mdt_lv = 3 }
@@ -2617,7 +2673,7 @@ MDAE_tax_check_population = {
 	}
 }
 
-# Loan for t.loan billion, same 1% fee as the button
+# Loan for mdt_loan billion, same 1% fee as the button
 MDAE_borrow = {
 	set_temp_variable = { take_debt_amount = { value = mdt_loan max = 0.01 } }
 	set_temp_variable = { take_debt_cost = { value = take_debt_amount multiply = 1.01 } }
@@ -2892,6 +2948,30 @@ MDAE_buy = {
 		set_country_flag = { flag = MDAE_x_trade value = 1 days = 30 }
 		set_temp_variable = { mdt_done = 1 }
 		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: opened the trade law one step"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 113 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = globalized_trade_economy }
+			add_ideas = export_economy
+		}
+		else_if = {
+			limit = { has_idea = export_economy }
+			add_ideas = mixed_economy
+		}
+		else_if = {
+			limit = { has_idea = mixed_economy }
+			add_ideas = semi_consumption_economy
+		}
+		else_if = {
+			limit = { has_idea = semi_consumption_economy }
+			add_ideas = consumption_economy
+		}
+		set_country_flag = { flag = MDAE_x_trade value = 1 days = 30 }
+		set_country_flag = { flag = MDAE_oil_home value = 1 days = 1500 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: closed the trade law one step to keep more oil"
 	}
 	else_if = {
 		limit = { check_variable = { MDAE_goal = 84 } }
@@ -3249,6 +3329,8 @@ MDAE_buy = {
 MDAE_lease = {
 	set_temp_variable = { mdt_loops = 0 }
 	set_temp_variable = { mdt_stop = 0 }
+	set_temp_variable = { mdt_ncf0 = num_of_civilian_factories }
+	set_temp_variable = { mdt_moved = 0 }
 	while_loop_effect = {
 		limit = {
 			check_variable = { mdt_loops < 4 }
@@ -3296,6 +3378,7 @@ MDAE_lease = {
 				check_variable = { mdt_years > 2.5 }
 				check_variable = { treasury > MDAE_reserve }
 				NOT = { has_country_flag = MDAE_lease_wait }
+				NOT = { has_country_flag = MDAE_dry }
 			}
 			if = {
 				limit = { NOT = { has_country_flag = lease_civilian_factories_flag } }
@@ -3306,6 +3389,7 @@ MDAE_lease = {
 			add_to_variable = { leased_factories = 1 }
 			add_to_variable = { lease_factories_cumulative_cost = leased_factories }
 			add_to_variable = { MDAE_leased = 1 }
+			add_to_temp_variable = { mdt_moved = 1 }
 			ingame_update_setup = yes
 			set_temp_variable = { mdt_stop = 0 }
 			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: leased a civilian factory, now [?leased_factories|0]"
@@ -3330,6 +3414,7 @@ MDAE_lease = {
 					OR = { check_variable = { mdt_gain < mdt_bar } check_variable = { mdt_years < 1 } }
 				}
 				MDAE_unlease = yes
+				subtract_from_temp_variable = { mdt_moved = 1 }
 				set_temp_variable = { mdt_stop = 0 }
 				# the budget may swing from week to week, for example while fuel runs out: no new lease for two months
 				set_country_flag = { flag = MDAE_lease_wait value = 1 days = 60 }
@@ -3355,15 +3440,73 @@ MDAE_unlease = {
 # Fossil power plants burn fuel. The market sells 100k fuel for 0.1b every four weeks, which is far cheaper
 # than the civilian factory that pays for 8 imported oil. So it buys there first and imports only the rest.
 MDAE_fuel = {
+	set_temp_variable = { mdt_was = MDAE_fuel_last }
 	set_temp_variable = { mdt_trend = { value = fuel_k subtract = MDAE_fuel_last } }
 	set_variable = { MDAE_fuel_last = fuel_k }
 	if = {
 		limit = { check_variable = { MDAE_fuel_new > 0 } }
-		# it bought fuel last week, so this change does not show how much is burned
+		# it bought 100k last week, which hides how much is burned
 		set_variable = { MDAE_fuel_new = 0 }
-		set_temp_variable = { mdt_trend = MDAE_fuel_trend }
+		subtract_from_temp_variable = { mdt_trend = 100 }
+	}
+	# fuel burned per hour; this drops to nothing while the tanks are empty, so remember the highest
+	set_temp_variable = { mdt_burn = { value = powerplants_and_pop_fuel_consumption multiply = -1 } }
+	set_variable = { MDAE_fuel_use = { value = MDAE_fuel_use multiply = 0.98 max = mdt_burn } }
+	# what the country makes per week, read from the tank; weeks in which its use changed do not count
+	set_temp_variable = {
+		mdt_flat = {
+			value = mdt_burn
+			subtract = MDAE_fuel_burn
+			max = { value = MDAE_fuel_burn subtract = mdt_burn }
+			subtract = { value = MDAE_fuel_use multiply = 0.03 }
+		}
+	}
+	if = {
+		limit = { check_variable = { mdt_was < 1 } }
+		# empty tank at the start of the week: nothing was burned, so the rise is all that was made
+		if = {
+			limit = {
+				OR = {
+					check_variable = { fuel_ratio < 0.99 }
+					check_variable = { MDAE_fuel_made < mdt_trend }
+				}
+			}
+			set_variable = { MDAE_fuel_made = mdt_trend }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { fuel_k > 1 }
+			check_variable = { fuel_ratio < 0.99 }
+			check_variable = { MDAE_week > 1 }
+			check_variable = { mdt_flat < 0 }
+		}
+		set_variable = { MDAE_fuel_made = { value = mdt_trend add = { value = mdt_burn multiply = 0.168 } } }
+	}
+	set_variable = { MDAE_fuel_burn = mdt_burn }
+	# an empty tank cannot fall any further: in a blackout, compare what is made with what is needed
+	if = {
+		limit = {
+			OR = { check_variable = { mdt_was < 1 } check_variable = { fuel_k < 1 } }
+			has_variable = MDAE_fuel_made
+		}
+		set_temp_variable = {
+			mdt_trend = { value = MDAE_fuel_made subtract = { value = MDAE_fuel_use multiply = 0.168 } }
+		}
 	}
 	set_variable = { MDAE_fuel_trend = mdt_trend }
+	set_temp_variable = { mdt_small = 0 }
+	if = {
+		limit = { check_variable = { MDAE_week > 8 } }
+		if = {
+			limit = {
+				check_variable = { mdt_was < 1 }
+				check_variable = { fuel_ratio > 0.9 }
+			}
+			# empty a week ago and full again now: these tanks are too small to bridge the gaps
+			set_temp_variable = { mdt_small = 1 }
+		}
+	}
 	set_temp_variable = { mdt_buy = 0 }
 	if = {
 		limit = { check_variable = { fuel_ratio < 0.1 } }
@@ -3373,7 +3516,7 @@ MDAE_fuel = {
 		limit = {
 			check_variable = { fuel_ratio < 0.45 }
 			check_variable = { mdt_trend < -1 }
-			check_variable = { MDAE_week > 8 }
+			check_variable = { MDAE_week > 1 }
 		}
 		set_temp_variable = { mdt_weeks = { value = fuel_k divide = { value = mdt_trend multiply = -1 } } }
 		if = {
@@ -3455,6 +3598,11 @@ MDAE_import_oil = {
 		}
 	}
 	if = {
+		limit = { check_variable = { mdt_found = 0 } }
+		# the world is sold out and the tanks are emptying: from now on the country has to live with its own oil
+		set_country_flag = { flag = MDAE_dry value = 1 days = 400 }
+	}
+	if = {
 		limit = {
 			check_variable = { mdt_found = 1 }
 			check_variable = { MDAE_civs_free > 1 }
@@ -3465,6 +3613,18 @@ MDAE_import_oil = {
 		}
 		add_to_variable = { MDAE_imports = 1 }
 		subtract_from_variable = { MDAE_civs_free = 1 }
+		if = {
+			limit = { has_variable = MDAE_fuel_made }
+			set_variable = {
+				MDAE_fuel_made = {
+					value = modifier@fuel_gain_factor
+					add = 1
+					max = 0.1
+					multiply = 21.5
+					add = MDAE_fuel_made
+				}
+			}
+		}
 	}
 	else = {
 		set_temp_variable = { mdt_stop = 1 }
@@ -3705,6 +3865,65 @@ MDAE_power = {
 		}
 		subtract_from_temp_variable = { mdt_lack = mdt_unit }
 	}
+	# four more fuel tanks at a time
+	if = {
+		limit = {
+			check_variable = { mdt_small = 1 }
+			NOT = { has_country_flag = MDAE_silo_wait }
+		}
+		set_country_flag = { flag = MDAE_silo_wait value = 1 days = 60 }
+		set_temp_variable = { mdt_loops = 0 }
+		set_temp_variable = { mdt_done = 1 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { mdt_loops < 4 }
+				check_variable = { mdt_done = 1 }
+			}
+			add_to_temp_variable = { mdt_loops = 1 }
+			set_temp_variable = { mdt_done = 0 }
+			set_temp_variable = { mdt_b_sil = 0 }
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					OR = {
+						AND = {
+							check_variable = { MDAE_p_sil = 0 }
+							free_building_slots = { building = fuel_silo size > 0 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_sil = 1 }
+							free_building_slots = { building = fuel_silo size > 1 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_sil = 2 }
+							free_building_slots = { building = fuel_silo size > 2 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_sil = 3 }
+							free_building_slots = { building = fuel_silo size > 3 include_locked = no }
+						}
+					}
+				}
+				set_temp_variable = {
+					mdt_s = {
+						value = building_level@infrastructure
+						multiply = 0.125
+						add = 1
+						subtract = { value = MDAE_p_sil multiply = 0.3 }
+					}
+				}
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_sil } }
+					set_temp_variable = { mdt_b_sil = mdt_s }
+					set_temp_variable = { mdt_st_sil = THIS.id }
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_b_sil > 0 } }
+				MDAE_order_sil = yes
+			}
+		}
+	}
 }
 
 # GDP one building adds, in billions, and which types still find workers
@@ -3857,6 +4076,7 @@ MDAE_scan = {
 	set_temp_variable = { mdt_b_ral = 0 }
 	set_temp_variable = { mdt_b_inf = 0 }
 	set_temp_variable = { mdt_b_fos = 0 }
+	set_temp_variable = { mdt_b_sil = 0 }
 	every_owned_state = {
 		limit = { is_controlled_by = ROOT }
 		if = {
@@ -3872,6 +4092,7 @@ MDAE_scan = {
 			set_variable = { MDAE_p_ral = 0 }
 			set_variable = { MDAE_p_inf = 0 }
 			set_variable = { MDAE_p_fos = 0 }
+			set_variable = { MDAE_p_sil = 0 }
 			set_variable = { MDAE_open = 0 }
 			set_variable = { MDAE_shared = 0 }
 			set_variable = { MDAE_free = 0 }
@@ -4521,6 +4742,27 @@ MDAE_order_fos = {
 	set_temp_variable = { mdt_done = 1 }
 }
 
+MDAE_order_sil = {
+	var:mdt_st_sil = {
+		add_building_construction = { type = fuel_silo level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_sil } }
+			set_variable = { MDAE_p_sil = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_sil = 0 } }
+			set_variable = { MDAE_l_sil = building_level@fuel_silo }
+		}
+		add_to_variable = { MDAE_p_sil = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued fuel silo in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 12 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
 # Millennium Dawn on older game versions cannot tell what is waiting in the construction queue,
 # so the mod remembers its own orders per state and crosses them off when the building level rises.
 MDAE_track = {
@@ -4711,6 +4953,22 @@ MDAE_track = {
 			}
 			set_variable = { MDAE_l_fos = building_level@fossil_powerplant }
 		}
+		if = {
+			limit = { check_variable = { MDAE_p_sil > 0 } }
+			if = {
+				limit = { check_variable = { building_level@fuel_silo > MDAE_l_sil } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_sil = {
+						value = MDAE_p_sil
+						subtract = building_level@fuel_silo
+						add = MDAE_l_sil
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_sil = building_level@fuel_silo }
+		}
 		# too long without any news: the orders were deleted
 		if = {
 			limit = { check_variable = { ROOT.MDAE_forget = 1 } }
@@ -4725,6 +4983,7 @@ MDAE_track = {
 			set_variable = { MDAE_p_ral = 0 }
 			set_variable = { MDAE_p_inf = 0 }
 			set_variable = { MDAE_p_fos = 0 }
+			set_variable = { MDAE_p_sil = 0 }
 		}
 		set_variable = {
 			MDAE_shared = {
@@ -4744,6 +5003,7 @@ MDAE_track = {
 				add = MDAE_p_ral
 				add = MDAE_p_inf
 				add = MDAE_p_fos
+				add = MDAE_p_sil
 			}
 		}
 		set_temp_variable = { mdt_power = MDAE_p_fos }
@@ -5213,6 +5473,7 @@ MDAE_energy_sales = {
 				has_war_with_or_allies_have_war_with_ROOT = no
 				has_opinion = { target = ROOT value > 10 }
 				NOT = { is_in_array = { THIS.energy_load_sharing_nations = ROOT.id } }
+				NOT = { is_in_array = { ROOT.energy_load_sharing_nations = THIS.id } }
 				ROOT = { NOT = { has_country_flag = recently_rejected_propose_energy_load_sharing_@PREV } }
 			}
 			# Biggest deficit that still fits

@@ -49,6 +49,10 @@ defined_text = {
 		localization_key = MDAE_advice_protest
 	}
 	text = {
+		trigger = { has_country_flag = MDAE_dry }
+		localization_key = MDAE_advice_fuel
+	}
+	text = {
 		trigger = { NOT = { MDAE_cycle_can_climb = yes } NOT = { has_idea = economic_boom } }
 		localization_key = MDAE_advice_locked
 	}
@@ -303,6 +307,10 @@ defined_text = {
 		localization_key = MDAE_m_112
 	}
 	text = {
+		trigger = { check_variable = { MDAE_last_action = 113 } }
+		localization_key = MDAE_m_113
+	}
+	text = {
 		localization_key = MDAE_m_0
 	}
 }
@@ -489,6 +497,10 @@ defined_text = {
 		localization_key = MDAE_m_112
 	}
 	text = {
+		trigger = { check_variable = { MDAE_goal = 113 } }
+		localization_key = MDAE_m_113
+	}
+	text = {
 		localization_key = MDAE_m_0
 	}
 }
@@ -537,6 +549,10 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { MDAE_last_building = 11 } }
 		localization_key = MDAE_b_11
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_building = 12 } }
+		localization_key = MDAE_b_12
 	}
 	text = {
 		localization_key = MDAE_b_0

@@ -1,0 +1,5248 @@
+# Auto Economy for Millennium Dawn, version 1.0
+# Every action pays the normal Political Power and money price. Buildings are ordered with
+# instant_build = no, so they go through your construction queue and use your factories.
+# Runs in country scope with ROOT = the same country.
+
+MDAE_enable = {
+	set_country_flag = MDAE_enabled
+	set_variable = { MDAE_version = 100 }
+	if = {
+		limit = { NOT = { has_variable = automation_pp_reserve } }
+		set_variable = { automation_pp_reserve = 0 }
+	}
+	set_variable = { MDAE_saved_reinvest = int_reinvest_mode }
+	set_variable = { MDAE_saved_rate = int_reinvest_rate }
+	if = {
+		limit = { NOT = { has_variable = MDAE_mode } }
+		set_variable = { MDAE_mode = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = MDAE_end_year } }
+		set_variable = { MDAE_end_year = 2035 }
+	}
+	if = {
+		limit = { NOT = { has_variable = MDAE_keep_pp } }
+		set_variable = { MDAE_keep_pp = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = MDAE_week } }
+		set_variable = { MDAE_week = 0 }
+		set_variable = { MDAE_open = 0 }
+		set_variable = { MDAE_open_power = 0 }
+		set_variable = { MDAE_open_work = 0 }
+		set_variable = { MDAE_open_roads = 0 }
+		set_variable = { MDAE_open_chips = 0 }
+		set_variable = { MDAE_best_speed = 1 }
+		set_variable = { MDAE_leased = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = MDAE_total_orders } }
+		set_variable = { MDAE_total_orders = 0 }
+	}
+	set_variable = { MDAE_last_action = 0 }
+	set_variable = { MDAE_last_building = 0 }
+	set_variable = { MDAE_goal = 0 }
+	set_variable = { MDAE_goal_cost = 0 }
+	set_variable = { MDAE_goal_lump = 0 }
+	set_variable = { MDAE_ban1 = 0 }
+	set_variable = { MDAE_ban2 = 0 }
+	set_variable = { MDAE_ban_week = 0 }
+	set_variable = { MDAE_moves = 0 }
+	set_variable = { MDAE_orders = 0 }
+	set_variable = { MDAE_imports = 0 }
+	set_variable = { MDAE_turn = 0 }
+	set_variable = { MDAE_quiet = 0 }
+	set_variable = { MDAE_stale = 0 }
+	set_variable = { MDAE_forget = 0 }
+	set_variable = { MDAE_pp_worth = 1 }
+	set_variable = { MDAE_print_inc = 0 }
+	set_variable = { MDAE_months = 0 }
+	set_variable = { MDAE_revolt_left = 27 }
+	set_variable = { MDAE_year_growth = 0 }
+	set_variable = { MDAE_civs_free = num_of_civilian_factories }
+	set_variable = {
+		MDAE_debt_pct = { value = debt divide = { value = gdp_total max = 0.05 } multiply = 100 }
+	}
+	set_variable = { MDAE_debt_year = 0 }
+	set_variable = { MDAE_cycle_price = 0 }
+	set_variable = { MDAE_year_floor = { value = global.year add = 5 } }
+	set_variable = { MDAE_worth = 1 }
+	set_variable = { MDAE_worth_now = 1 }
+	set_variable = { MDAE_max_infl = 0.12 }
+	set_variable = { MDAE_civ_years = 6 }
+	set_variable = { MDAE_ctax_share = 0.9 }
+	set_variable = { MDAE_ptax_share = 0.4 }
+	set_variable = { MDAE_peak = energy_consumption }
+	set_variable = { MDAE_power_last = energy_consumption }
+	set_variable = { MDAE_fuel_last = fuel_k }
+	set_variable = { MDAE_fuel_new = 0 }
+	set_variable = { MDAE_fuel_trend = 0 }
+	set_variable = { MDAE_start_gdp = gdp_total }
+	set_variable = { MDAE_start_debt = debt }
+	set_variable = { MDAE_start_year = global.year }
+	set_variable = { MDAE_gdp_last = gdp_total }
+	set_variable = { MDAE_growth = 0 }
+	# pause Millennium Dawn's tax and budget automation, remembering what the player had on
+	if = {
+		limit = { has_country_flag = automation_population_tax }
+		clr_country_flag = automation_population_tax
+		set_country_flag = MDAE_off_automation_population_tax
+	}
+	if = {
+		limit = { has_country_flag = automation_corporate_tax }
+		clr_country_flag = automation_corporate_tax
+		set_country_flag = MDAE_off_automation_corporate_tax
+	}
+	if = {
+		limit = { has_country_flag = automation_budget_bureaucracy }
+		clr_country_flag = automation_budget_bureaucracy
+		set_country_flag = MDAE_off_automation_budget_bureaucracy
+	}
+	if = {
+		limit = { has_country_flag = automation_budget_crime_fighting }
+		clr_country_flag = automation_budget_crime_fighting
+		set_country_flag = MDAE_off_automation_budget_crime_fighting
+	}
+	if = {
+		limit = { has_country_flag = automation_budget_education_budget }
+		clr_country_flag = automation_budget_education_budget
+		set_country_flag = MDAE_off_automation_budget_education_budget
+	}
+	if = {
+		limit = { has_country_flag = automation_budget_health_budget }
+		clr_country_flag = automation_budget_health_budget
+		set_country_flag = MDAE_off_automation_budget_health_budget
+	}
+	if = {
+		limit = { has_country_flag = automation_budget_social_budget }
+		clr_country_flag = automation_budget_social_budget
+		set_country_flag = MDAE_off_automation_budget_social_budget
+	}
+	if = {
+		limit = { has_country_flag = automation_budget_military_spending }
+		clr_country_flag = automation_budget_military_spending
+		set_country_flag = MDAE_off_automation_budget_military_spending
+	}
+	# its power-use policy is good, so that one is switched on
+	if = {
+		limit = { NOT = { has_country_flag = automation_energy_consumption_policy } }
+		set_country_flag = automation_energy_consumption_policy
+		set_country_flag = MDAE_set_automation_energy_consumption_policy
+	}
+	MDAE_count_room = yes
+	# first look at the map, so that the very first decisions know what a factory is worth
+	set_temp_variable = { mdt_want_arms = 0 }
+	set_temp_variable = { mdt_fewslots = 0 }
+	MDAE_look = yes
+	set_variable = { MDAE_worth = { value = mdt_ref max = 0.3 } }
+	MDAE_look = yes
+	set_variable = { MDAE_worth_now = { value = mdt_top max = 0.3 } }
+}
+
+MDAE_disable = {
+	clr_country_flag = MDAE_enabled
+	clr_country_flag = MDAE_settings
+	set_variable = { int_reinvest_mode = MDAE_saved_reinvest }
+	# newer Millennium Dawn versions use a share instead of a mode
+	if = {
+		limit = { has_variable = treasury_rate_with_interest }
+		set_variable = { int_reinvest_rate = MDAE_saved_rate }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_population_tax }
+		set_country_flag = automation_population_tax
+		clr_country_flag = MDAE_off_automation_population_tax
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_corporate_tax }
+		set_country_flag = automation_corporate_tax
+		clr_country_flag = MDAE_off_automation_corporate_tax
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_budget_bureaucracy }
+		set_country_flag = automation_budget_bureaucracy
+		clr_country_flag = MDAE_off_automation_budget_bureaucracy
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_budget_crime_fighting }
+		set_country_flag = automation_budget_crime_fighting
+		clr_country_flag = MDAE_off_automation_budget_crime_fighting
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_budget_education_budget }
+		set_country_flag = automation_budget_education_budget
+		clr_country_flag = MDAE_off_automation_budget_education_budget
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_budget_health_budget }
+		set_country_flag = automation_budget_health_budget
+		clr_country_flag = MDAE_off_automation_budget_health_budget
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_budget_social_budget }
+		set_country_flag = automation_budget_social_budget
+		clr_country_flag = MDAE_off_automation_budget_social_budget
+	}
+	if = {
+		limit = { has_country_flag = MDAE_off_automation_budget_military_spending }
+		set_country_flag = automation_budget_military_spending
+		clr_country_flag = MDAE_off_automation_budget_military_spending
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_energy_consumption_policy }
+		clr_country_flag = automation_energy_consumption_policy
+		clr_country_flag = MDAE_set_automation_energy_consumption_policy
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_combat_foreign_influence }
+		clr_country_flag = automation_combat_foreign_influence
+		clr_country_flag = MDAE_set_automation_combat_foreign_influence
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_int_auto_accept_investment_flag }
+		clr_country_flag = int_auto_accept_investment_flag
+		clr_country_flag = MDAE_set_int_auto_accept_investment_flag
+	}
+}
+
+# A save made with version 0.4 to 0.6 is running: undo what that version switched on, then start the new one
+MDAE_upgrade = {
+	if = {
+		limit = { has_variable = MDAE_saved_reserve }
+		set_variable = { automation_pp_reserve = MDAE_saved_reserve }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_population_tax }
+		clr_country_flag = automation_population_tax
+		clr_country_flag = MDAE_set_automation_population_tax
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_corporate_tax }
+		clr_country_flag = automation_corporate_tax
+		clr_country_flag = MDAE_set_automation_corporate_tax
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_budget_bureaucracy }
+		clr_country_flag = automation_budget_bureaucracy
+		clr_country_flag = MDAE_set_automation_budget_bureaucracy
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_budget_crime_fighting }
+		clr_country_flag = automation_budget_crime_fighting
+		clr_country_flag = MDAE_set_automation_budget_crime_fighting
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_budget_health_budget }
+		clr_country_flag = automation_budget_health_budget
+		clr_country_flag = MDAE_set_automation_budget_health_budget
+	}
+	if = {
+		limit = { has_country_flag = MDAE_set_automation_budget_social_budget }
+		clr_country_flag = automation_budget_social_budget
+		clr_country_flag = MDAE_set_automation_budget_social_budget
+	}
+	MDAE_enable = yes
+	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.0"
+}
+
+MDAE_weekly = {
+	if = {
+		limit = { OR = { NOT = { has_variable = MDAE_version } check_variable = { MDAE_version < 100 } } }
+		MDAE_upgrade = yes
+	}
+	add_to_variable = { MDAE_week = 1 }
+	# the plan is over but the game goes on: plan five more years
+	if = {
+		limit = { NOT = { check_variable = { global.year < MDAE_end_year } } }
+		add_to_variable = { MDAE_end_year = 5 }
+	}
+	multiply_variable = { MDAE_print_inc = 0.97 }
+	update_economic_cycle_cost = yes
+	MDAE_treasury = yes
+	MDAE_policy = yes
+	if = {
+		limit = { NOT = { has_country_flag = MDAE_no_tricks } }
+		MDAE_lease = yes
+	}
+	MDAE_read = yes
+	set_variable = { MDAE_civs_free = mdt_civs }
+	# numbers for the panel
+	set_variable = { MDAE_debt_pct = { value = debt divide = mdt_gdp multiply = 100 } }
+	set_variable = { MDAE_debt_year = { value = debt_rate multiply = 5200 divide = mdt_gdp } }
+	set_variable = { MDAE_year_floor = { value = global.year add = 5 } }
+	MDAE_fuel = yes
+	if = {
+		limit = { NOT = { has_country_flag = MDAE_no_build } }
+		MDAE_build = yes
+	}
+	MDAE_read = yes
+	set_temp_variable = {
+		mdt_free_pp = { value = political_power subtract = MDAE_keep_pp subtract = MDAE_goal_cost }
+	}
+	MDAE_research_slots = yes
+	MDAE_influence_defense = yes
+	MDAE_foreign_offers = yes
+	MDAE_foreign_invest = yes
+	MDAE_energy_sales = yes
+}
+
+MDAE_monthly_report = {
+	MDAE_count_room = yes
+	# months left until a running revolt turns into a civil war (850 days)
+	if = {
+		limit = { has_active_mission = MD_incoming_revolt }
+		set_variable = { MDAE_revolt_left = { value = MDAE_revolt_left subtract = 1 max = 1 } }
+	}
+	else = {
+		set_variable = { MDAE_revolt_left = 28 }
+	}
+	set_variable = {
+		MDAE_growth = {
+			value = gdp_total
+			divide = { value = MDAE_gdp_last max = 0.01 }
+			subtract = 1
+			multiply = 100
+		}
+	}
+	add_to_variable = { MDAE_months = 1 }
+	if = {
+		limit = { NOT = { check_variable = { MDAE_months < 12 } } }
+		set_variable = { MDAE_months = 0 }
+		set_variable = { MDAE_gdp_last = gdp_total }
+		set_variable = { MDAE_year_growth = MDAE_growth }
+	}
+	log = "[GetDateText]: AUTO ECONOMY REPORT [THIS.GetTag]: GDP [?gdp_total|2]b (start [?MDAE_start_gdp|2]b) GDP/C [?gdp_per_capita|2] treasury [?treasury|2]b weekly [?treasury_rate|3]b debt [?debt|2]b interest [?interest_rate|2] inflation [?inflation_rate_var|3] stability [?stability|2] unemployment [?total_unemployed_percentage_display|3] taxes [?corporate_tax_rate|0]/[?population_tax_rate|0] civs [?num_of_civilian_factories|0] free slots [?MDAE_free|0] open orders [?MDAE_open|0] PP [?political_power|0] saving for move [?MDAE_goal|0] costing [?MDAE_goal_cost|0]"
+}
+
+# Works out what money, Political Power, stability and factories are worth right now.
+# Everything is measured in "% of GDP per year", so very different moves can be compared.
+MDAE_read = {
+	set_temp_variable = { mdt_gdp = { value = gdp_total max = 0.05 } }
+	# weekly billions -> % of GDP per year
+	set_temp_variable = { mdt_k = { value = 5200 divide = mdt_gdp } }
+	set_temp_variable = { mdt_bal = { value = treasury_rate multiply = mdt_k } }
+	# during a cheap IMF loan no interest is paid, but the budget has to be balanced as if it was
+	if = {
+		limit = {
+			OR = {
+				has_active_mission = cheap_loan_from_the_imf_mission
+				has_country_flag = paused_debt_repayment
+			}
+		}
+		set_temp_variable = {
+			mdt_bal = { value = mdt_bal subtract = { value = debt_rate multiply = mdt_k } }
+		}
+	}
+	set_temp_variable = {
+		mdt_years = {
+			value = MDAE_end_year
+			subtract = global.year
+			subtract = { value = global.month multiply = 0.08 }
+		}
+	}
+	set_temp_variable = { mdt_h = { value = mdt_years clamp = { min = 3 max = 12 } } }
+	# what a one-off gain is worth per year
+	set_temp_variable = { mdt_one = { value = 1 divide = mdt_h max = 0.15 } }
+	set_variable = { MDAE_reserve = { value = display_expense multiply = 2 max = 0.02 } }
+	# what can be spent per year for good: the balance, printed money and spare cash spread over some years
+	set_temp_variable = {
+		mdt_cash = { value = treasury subtract = MDAE_reserve divide = mdt_gdp multiply = 100 }
+	}
+	set_temp_variable = { mdt_x = { value = mdt_years clamp = { min = 2 max = 5 } } }
+	set_temp_variable = {
+		mdt_soft = {
+			value = mdt_cash
+			clamp = { min = 0 max = 150 }
+			divide = mdt_x
+			add = mdt_bal
+			add = { value = MDAE_print_inc multiply = mdt_k multiply = 0 }
+		}
+	}
+	set_temp_variable = {
+		mdt_risk = { value = interest_rate subtract = 5 multiply = 0.15 add = 1 clamp = { min = 1 max = 3 } }
+	}
+	set_temp_variable = { mdt_lowmoney = 0 }
+	if = {
+		limit = { check_variable = { mdt_soft < -0.5 } }
+		set_temp_variable = { mdt_lowmoney = 1 }
+	}
+	# all spending that inflation makes dearer, without that surcharge
+	set_temp_variable = {
+		mdt_infb = {
+			value = bureaucracy_gain
+			add = security_gain
+			add = education_gain
+			add = health_gain
+			add = welfare_gain
+			add = infra_gain
+			add = border_control_gain
+			add = united_nations_expenses
+			add = additional_expenses_rate
+			divide = { value = modifier@inflation_cost_multiplier_modifier add = 1 max = 0.2 }
+		}
+	}
+	# productivity: 1 point of its growth modifier in % of GDP per year
+	set_temp_variable = { mdt_prod = { value = overall_productivity max = 50 } }
+	set_temp_variable = { mdt_centre = { value = 1000 max = global.productivity_center } }
+	set_temp_variable = { mdt_pr = { value = mdt_prod divide = mdt_centre } }
+	set_temp_variable = {
+		mdt_cpg = { value = modifier@country_productivity_growth_modifier add = 1 max = 0.05 }
+	}
+	set_temp_variable = {
+		mdt_pg = {
+			value = global.average_world_productivity
+			divide = mdt_prod
+			subtract = 1
+			multiply = 0.5
+			add = 1
+			clamp = { min = 0 max = 2 }
+			multiply = 600
+			multiply = mdt_cpg
+			divide = mdt_prod
+		}
+	}
+	set_temp_variable = {
+		mdt_grow = { value = modifier@productivity_growth_modifier multiply = mdt_pg max = 0 }
+	}
+	# factories: how many really work for you, and what one of them adds per year
+	set_temp_variable = {
+		mdt_speed = { value = modifier@production_speed_buildings_factor add = 1 max = 0.2 }
+	}
+	set_temp_variable = { mdt_fac = { value = num_of_civilian_factories add = num_of_military_factories } }
+	set_temp_variable = {
+		mdt_cgf = { value = modifier@consumer_goods_factor add = 1 max = 0 multiply = 0.015 }
+	}
+	set_temp_variable = {
+		mdt_cg = { value = corporate_tax_rate multiply = mdt_cgf clamp = { min = 0 max = 0.95 } }
+	}
+	set_temp_variable = {
+		mdt_oilciv = {
+			value = resource_imported@oil
+			add = resource_imported@tungsten
+			add = resource_imported@chromium
+			divide = 8
+		}
+	}
+	# the game takes whole factories and rounds down (developer diary of 2023); Millennium Dawn has no minimum
+	set_temp_variable = {
+		mdt_goods = { value = mdt_fac multiply = mdt_cg subtract = 0.499 round = yes max = 0 }
+	}
+	set_temp_variable = {
+		mdt_civs = { value = num_of_civilian_factories subtract = mdt_goods subtract = mdt_oilciv max = 0 }
+	}
+	set_temp_variable = {
+		mdt_cw = { value = mdt_speed multiply = 292 multiply = MDAE_worth_now divide = mdt_gdp }
+	}
+	set_temp_variable = { mdt_bg = { value = mdt_cw multiply = mdt_civs } }
+	# what 1% of GDP of extra money per year is worth: it can pay for a lower corporate tax, which frees factories
+	set_temp_variable = {
+		mdt_cgain = {
+			value = mdt_fac
+			multiply = mdt_cgf
+			multiply = mdt_cw
+			add = { value = mdt_pg multiply = 0.002 }
+		}
+	}
+	set_temp_variable = { mdt_cdown = mdt_cgain }
+	set_temp_variable = { mdt_cavg = mdt_cgain }
+	# few factories: consumer goods only take whole ones, so most points cost nothing and a few cost a whole factory
+	if = {
+		limit = { check_variable = { mdt_fac < 6 } }
+		set_temp_variable = { mdt_point = { value = mdt_fac multiply = mdt_cgf max = 0.001 } }
+		set_temp_variable = { mdt_over = { value = mdt_fac multiply = mdt_cg subtract = mdt_goods } }
+		set_temp_variable = { mdt_cgain = { value = mdt_pg multiply = 0.002 } }
+		set_temp_variable = { mdt_cdown = mdt_cgain }
+		set_temp_variable = { mdt_nextup = { value = mdt_over add = mdt_point } }
+		if = {
+			limit = { NOT = { check_variable = { mdt_nextup < 1 } } }
+			add_to_temp_variable = { mdt_cgain = mdt_cw }
+		}
+		if = {
+			limit = { NOT = { check_variable = { mdt_goods < 1 } } }
+			set_temp_variable = { mdt_togo = { value = mdt_over divide = mdt_point add = 1 } }
+			set_temp_variable = { mdt_cdown = { value = mdt_cw divide = mdt_togo add = mdt_cdown } }
+		}
+	}
+	set_temp_variable = { mdt_lam0 = 0.15 }
+	set_temp_variable = { mdt_lamavg = 0.15 }
+	set_temp_variable = { mdt_sink = 0 }
+	if = {
+		limit = {
+			check_variable = { corporate_tax_rate > 0 }
+			NOT = { has_country_flag = no_corporate_tax_rate_change }
+		}
+		set_temp_variable = {
+			mdt_a = {
+				value = mdt_cdown
+				subtract = { value = MDAE_pp_worth multiply = 0.001 multiply = tax_rate_change }
+			}
+		}
+		set_temp_variable = {
+			mdt_a = { value = mdt_a divide = { value = MDAE_ctax_share max = 0.1 } multiply = 1 }
+		}
+		set_temp_variable = { mdt_lam0 = { value = mdt_a clamp = { min = 0.15 max = 1.5 } } }
+		set_temp_variable = {
+			mdt_a = {
+				value = mdt_cavg
+				subtract = { value = MDAE_pp_worth multiply = 0.001 multiply = tax_rate_change }
+			}
+		}
+		set_temp_variable = {
+			mdt_a = { value = mdt_a divide = { value = MDAE_ctax_share max = 0.1 } multiply = 1 }
+		}
+		set_temp_variable = { mdt_lamavg = { value = mdt_a clamp = { min = 0.15 max = 1.5 } } }
+		set_temp_variable = { mdt_sink = 1 }
+	}
+	# one more Political Power per day for a year, and one more % of stability
+	set_temp_variable = { mdt_ppd = { value = MDAE_pp_worth multiply = 0.547 } }
+	set_temp_variable = { mdt_sig = { value = political_power_daily multiply = mdt_ppd multiply = 0.006 } }
+	if = {
+		limit = { check_variable = { stability < 0.5 } }
+		set_temp_variable = {
+			mdt_sig = {
+				value = mdt_grow
+				multiply = 0.005
+				divide = mdt_cpg
+				add = { value = 0.01 multiply = 1 }
+				add = mdt_sig
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { stability < 0.4 } }
+		set_temp_variable = { mdt_sig = { value = 0.03 multiply = 1 add = mdt_sig } }
+	}
+	if = {
+		limit = { check_variable = { stability < 0.3 } }
+		set_temp_variable = { mdt_sig = { value = 0.07 multiply = 1 add = mdt_sig } }
+	}
+	if = {
+		limit = { check_variable = { stability < 0.2 } }
+		set_temp_variable = { mdt_sig = { value = 0.12 multiply = 1 add = mdt_sig } }
+	}
+	if = {
+		limit = { check_variable = { stability > 0.96 } }
+		set_temp_variable = { mdt_sig = 0 }
+	}
+	# protests: how far the laws are below what people expect
+	set_temp_variable = {
+		mdt_gap = {
+			value = expected_adm_spending
+			add = expected_police_spending
+			add = expected_edu_spending
+			add = expected_health_spending
+			add = expected_welfare_spending
+			add = expected_military_sp
+			subtract = {
+				value = bureau_law
+				add = police_law
+				add = education_law
+				add = health_law
+				add = social_law
+				add = military_law
+			}
+		}
+	}
+	# Millennium Dawn's monthly protest growth, and where the strength will be in ten months
+	set_temp_variable = { mdt_drift = { value = mdt_gap multiply = 0.5 subtract = 1 } }
+	if = {
+		limit = { has_idea = recession }
+		add_to_temp_variable = { mdt_drift = 3 }
+	}
+	else_if = {
+		limit = { has_idea = depression }
+		add_to_temp_variable = { mdt_drift = 4 }
+	}
+	if = {
+		limit = { check_variable = { interest_rate > 8.9 } }
+		set_temp_variable = {
+			mdt_drift = { value = interest_rate multiply = 0.5 subtract = 4.45 add = mdt_drift }
+		}
+	}
+	if = {
+		limit = { check_variable = { cb_policy_rate > 8.9 } }
+		set_temp_variable = {
+			mdt_drift = { value = cb_policy_rate multiply = 0.5 subtract = 4.45 add = mdt_drift }
+		}
+	}
+	set_temp_variable = { mdt_danger = { value = mdt_drift multiply = 10 add = protest_strength } }
+	if = {
+		limit = { has_country_flag = MD_protest_cooldown }
+		subtract_from_temp_variable = { mdt_danger = 25 }
+	}
+	# a protest movement only turns into a revolt when one of Millennium Dawn's reasons for it stays unsolved
+	set_temp_variable = { mdt_badcor = 0 }
+	if = {
+		limit = {
+			OR = {
+				has_idea = corruption_level_10
+				has_idea = corruption_level_09
+				has_idea = corruption_level_08
+				has_idea = corruption_level_07
+				has_idea = corruption_level_06
+				has_idea = corruption_level_05
+			}
+		}
+		set_temp_variable = { mdt_badcor = 1 }
+	}
+	set_temp_variable = { mdt_cause = 0 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { mdt_badcor = 1 }
+				check_variable = { government_coalition_strength < 0.3 }
+				check_variable = { interest_rate > 7.5 }
+				has_idea = stagnation
+				has_idea = recession
+				has_idea = depression
+			}
+			MD_has_fixed_econ = no
+		}
+		set_temp_variable = { mdt_cause = 1 }
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { mdt_badcor = 1 }
+				check_variable = { government_coalition_strength < 0.3 }
+				has_elections = no
+				check_variable = { months_at_war > 30 }
+			}
+			MD_has_fixed_political = no
+		}
+		set_temp_variable = { mdt_cause = 1 }
+	}
+	if = {
+		limit = { OR = { check_variable = { mdt_cause = 0 } has_country_flag = disabled_protests_system } }
+		set_temp_variable = { mdt_danger = { value = mdt_danger min = 20 } }
+	}
+	# a revolt is running: it only ends well when the strength reaches zero before its time is up
+	if = {
+		limit = { has_active_mission = MD_incoming_revolt }
+		set_temp_variable = {
+			mdt_need = { value = protest_strength divide = { value = MDAE_revolt_left max = 2 } }
+		}
+		set_temp_variable = { mdt_danger = { value = mdt_drift add = mdt_need multiply = 10 add = 45 } }
+		if = {
+			limit = { check_variable = { protest_strength < 1 } }
+			set_temp_variable = { mdt_danger = { value = mdt_drift multiply = 10 add = 25 } }
+		}
+	}
+	# what one law level more is worth for calm; it changes the strength by about 5 in that time
+	set_temp_variable = {
+		mdt_unrest = {
+			value = mdt_danger
+			multiply = 0.06
+			subtract = 0.9
+			clamp = { min = 0 max = 5 }
+			multiply = 1
+		}
+	}
+	# when a revolt threatens, calm goes before a balanced budget; in a deep deficit cutting stays possible
+	set_temp_variable = { mdt_floor = 0 }
+	if = {
+		limit = { check_variable = { mdt_danger > 50 } }
+		set_temp_variable = { mdt_floor = -4 }
+	}
+	set_temp_variable = { mdt_maycut = 1 }
+	if = {
+		limit = {
+			check_variable = { mdt_danger > 45 }
+			check_variable = { mdt_soft > -4 }
+		}
+		set_temp_variable = { mdt_maycut = 0 }
+	}
+}
+
+MDAE_zero = {
+	set_temp_variable = { mdt_dm = 0 }
+	set_temp_variable = { mdt_gv = 0 }
+	set_temp_variable = { mdt_ds = 0 }
+	set_temp_variable = { mdt_dp = 0 }
+	set_temp_variable = { mdt_lump = 0 }
+}
+
+# What 1% of GDP of extra money per year is worth when the balance is t.x: a lot in a deficit, little in a surplus
+MDAE_money_worth = {
+	if = {
+		limit = { check_variable = { mdt_x > 0 } }
+		set_temp_variable = {
+			mdt_lam = { value = mdt_lam0 divide = { value = mdt_x multiply = 0.2 add = 1 } }
+		}
+		if = {
+			limit = {
+				check_variable = { mdt_x > 2 }
+				check_variable = { mdt_sink = 0 }
+			}
+			set_temp_variable = { mdt_lam = 0.02 }
+		}
+	}
+	else = {
+		set_temp_variable = { mdt_lam = { value = mdt_x multiply = -0.25 add = mdt_lam0 min = 2.5 } }
+	}
+	multiply_temp_variable = { mdt_lam = mdt_risk }
+}
+
+# Gives one possible move a score per Political Power and remembers the best one.
+# dm = weekly money, lump = one-off price, gv = growth, ds = stability, dp = Political Power per day
+MDAE_judge = {
+	set_temp_variable = { mdt_x = { value = mdt_dm multiply = mdt_k multiply = 0.5 add = mdt_soft } }
+	MDAE_money_worth = yes
+	# with a comfortable surplus nobody needs higher taxes, budget cuts or printed money
+	if = {
+		limit = {
+			check_variable = { mdt_soft > 3 }
+			NOT = { check_variable = { mdt_dm < 0 } }
+			NOT = { check_variable = { mdt_lump > 0 } }
+		}
+		set_temp_variable = { mdt_lam = 0 }
+	}
+	set_temp_variable = { mdt_dmp = { value = mdt_dm multiply = mdt_k } }
+	set_temp_variable = {
+		mdt_val = {
+			value = mdt_dmp
+			multiply = mdt_lam
+			add = mdt_gv
+			add = { value = mdt_ds multiply = 100 multiply = mdt_sig }
+			add = { value = mdt_dp multiply = mdt_ppd }
+			subtract = { value = mdt_lump divide = mdt_gdp multiply = 15 multiply = mdt_lam }
+		}
+	}
+	set_temp_variable = {
+		mdt_score = { value = mdt_val multiply = 1000 divide = { value = mdt_cost max = 8 } }
+	}
+	set_temp_variable = { mdt_fit = 1 }
+	# some countries pay ten times the price until a national focus is done; more than 2500 cannot be saved at all
+	set_temp_variable = { mdt_far = { value = political_power_daily multiply = 400 add = political_power } }
+	if = {
+		limit = { OR = { check_variable = { mdt_cost > 2000 } check_variable = { mdt_cost > mdt_far } } }
+		set_temp_variable = { mdt_fit = 0 }
+	}
+	# a move that costs money every week must be affordable
+	set_temp_variable = { mdt_after = { value = mdt_soft add = mdt_dmp } }
+	if = {
+		limit = {
+			check_variable = { mdt_dm < 0 }
+			check_variable = { mdt_after < mdt_floor }
+		}
+		set_temp_variable = { mdt_fit = 0 }
+		# except cheap ways to earn more Political Power in a deep crisis, because everything that ends it costs that
+		if = {
+			limit = {
+				check_variable = { mdt_soft < -99 }
+				check_variable = { mdt_dp > 0.2 }
+				check_variable = { mdt_cost < 60 }
+			}
+			set_temp_variable = { mdt_fit = 1 }
+		}
+	}
+	if = {
+		limit = { OR = { check_variable = { mdt_id = MDAE_ban1 } check_variable = { mdt_id = MDAE_ban2 } } }
+		set_temp_variable = { mdt_fit = 0 }
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_fit = 1 }
+			check_variable = { mdt_score > mdt_best }
+		}
+		set_temp_variable = { mdt_best = mdt_score }
+		set_variable = { MDAE_goal = mdt_id }
+		set_temp_variable = { mdt_best_cost = mdt_cost }
+		set_variable = { MDAE_goal_lump = mdt_lump }
+		set_temp_variable = { mdt_best_val = mdt_val }
+	}
+}
+
+# Price of a budget law from Millennium Dawn's own list, which also knows every country's blocks
+MDAE_ask_law = {
+	clear_temp_array = automation_budget_laws
+	clear_temp_array = automation_budget_costs
+	set_temp_variable = { mdt_ok = 0 }
+	MDAE_zero = yes
+	if = {
+		limit = { check_variable = { automation_budget_category = 0 } }
+		automation_select_bureaucracy = yes
+	}
+	else_if = {
+		limit = { check_variable = { automation_budget_category = 1 } }
+		automation_select_crime_fighting = yes
+	}
+	else_if = {
+		limit = { check_variable = { automation_budget_category = 2 } }
+		automation_select_education_budget = yes
+	}
+	else_if = {
+		limit = { check_variable = { automation_budget_category = 3 } }
+		automation_select_health_budget = yes
+	}
+	else_if = {
+		limit = { check_variable = { automation_budget_category = 4 } }
+		automation_select_social_budget = yes
+	}
+	else_if = {
+		limit = { check_variable = { automation_budget_category = 5 } }
+		automation_select_military_spending = yes
+	}
+	if = {
+		limit = {
+			check_variable = { automation_budget_next_level > 0 }
+			NOT = { check_variable = { automation_budget_next_level > automation_budget_laws^num } }
+		}
+		set_temp_variable = { mdt_ok = 1 }
+		set_temp_variable = { mdt_i = { value = automation_budget_current_level subtract = 1 } }
+		set_temp_variable = { mdt_j = { value = automation_budget_next_level subtract = 1 } }
+		set_temp_variable = { mdt_price = automation_budget_costs^mdt_j }
+	}
+}
+
+# Never lets the treasury run dry (the forced loan is expensive) and repays debt with idle cash
+MDAE_treasury = {
+	MDAE_read = yes
+	set_temp_variable = { mdt_two = { value = treasury_rate multiply = 2 add = treasury } }
+	if = {
+		limit = {
+			check_variable = { mdt_two < 0 }
+			check_variable = { interest_rate < 20 }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+		}
+		set_temp_variable = {
+			mdt_loan = {
+				value = treasury_rate
+				multiply = -6
+				max = 0
+				subtract = treasury
+				add = { value = MDAE_reserve multiply = 0.2 }
+			}
+		}
+		MDAE_borrow = yes
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: borrowed [?take_debt_amount|2]b before the treasury ran out"
+	}
+	else_if = {
+		limit = {
+			check_variable = { debt > 0 }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+			NOT = { has_country_flag = paused_debt_repayment }
+		}
+		# keep the price of the move it is saving for, if the Political Power is nearly there
+		set_temp_variable = { mdt_keepcash = MDAE_reserve }
+		set_temp_variable = {
+			mdt_pp90 = { value = political_power_daily multiply = 90 add = political_power }
+		}
+		if = {
+			limit = {
+				check_variable = { MDAE_goal_lump > 0 }
+				check_variable = { mdt_pp90 > MDAE_goal_cost }
+			}
+			add_to_temp_variable = { mdt_keepcash = MDAE_goal_lump }
+		}
+		set_temp_variable = { mdt_spare = { value = treasury subtract = mdt_keepcash } }
+		set_temp_variable = { mdt_minpay = { value = mdt_gdp multiply = 0.002 max = 0.01 } }
+		if = {
+			limit = { check_variable = { mdt_spare > mdt_minpay } }
+			set_temp_variable = { repay_debt_max = 0 }
+			set_temp_variable = { repay_debt_amount = mdt_spare }
+			repay_manual_debt_effect = yes
+		}
+	}
+}
+
+# Prices every possible move, buys the best one, repeats until it has to save Political Power
+MDAE_policy = {
+	if = {
+		limit = {
+			check_variable = { MDAE_ban1 > 0 }
+			check_variable = { MDAE_week > MDAE_ban_week }
+		}
+		set_variable = { MDAE_ban1 = 0 }
+		set_variable = { MDAE_ban2 = 0 }
+	}
+	set_temp_variable = { mdt_loops = 0 }
+	set_temp_variable = { mdt_stop = 0 }
+	while_loop_effect = {
+		limit = {
+			check_variable = { mdt_loops < 8 }
+			check_variable = { mdt_stop = 0 }
+		}
+		add_to_temp_variable = { mdt_loops = 1 }
+		MDAE_read = yes
+		set_temp_variable = { mdt_best = 0.1 }
+		if = {
+			limit = { check_variable = { political_power > 400 } }
+			set_temp_variable = { mdt_best = 0.01 }
+		}
+		set_temp_variable = { mdt_best_cost = 0 }
+		set_variable = { MDAE_goal = 0 }
+		set_variable = { MDAE_goal_lump = 0 }
+		if = {
+			limit = { NOT = { has_country_flag = MDAE_no_laws } }
+			MDAE_try_big = yes
+		}
+		MDAE_try_calm = yes
+		if = {
+			limit = { NOT = { has_country_flag = MDAE_no_laws } }
+			MDAE_try_laws = yes
+			MDAE_try_other_laws = yes
+			MDAE_try_currency = yes
+		}
+		if = {
+			limit = { NOT = { has_country_flag = MDAE_no_taxes } }
+			MDAE_try_taxes = yes
+		}
+		if = {
+			limit = { NOT = { has_country_flag = MDAE_no_tricks } }
+			MDAE_try_money_tricks = yes
+			MDAE_try_bailout = yes
+		}
+		if = {
+			limit = { NOT = { has_country_flag = MDAE_no_build } }
+			MDAE_try_slot = yes
+		}
+		set_variable = { MDAE_goal_cost = mdt_best_cost }
+		if = {
+			limit = { check_variable = { MDAE_goal = 0 } }
+			set_temp_variable = { mdt_stop = 1 }
+			multiply_variable = { MDAE_pp_worth = 0.7 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { mdt_loops = 1 } }
+				set_variable = {
+					MDAE_pp_worth = {
+						value = mdt_best
+						multiply = 0.2
+						add = { value = MDAE_pp_worth multiply = 0.8 }
+						min = 40
+					}
+				}
+			}
+			set_temp_variable = { mdt_need = { value = mdt_best_cost add = MDAE_keep_pp } }
+			if = {
+				limit = { NOT = { check_variable = { political_power < mdt_need } } }
+				MDAE_buy = yes
+			}
+			else = {
+				set_temp_variable = { mdt_stop = 1 }
+			}
+		}
+	}
+}
+
+# Economic cycle and corruption
+MDAE_try_big = {
+	if = {
+		limit = {
+			MDAE_cycle_can_climb = yes
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			check_variable = { econ_cycle_upg_cost > 0 }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 81 }
+		set_temp_variable = { mdt_lump = econ_cycle_upg_cost }
+		set_temp_variable = { mdt_gv = { value = mdt_pg multiply = 1.5 } }
+		if = {
+			limit = { has_idea = depression }
+			set_temp_variable = { mdt_cost = 150 }
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_bg
+					divide = mdt_speed
+					multiply = 0.2
+					add = 0.4
+					add = { value = mdt_unrest multiply = 5 }
+					add = mdt_gv
+				}
+			}
+			set_temp_variable = { mdt_ds = 0.05 }
+		}
+		else_if = {
+			limit = { has_idea = recession }
+			set_temp_variable = { mdt_cost = 200 }
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_bg
+					divide = mdt_speed
+					multiply = 0.1
+					add = 0.4
+					add = { value = mdt_unrest multiply = 5 }
+					add = mdt_gv
+				}
+			}
+			set_temp_variable = { mdt_ds = 0.03 }
+		}
+		else_if = {
+			limit = { has_idea = stagnation }
+			set_temp_variable = { mdt_cost = 250 }
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_bg
+					divide = mdt_speed
+					multiply = 0.05
+					add = { value = mdt_unrest multiply = 1.5 }
+					add = mdt_gv
+				}
+			}
+			set_temp_variable = { mdt_ds = 0.02 }
+		}
+		else_if = {
+			limit = { has_idea = stable_growth }
+			set_temp_variable = { mdt_cost = 300 }
+			set_temp_variable = { mdt_gv = { value = mdt_bg divide = mdt_speed multiply = 0.1 add = mdt_gv } }
+			set_temp_variable = { mdt_ds = 0.02 }
+		}
+		else_if = {
+			limit = { has_idea = fast_growth }
+			set_temp_variable = { mdt_cost = 350 }
+			set_temp_variable = { mdt_gv = { value = mdt_bg divide = mdt_speed multiply = 0.1 add = mdt_gv } }
+			set_temp_variable = { mdt_ds = 0.02 }
+		}
+		set_temp_variable = {
+			mdt_cost = { value = modifier@economic_cycles_cost_factor add = 1 max = 0 multiply = mdt_cost }
+		}
+		set_variable = { MDAE_cycle_price = mdt_cost }
+		# borrow for it only while interest is safe
+		set_temp_variable = { mdt_canpay = 0 }
+		if = {
+			limit = { check_variable = { mdt_cash > 0 } }
+			set_temp_variable = { mdt_canpay = { value = mdt_cash multiply = mdt_gdp divide = 100 } }
+		}
+		set_temp_variable = { mdt_maxint = 9 }
+		if = {
+			limit = { OR = { has_idea = depression has_idea = recession } }
+			set_temp_variable = { mdt_maxint = 14 }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { mdt_canpay > mdt_lump }
+					check_variable = { interest_rate < mdt_maxint }
+				}
+			}
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = { MDAE_corruption_can_drop = yes }
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 82 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@corruption_cost_factor add = 1 max = 0 multiply = 300 }
+		}
+		set_temp_variable = { mdt_cor = 0.05 }
+		if = {
+			limit = { OR = { has_idea = corruption_level_04 has_idea = corruption_level_03 } }
+			set_temp_variable = { mdt_cor = 0.02 }
+		}
+		else_if = {
+			limit = { has_idea = corruption_level_02 }
+			set_temp_variable = { mdt_cor = 0.01 }
+		}
+		set_temp_variable = {
+			mdt_dm = {
+				value = mdt_cor
+				divide = { value = modifier@tax_gain_multiplier_modifier add = 1 max = 0.2 }
+				multiply = tax_gain
+			}
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_grow multiply = 0.02 divide = mdt_cpg add = 0.04 } }
+		# level 4 or better takes away one of the reasons for a revolt
+		if = {
+			limit = { check_variable = { mdt_badcor = 1 } }
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 1.5 add = mdt_gv } }
+		}
+		MDAE_judge = yes
+	}
+}
+
+# A protest movement has formed: Millennium Dawn's preemptive reform decision calms it (once a year)
+MDAE_try_calm = {
+	if = {
+		limit = {
+			has_active_mission = MD_incoming_protest_movement
+			check_variable = { protest_strength > 30 }
+			NOT = { has_country_flag = MDAE_x_reform }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 98 }
+		set_temp_variable = { mdt_cost = 75 }
+		set_temp_variable = { mdt_gv = 4 }
+		MDAE_judge = yes
+	}
+	# two promise programs of Millennium Dawn: 3 billion each, about a year of +5% stability and more Political Power,
+	# and 10 less protest strength when they succeed
+	if = {
+		limit = {
+			OR = { has_active_mission = MD_incoming_protest_movement has_active_mission = MD_incoming_revolt }
+			check_variable = { treasury > 4 }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = MD_tax_relief_active }
+				NOT = { has_country_flag = MDAE_x_relief }
+			}
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 101 }
+			set_temp_variable = { mdt_cost = 75 }
+			set_temp_variable = { mdt_lump = 3 }
+			set_temp_variable = { mdt_gv = 2 }
+			set_temp_variable = { mdt_ds = 0.04 }
+			MDAE_judge = yes
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = MD_jobs_program_active }
+				NOT = { has_country_flag = MDAE_x_jobs }
+			}
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 102 }
+			set_temp_variable = { mdt_cost = 75 }
+			set_temp_variable = { mdt_lump = 3 }
+			set_temp_variable = { mdt_gv = 1.5 }
+			set_temp_variable = { mdt_ds = 0.04 }
+			set_temp_variable = { mdt_dp = { value = political_power_daily multiply = 0.05 } }
+			MDAE_judge = yes
+		}
+	}
+	# in a revolt the appease decision gives 280 more days to calm down (every 700 days)
+	if = {
+		limit = {
+			has_active_mission = MD_incoming_revolt
+			NOT = { has_country_flag = MDAE_x_appease }
+			check_variable = { protest_strength > 10 }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 99 }
+		set_temp_variable = { mdt_cost = 100 }
+		set_temp_variable = { mdt_gv = 5 }
+		MDAE_judge = yes
+	}
+}
+
+# Budget laws, one step up or down
+MDAE_try_laws = {
+	if = {
+		limit = {
+			check_variable = { bureau_law < 5 }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+			OR = { NOT = { has_country_flag = MDAE_dn_bur } check_variable = { mdt_unrest > 2 } }
+		}
+		set_temp_variable = { automation_budget_category = 0 }
+		set_temp_variable = { automation_budget_current_level = bureau_law }
+		set_temp_variable = { automation_budget_next_level = { value = bureau_law add = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 11 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@bureaucracy_cost_factor add = 1 max = 0 multiply = mdt_price }
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_bureaucracy_spend^mdt_i subtract = array_bureaucracy_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 1 } }
+			if = {
+				limit = {
+					has_active_mission = MD_incoming_protest_movement
+					check_variable = { expected_adm_spending > bureau_law }
+				}
+				add_to_temp_variable = { mdt_gv = 1.5 }
+			}
+			set_temp_variable = { mdt_dp = 0.25 }
+			set_temp_variable = {
+				mdt_gv = { value = mdt_bg divide = mdt_speed multiply = -0.05 add = mdt_gv }
+			}
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { bureau_law > 1 }
+			OR = { NOT = { has_country_flag = MDAE_up_bur } check_variable = { mdt_soft < -4 } }
+			check_variable = { mdt_maycut = 1 }
+		}
+		set_temp_variable = { automation_budget_category = 0 }
+		set_temp_variable = { automation_budget_current_level = bureau_law }
+		set_temp_variable = { automation_budget_next_level = { value = bureau_law subtract = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 12 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@bureaucracy_cost_factor add = 1 max = 0 multiply = mdt_price }
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_bureaucracy_spend^mdt_i subtract = array_bureaucracy_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = -1 } }
+			set_temp_variable = { mdt_dp = -0.25 }
+			set_temp_variable = {
+				mdt_gv = { value = mdt_bg divide = mdt_speed multiply = 0.05 add = mdt_gv }
+			}
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { police_law < 5 }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+			OR = { NOT = { has_country_flag = MDAE_dn_pol } check_variable = { mdt_unrest > 2 } }
+		}
+		set_temp_variable = { automation_budget_category = 1 }
+		set_temp_variable = { automation_budget_current_level = police_law }
+		set_temp_variable = { automation_budget_next_level = { value = police_law add = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 21 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@crime_fighting_cost_factor
+					add = 1
+					max = 0
+					multiply = mdt_price
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_security_spend^mdt_i subtract = array_security_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 1 } }
+			if = {
+				limit = {
+					has_active_mission = MD_incoming_protest_movement
+					check_variable = { expected_police_spending > police_law }
+				}
+				add_to_temp_variable = { mdt_gv = 1.5 }
+			}
+			set_temp_variable = { mdt_ds = 0.05 }
+			set_temp_variable = { mdt_dp = -0.12 }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { police_law > 1 }
+			OR = { NOT = { has_country_flag = MDAE_up_pol } check_variable = { mdt_soft < -4 } }
+			check_variable = { mdt_maycut = 1 }
+		}
+		set_temp_variable = { automation_budget_category = 1 }
+		set_temp_variable = { automation_budget_current_level = police_law }
+		set_temp_variable = { automation_budget_next_level = { value = police_law subtract = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 22 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@crime_fighting_cost_factor
+					add = 1
+					max = 0
+					multiply = mdt_price
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_security_spend^mdt_i subtract = array_security_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = -1 } }
+			set_temp_variable = { mdt_ds = -0.05 }
+			set_temp_variable = { mdt_dp = 0.12 }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { education_law < 5 }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+			OR = { NOT = { has_country_flag = MDAE_dn_edu } check_variable = { mdt_unrest > 2 } }
+		}
+		set_temp_variable = { automation_budget_category = 2 }
+		set_temp_variable = { automation_budget_current_level = education_law }
+		set_temp_variable = { automation_budget_next_level = { value = education_law add = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 31 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@education_budget_cost_factor
+					add = 1
+					max = 0
+					multiply = mdt_price
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_education_spend^mdt_i subtract = array_education_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 1 } }
+			if = {
+				limit = {
+					has_active_mission = MD_incoming_protest_movement
+					check_variable = { expected_edu_spending > education_law }
+				}
+				add_to_temp_variable = { mdt_gv = 1.5 }
+			}
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_i
+					multiply = 0.05
+					add = 0.1
+					multiply = mdt_pg
+					multiply = 1
+					add = { value = mdt_bg divide = mdt_speed multiply = 0.012 }
+					add = 0.12
+					add = mdt_gv
+				}
+			}
+			set_temp_variable = { mdt_ds = 0.012 }
+			set_temp_variable = { mdt_dp = { value = mdt_i multiply = -0.025 } }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { education_law > 1 }
+			OR = { NOT = { has_country_flag = MDAE_up_edu } check_variable = { mdt_soft < -4 } }
+			check_variable = { mdt_maycut = 1 }
+		}
+		set_temp_variable = { automation_budget_category = 2 }
+		set_temp_variable = { automation_budget_current_level = education_law }
+		set_temp_variable = { automation_budget_next_level = { value = education_law subtract = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 32 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@education_budget_cost_factor
+					add = 1
+					max = 0
+					multiply = mdt_price
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_education_spend^mdt_i subtract = array_education_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = -1 } }
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_j
+					multiply = 0.05
+					add = 0.1
+					multiply = mdt_pg
+					multiply = -1
+					add = { value = mdt_bg divide = mdt_speed multiply = -0.012 }
+					add = -0.12
+					add = mdt_gv
+				}
+			}
+			set_temp_variable = { mdt_ds = -0.012 }
+			set_temp_variable = { mdt_dp = { value = mdt_j multiply = 0.025 } }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { health_law < 6 }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+			OR = { NOT = { has_country_flag = MDAE_dn_hea } check_variable = { mdt_unrest > 2 } }
+		}
+		set_temp_variable = { automation_budget_category = 3 }
+		set_temp_variable = { automation_budget_current_level = health_law }
+		set_temp_variable = { automation_budget_next_level = { value = health_law add = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 41 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@health_budget_cost_factor add = 1 max = 0 multiply = mdt_price }
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_health_spend^mdt_i subtract = array_health_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 1 } }
+			if = {
+				limit = {
+					has_active_mission = MD_incoming_protest_movement
+					check_variable = { expected_health_spending > health_law }
+				}
+				add_to_temp_variable = { mdt_gv = 1.5 }
+			}
+			set_temp_variable = { mdt_m1 = { value = health_law multiply = 0.15 subtract = 0.1 max = 0.1 } }
+			set_temp_variable = {
+				mdt_m2 = { value = automation_budget_next_level multiply = 0.15 subtract = 0.1 max = 0.1 }
+			}
+			set_temp_variable = {
+				mdt_up = {
+					value = mdt_m2
+					divide = mdt_m1
+					subtract = 1
+					multiply = healthcare_gdp_var
+					multiply = mdt_pr
+					multiply = 100
+					divide = mdt_gdp
+				}
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_up multiply = mdt_one add = mdt_gv } }
+			set_temp_variable = { mdt_dm = { value = tax_gain multiply = mdt_up divide = 100 add = mdt_dm } }
+			set_temp_variable = { mdt_ds = 0.03 }
+			set_temp_variable = { mdt_dp = 0.05 }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { health_law > 1 }
+			OR = { NOT = { has_country_flag = MDAE_up_hea } check_variable = { mdt_soft < -4 } }
+			check_variable = { mdt_maycut = 1 }
+		}
+		set_temp_variable = { automation_budget_category = 3 }
+		set_temp_variable = { automation_budget_current_level = health_law }
+		set_temp_variable = { automation_budget_next_level = { value = health_law subtract = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 42 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@health_budget_cost_factor add = 1 max = 0 multiply = mdt_price }
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_health_spend^mdt_i subtract = array_health_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = -1 } }
+			set_temp_variable = { mdt_m1 = { value = health_law multiply = 0.15 subtract = 0.1 max = 0.1 } }
+			set_temp_variable = {
+				mdt_m2 = { value = automation_budget_next_level multiply = 0.15 subtract = 0.1 max = 0.1 }
+			}
+			set_temp_variable = {
+				mdt_up = {
+					value = mdt_m2
+					divide = mdt_m1
+					subtract = 1
+					multiply = healthcare_gdp_var
+					multiply = mdt_pr
+					multiply = 100
+					divide = mdt_gdp
+				}
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_up multiply = mdt_one add = mdt_gv } }
+			set_temp_variable = { mdt_dm = { value = tax_gain multiply = mdt_up divide = 100 add = mdt_dm } }
+			set_temp_variable = { mdt_ds = -0.03 }
+			set_temp_variable = { mdt_dp = -0.05 }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { social_law < 6 }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+			OR = { NOT = { has_country_flag = MDAE_dn_soc } check_variable = { mdt_unrest > 2 } }
+		}
+		set_temp_variable = { automation_budget_category = 4 }
+		set_temp_variable = { automation_budget_current_level = social_law }
+		set_temp_variable = { automation_budget_next_level = { value = social_law add = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 51 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@social_budget_cost_factor add = 1 max = 0 multiply = mdt_price }
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_social_spend^mdt_i subtract = array_social_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 1 } }
+			if = {
+				limit = {
+					has_active_mission = MD_incoming_protest_movement
+					check_variable = { expected_welfare_spending > social_law }
+				}
+				add_to_temp_variable = { mdt_gv = 1.5 }
+			}
+			set_temp_variable = { mdt_ds = 0.03 }
+			set_temp_variable = { mdt_dp = { value = political_power_daily multiply = 0.04 add = 0.06 } }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { social_law > 1 }
+			OR = { NOT = { has_country_flag = MDAE_up_soc } check_variable = { mdt_soft < -4 } }
+			check_variable = { mdt_maycut = 1 }
+		}
+		set_temp_variable = { automation_budget_category = 4 }
+		set_temp_variable = { automation_budget_current_level = social_law }
+		set_temp_variable = { automation_budget_next_level = { value = social_law subtract = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 52 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@social_budget_cost_factor add = 1 max = 0 multiply = mdt_price }
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_social_spend^mdt_i subtract = array_social_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = -1 } }
+			set_temp_variable = { mdt_ds = -0.03 }
+			set_temp_variable = { mdt_dp = { value = political_power_daily multiply = -0.04 add = -0.06 } }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { military_law > 2 }
+			check_variable = { military_law > expected_military_sp }
+			OR = { NOT = { has_country_flag = MDAE_up_mil } check_variable = { mdt_soft < -4 } }
+			check_variable = { mdt_maycut = 1 }
+			has_war = no
+			NOT = { check_variable = { MDAE_mode = 2 } }
+			check_variable = { mdt_lowmoney = 1 }
+		}
+		set_temp_variable = { automation_budget_category = 5 }
+		set_temp_variable = { automation_budget_current_level = military_law }
+		set_temp_variable = { automation_budget_next_level = { value = military_law subtract = 1 } }
+		MDAE_ask_law = yes
+		if = {
+			limit = { check_variable = { mdt_ok = 1 } }
+			set_temp_variable = { mdt_id = 62 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@military_spending_cost_factor
+					add = 1
+					max = 0
+					multiply = mdt_price
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = { value = array_defence_spend^mdt_i subtract = array_defence_spend^mdt_j }
+			}
+			set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = -1 } }
+			set_temp_variable = { mdt_ds = 0.05 }
+			MDAE_judge = yes
+		}
+	}
+}
+
+# Trade, employment, mining, maintenance and healthcare ownership laws
+MDAE_try_other_laws = {
+	set_temp_variable = { mdt_lv = 0 }
+	if = {
+		limit = { has_idea = md_closed_economy }
+		set_temp_variable = { mdt_lv = 1 }
+	}
+	else_if = {
+		limit = { has_idea = consumption_economy }
+		set_temp_variable = { mdt_lv = 2 }
+	}
+	else_if = {
+		limit = { has_idea = semi_consumption_economy }
+		set_temp_variable = { mdt_lv = 3 }
+	}
+	else_if = {
+		limit = { has_idea = mixed_economy }
+		set_temp_variable = { mdt_lv = 4 }
+	}
+	else_if = {
+		limit = { has_idea = export_economy }
+		set_temp_variable = { mdt_lv = 5 }
+	}
+	else_if = {
+		limit = { has_idea = globalized_trade_economy }
+		set_temp_variable = { mdt_lv = 6 }
+	}
+	# more open trade: fewer consumer goods, more export income
+	if = {
+		limit = {
+			check_variable = { mdt_lv > 0 }
+			check_variable = { mdt_lv < 6 }
+			NOT = { has_country_flag = trade_increase_blocked }
+			NOT = { has_country_flag = MDAE_x_trade }
+		}
+		set_temp_variable = { mdt_go = 1 }
+		if = {
+			limit = {
+				check_variable = { fuel_ratio < 0.5 }
+				check_variable = { resource_produced@oil > 4 }
+			}
+			set_temp_variable = { mdt_go = 0 }
+		}
+		if = {
+			limit = { check_variable = { mdt_go = 1 } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 83 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@trade_laws_cost_factor add = 1 max = 0 multiply = 150 }
+			}
+			set_temp_variable = { mdt_share = 0.24 }
+			if = {
+				limit = { check_variable = { mdt_lv < 3 } }
+				set_temp_variable = { mdt_share = 0.6 }
+			}
+			else_if = {
+				limit = { check_variable = { mdt_lv = 3 } }
+				set_temp_variable = { mdt_share = 0.25 }
+			}
+			set_temp_variable = { mdt_dm = { value = resource_sale_rate multiply = mdt_share } }
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_fac
+					multiply = corporate_tax_rate
+					multiply = 0.00045
+					multiply = mdt_cw
+				}
+			}
+			MDAE_judge = yes
+		}
+	}
+	# employment rules: looser when workers run out, stricter when unemployment hurts stability
+	set_temp_variable = { mdt_lv = 3 }
+	if = {
+		limit = { has_idea = comprehensive_regulations }
+		set_temp_variable = { mdt_lv = 1 }
+	}
+	else_if = {
+		limit = { has_idea = strong_regulations }
+		set_temp_variable = { mdt_lv = 2 }
+	}
+	else_if = {
+		limit = { has_idea = standard_regulations }
+		set_temp_variable = { mdt_lv = 3 }
+	}
+	else_if = {
+		limit = { has_idea = light_regulations }
+		set_temp_variable = { mdt_lv = 4 }
+	}
+	else_if = {
+		limit = { has_idea = minimal_regulations }
+		set_temp_variable = { mdt_lv = 5 }
+	}
+	set_temp_variable = {
+		mdt_emp = {
+			value = workforce_total_display
+			subtract = total_unemployed
+			divide = { value = workforce_total_display max = 0.01 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_lv < 5 }
+			check_variable = { total_unemployed_percentage_display < 0.04 }
+			NOT = { has_country_flag = MDAE_x_regs }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 84 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@employment_pressure_cost_factor add = 1 max = 0 multiply = 75 }
+		}
+		if = {
+			limit = { check_variable = { mdt_lv = 4 } }
+			multiply_temp_variable = { mdt_cost = 1.33333 }
+		}
+		set_temp_variable = {
+			mdt_gv = {
+				value = mdt_one
+				multiply = 6
+				add = { value = mdt_bg divide = mdt_speed multiply = 0.02 }
+			}
+		}
+		set_temp_variable = { mdt_dm = { value = tax_gain multiply = 0.04 } }
+		set_temp_variable = { mdt_ds = -0.02 }
+		MDAE_judge = yes
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_lv > 1 }
+			check_variable = { high_unemployment_modifier_var < -0.02 }
+			check_variable = { total_unemployed_percentage_display > 0.16 }
+			NOT = { has_country_flag = MDAE_x_regs }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 85 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@employment_pressure_cost_factor add = 1 max = 0 multiply = 75 }
+		}
+		if = {
+			limit = { check_variable = { mdt_lv = 2 } }
+			multiply_temp_variable = { mdt_cost = 1.33333 }
+		}
+		# what the malus would be without its limit of 30%
+		set_temp_variable = {
+			mdt_raw = {
+				value = total_unemployed_percentage_display
+				subtract = unemployment_threshold_display_var
+				multiply = gdp_per_capita
+				multiply = 0.025
+			}
+		}
+		set_temp_variable = {
+			mdt_rel = { value = mdt_emp multiply = 0.1 multiply = gdp_per_capita multiply = 0.025 add = 0.02 }
+		}
+		subtract_from_temp_variable = { mdt_raw = mdt_rel }
+		set_temp_variable = {
+			mdt_ds = {
+				value = high_unemployment_modifier_var
+				multiply = -1
+				subtract = mdt_raw
+				clamp = { min = 0 max = mdt_rel }
+				add = 0.02
+			}
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_bg divide = mdt_speed multiply = -0.01 } }
+		MDAE_judge = yes
+	}
+	# mining rules: looser ones build faster and dig more
+	set_temp_variable = { mdt_lv = 0 }
+	if = {
+		limit = { has_idea = full_environmental_protections }
+		set_temp_variable = { mdt_lv = 1 }
+	}
+	else_if = {
+		limit = { has_idea = partial_environmental_protections }
+		set_temp_variable = { mdt_lv = 2 }
+	}
+	else_if = {
+		limit = { has_idea = balanced_protections }
+		set_temp_variable = { mdt_lv = 3 }
+	}
+	else_if = {
+		limit = { has_idea = economic_motivated_mining }
+		set_temp_variable = { mdt_lv = 4 }
+	}
+	else_if = {
+		limit = { has_idea = strip_mining }
+		set_temp_variable = { mdt_lv = 5 }
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_lv > 0 }
+			check_variable = { mdt_lv < 5 }
+			NOT = { has_country_flag = MDAE_x_mining }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 86 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@mining_policies_cost_factor add = 1 max = 0 multiply = 75 }
+		}
+		if = {
+			limit = { check_variable = { mdt_lv = 4 } }
+			multiply_temp_variable = { mdt_cost = 1.33333 }
+		}
+		set_temp_variable = { mdt_ds = -0.025 }
+		if = {
+			limit = { check_variable = { mdt_lv = 3 } }
+			set_temp_variable = { mdt_ds = -0.05 }
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_bg divide = mdt_speed multiply = 0.04 } }
+		set_temp_variable = { mdt_dm = { value = resource_sale_rate multiply = 0.07 } }
+		MDAE_judge = yes
+	}
+	# maintenance: minimal is cheap but costs power
+	set_temp_variable = {
+		mdt_epts = {
+			value = energy_consumption
+			multiply = 0.0675
+			multiply = 9.5
+			multiply = mdt_one
+			multiply = MDAE_worth
+			divide = mdt_gdp
+			multiply = 100
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_idea = minimal_maintenance }
+			NOT = { has_country_flag = MDAE_x_maint }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 87 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@critical_infrastructure_cost_factor add = 1 max = 0 multiply = 75 }
+		}
+		set_temp_variable = { mdt_f = 0.2 }
+		if = {
+			limit = { has_idea = extensive_maintenance }
+			set_temp_variable = { mdt_f = 0.4 }
+		}
+		set_temp_variable = {
+			mdt_dm = {
+				value = infra_gain
+				multiply = mdt_f
+				subtract = { value = internet_station_tax add = rail_terminal_tax multiply = 0.15 }
+			}
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_epts multiply = -1 } }
+		MDAE_judge = yes
+	}
+	if = {
+		limit = {
+			has_idea = minimal_maintenance
+			NOT = { has_country_flag = MDAE_x_maint }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 88 }
+		set_temp_variable = {
+			mdt_cost = { value = modifier@critical_infrastructure_cost_factor add = 1 max = 0 multiply = 75 }
+		}
+		set_temp_variable = {
+			mdt_dm = {
+				value = infra_gain
+				multiply = -0.26
+				add = { value = internet_station_tax add = rail_terminal_tax multiply = 0.18 }
+			}
+		}
+		set_temp_variable = { mdt_gv = mdt_epts }
+		MDAE_judge = yes
+	}
+	# healthcare: private is cheaper, public is needed for the two highest levels
+	set_temp_variable = { mdt_lv = 0 }
+	if = {
+		limit = { has_idea = fully_privatized_healthcare }
+		set_temp_variable = { mdt_lv = 1 }
+		set_temp_variable = { mdt_f1 = 0.65 }
+		set_temp_variable = { mdt_i1 = 0.6 }
+	}
+	else_if = {
+		limit = { has_idea = partially_privatized_healthcare }
+		set_temp_variable = { mdt_lv = 2 }
+		set_temp_variable = { mdt_f1 = 0.85 }
+		set_temp_variable = { mdt_i1 = 0.8 }
+	}
+	else_if = {
+		limit = { has_idea = partially_nationalized_healthcare }
+		set_temp_variable = { mdt_lv = 3 }
+		set_temp_variable = { mdt_f1 = 1.15 }
+		set_temp_variable = { mdt_i1 = 1.15 }
+	}
+	else_if = {
+		limit = { has_idea = fully_nationalized_healthcare }
+		set_temp_variable = { mdt_lv = 4 }
+		set_temp_variable = { mdt_f1 = 1.35 }
+		set_temp_variable = { mdt_i1 = 1.3 }
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_lv > 1 }
+			NOT = { has_country_flag = MDAE_x_care }
+		}
+		set_temp_variable = { mdt_go = 0 }
+		if = {
+			limit = {
+				check_variable = { mdt_lv = 2 }
+				check_variable = { health_law < 4 }
+				check_variable = { mdt_soft < 0.5 }
+			}
+			set_temp_variable = { mdt_go = 1 }
+			set_temp_variable = { mdt_f2 = 0.65 }
+			set_temp_variable = { mdt_i2 = 0.6 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { mdt_lv = 3 }
+				check_variable = { health_law < 5 }
+				check_variable = { mdt_soft < 0.5 }
+			}
+			set_temp_variable = { mdt_go = 1 }
+			set_temp_variable = { mdt_f2 = 0.85 }
+			set_temp_variable = { mdt_i2 = 0.8 }
+		}
+		else_if = {
+			limit = { check_variable = { mdt_lv = 4 } }
+			set_temp_variable = { mdt_go = 1 }
+			set_temp_variable = { mdt_f2 = 1.15 }
+			set_temp_variable = { mdt_i2 = 1.15 }
+		}
+		if = {
+			limit = { check_variable = { mdt_go = 1 } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 89 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@healthcare_privatization_cost_factor
+					add = 1
+					max = 0
+					multiply = 80
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = {
+					value = 1
+					subtract = { value = mdt_f2 divide = mdt_f1 }
+					multiply = health_gain
+					subtract = {
+						value = 1
+						subtract = { value = mdt_i2 divide = mdt_i1 }
+						multiply = healthcare_tax_gain
+					}
+				}
+			}
+			MDAE_judge = yes
+		}
+	}
+	# level 4 reached and money left: open the way to levels 5 and 6
+	if = {
+		limit = {
+			check_variable = { mdt_lv = 2 }
+			check_variable = { health_law = 4 }
+			NOT = { has_country_flag = MDAE_x_care }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 90 }
+		set_temp_variable = {
+			mdt_cost = {
+				value = modifier@healthcare_privatization_cost_factor
+				add = 1
+				max = 0
+				multiply = 75
+				add = 40
+			}
+		}
+		set_temp_variable = {
+			mdt_up = {
+				value = healthcare_gdp_var
+				multiply = 0.6
+				multiply = mdt_pr
+				multiply = 100
+				divide = mdt_gdp
+			}
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_up multiply = mdt_one } }
+		set_temp_variable = {
+			mdt_dm = {
+				value = health_gain
+				multiply = -0.35
+				subtract = { value = array_health_spend^5 subtract = array_health_spend^3 multiply = 1.35 }
+				add = { value = tax_gain multiply = mdt_up divide = 100 }
+			}
+		}
+		set_temp_variable = { mdt_ds = 0.06 }
+		MDAE_judge = yes
+	}
+	else_if = {
+		limit = {
+			check_variable = { mdt_lv = 1 }
+			check_variable = { health_law = 3 }
+			check_variable = { mdt_soft > 2 }
+			NOT = { has_country_flag = MDAE_x_care }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 90 }
+		set_temp_variable = {
+			mdt_cost = {
+				value = modifier@healthcare_privatization_cost_factor
+				add = 1
+				max = 0
+				multiply = 75
+				add = 40
+			}
+		}
+		set_temp_variable = {
+			mdt_up = {
+				value = healthcare_gdp_var
+				multiply = 0.42
+				multiply = mdt_pr
+				multiply = 100
+				divide = mdt_gdp
+			}
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_up multiply = mdt_one } }
+		set_temp_variable = {
+			mdt_dm = {
+				value = health_gain
+				multiply = -0.35
+				subtract = { value = array_health_spend^3 subtract = array_health_spend^2 multiply = 1.3 }
+				add = { value = tax_gain multiply = mdt_up divide = 100 }
+			}
+		}
+		set_temp_variable = { mdt_ds = 0.03 }
+		MDAE_judge = yes
+	}
+}
+
+# Taxes, one point up or down. Corporate tax also takes factories away as consumer goods.
+MDAE_try_taxes = {
+	MDAE_zero = yes
+	set_temp_variable = { mdt_cost = tax_rate_change }
+	if = {
+		limit = { check_variable = { corporate_tax_rate > 0 } }
+		set_temp_variable = { mdt_cpt = { value = corporate_tax divide = corporate_tax_rate } }
+		set_variable = { MDAE_ctax_share = { value = mdt_cpt multiply = mdt_k } }
+	}
+	set_temp_variable = { mdt_cpt = { value = MDAE_ctax_share divide = mdt_k } }
+	if = {
+		limit = { check_variable = { population_tax_rate > 0 } }
+		set_temp_variable = { mdt_ppt = { value = population_tax divide = population_tax_rate } }
+		set_variable = { MDAE_ptax_share = { value = mdt_ppt multiply = mdt_k } }
+	}
+	set_temp_variable = { mdt_ppt = { value = MDAE_ptax_share divide = mdt_k } }
+	if = {
+		limit = { NOT = { has_country_flag = no_corporate_tax_rate_change } }
+		if = {
+			limit = {
+				check_variable = { corporate_tax_rate < 50 }
+				NOT = { has_country_flag = MDAE_dn_ctax }
+			}
+			set_temp_variable = { mdt_id = 71 }
+			set_temp_variable = { mdt_dm = mdt_cpt }
+			set_temp_variable = { mdt_gv = { value = mdt_cgain multiply = -1 } }
+			MDAE_judge = yes
+		}
+		if = {
+			limit = {
+				check_variable = { corporate_tax_rate > 0 }
+				NOT = { has_country_flag = MDAE_up_ctax }
+			}
+			set_temp_variable = { mdt_id = 72 }
+			set_temp_variable = { mdt_dm = { value = mdt_cpt multiply = -1 } }
+			set_temp_variable = { mdt_gv = mdt_cdown }
+			MDAE_judge = yes
+		}
+	}
+	MDAE_zero = yes
+	if = {
+		limit = { NOT = { has_country_flag = no_personal_tax_rate_change } }
+		if = {
+			limit = {
+				check_variable = { population_tax_rate < 50 }
+				NOT = { has_country_flag = MDAE_dn_ptax }
+			}
+			set_temp_variable = { mdt_id = 73 }
+			set_temp_variable = { mdt_dm = mdt_ppt }
+			set_temp_variable = { mdt_ds = -0.01 }
+			MDAE_judge = yes
+		}
+		if = {
+			limit = {
+				check_variable = { population_tax_rate > 0 }
+				NOT = { has_country_flag = MDAE_up_ptax }
+			}
+			set_temp_variable = { mdt_id = 74 }
+			set_temp_variable = { mdt_dm = { value = mdt_ppt multiply = -1 } }
+			set_temp_variable = { mdt_ds = 0.01 }
+			MDAE_judge = yes
+		}
+	}
+}
+
+# Printing money and the central bank rate
+MDAE_try_money_tricks = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = printed_money_recently }
+			OR = {
+				check_variable = { inflation_rate_var < MDAE_max_infl }
+				AND = { check_variable = { mdt_soft < -6 } check_variable = { inflation_rate_var < 0.6 } }
+			}
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 91 }
+		set_temp_variable = { mdt_cost = 50 }
+		set_temp_variable = { mdt_lump = { value = display_income multiply = -2 } }
+		# each print pushes prices up a little; that starts to hurt above 6%
+		set_temp_variable = { mdt_gv = 0 }
+		if = {
+			limit = { check_variable = { inflation_rate_var > 0.06 } }
+			set_temp_variable = { mdt_gv = { value = inflation_rate_var subtract = 0.06 multiply = -4 } }
+		}
+		MDAE_judge = yes
+	}
+	if = {
+		limit = { NOT = { has_country_flag = temp_cb_rate_changed } }
+		MDAE_zero = yes
+		set_temp_variable = { mdt_cost = 26 }
+		set_temp_variable = {
+			mdt_imoney = {
+				value = debt
+				multiply = 0.00627
+				multiply = { value = debt_fx_factor max = 1 }
+				divide = 100
+			}
+		}
+		# the rate should follow inflation from below; above 8.9 the rate itself feeds protests
+		set_temp_variable = {
+			mdt_target = { value = inflation_rate_var multiply = 80 subtract = 3 clamp = { min = 0 max = 8 } }
+		}
+		set_temp_variable = { mdt_low = { value = mdt_target subtract = 2 } }
+		set_temp_variable = { mdt_high = { value = mdt_target add = 0.5 } }
+		if = {
+			limit = {
+				check_variable = { cb_policy_rate > mdt_high }
+				check_variable = { cb_policy_rate > 0 }
+			}
+			set_temp_variable = { mdt_id = 92 }
+			set_temp_variable = { mdt_dm = mdt_imoney }
+			set_temp_variable = { mdt_gv = 0.01 }
+			if = {
+				limit = { check_variable = { cb_policy_rate > 8.9 } }
+				add_to_temp_variable = { mdt_gv = mdt_unrest }
+			}
+			if = {
+				limit = { check_variable = { interest_rate > 8.9 } }
+				set_temp_variable = { mdt_gv = { value = mdt_unrest multiply = 0.33 add = mdt_gv } }
+			}
+			MDAE_judge = yes
+		}
+		else_if = {
+			limit = { check_variable = { cb_policy_rate < mdt_low } }
+			set_temp_variable = { mdt_id = 93 }
+			set_temp_variable = { mdt_dm = { value = mdt_imoney multiply = -1 } }
+			set_temp_variable = { mdt_gv = { value = inflation_rate_var subtract = 0.05 multiply = 6 } }
+			MDAE_judge = yes
+		}
+	}
+}
+
+# Currency backing, reserve currency and border law. Millennium Dawn starts nearly every country with poor ones,
+# and the first two change the price of all budget laws together.
+MDAE_try_currency = {
+	set_temp_variable = { mdt_pps = { value = political_power_daily max = 0.5 } }
+	if = {
+		limit = {
+			NOT = { has_idea = euro }
+			NOT = { has_country_flag = MDAE_x_backing }
+		}
+		# the law of today
+		set_temp_variable = { mdt_o_inf = 0.1 }
+		set_temp_variable = { mdt_o_st = -0.05 }
+		set_temp_variable = { mdt_o_pf = 0 }
+		set_temp_variable = { mdt_o_pg = 0.06 }
+		set_temp_variable = { mdt_o_roi = 0.01 }
+		if = {
+			limit = { has_idea = gold_standard_back }
+			set_temp_variable = { mdt_o_inf = -0.15 }
+			set_temp_variable = { mdt_o_st = 0.06 }
+			set_temp_variable = { mdt_o_pf = -0.1 }
+			set_temp_variable = { mdt_o_pg = 0 }
+			set_temp_variable = { mdt_o_roi = 0 }
+		}
+		else_if = {
+			limit = { has_idea = silver_standard }
+			set_temp_variable = { mdt_o_inf = -0.1 }
+			set_temp_variable = { mdt_o_st = 0.04 }
+			set_temp_variable = { mdt_o_pf = -0.05 }
+			set_temp_variable = { mdt_o_pg = 0 }
+			set_temp_variable = { mdt_o_roi = 0 }
+		}
+		else_if = {
+			limit = { has_idea = bi_metal_standard }
+			set_temp_variable = { mdt_o_inf = -0.05 }
+			set_temp_variable = { mdt_o_st = 0.04 }
+			set_temp_variable = { mdt_o_pf = 0 }
+			set_temp_variable = { mdt_o_pg = 0 }
+			set_temp_variable = { mdt_o_roi = 0 }
+		}
+		if = {
+			limit = { NOT = { has_idea = gold_standard_back } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 104 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@currency_backing_cost_factor add = 1 max = 0 multiply = 100 }
+			}
+			# money may be printed only once in 90 days then
+			set_temp_variable = {
+				mdt_lost = {
+					value = MDAE_print_inc
+					subtract = { value = display_income multiply = 0.1556 }
+					max = 0
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = {
+					value = mdt_o_inf
+					add = 0.15
+					multiply = mdt_infb
+					subtract = mdt_lost
+					subtract = { value = mdt_o_roi multiply = int_investments multiply = 0.019 }
+				}
+			}
+			set_temp_variable = { mdt_ds = { value = 0.06 subtract = mdt_o_st } }
+			set_temp_variable = {
+				mdt_dp = {
+					value = mdt_o_pf
+					subtract = 0.1
+					multiply = mdt_pps
+					subtract = mdt_o_pg
+					add = { value = mdt_lost divide = { value = display_income max = 0.01 } multiply = 3.57 }
+				}
+			}
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_fac
+					multiply = corporate_tax_rate
+					multiply = -0.00015
+					multiply = mdt_cw
+				}
+			}
+			MDAE_judge = yes
+		}
+		if = {
+			limit = { NOT = { has_idea = silver_standard } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 105 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@currency_backing_cost_factor add = 1 max = 0 multiply = 100 }
+			}
+			# money may be printed only once in 60 days then
+			set_temp_variable = {
+				mdt_lost = {
+					value = MDAE_print_inc
+					subtract = { value = display_income multiply = 0.2333 }
+					max = 0
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = {
+					value = mdt_o_inf
+					add = 0.1
+					multiply = mdt_infb
+					subtract = mdt_lost
+					subtract = { value = mdt_o_roi multiply = int_investments multiply = 0.019 }
+				}
+			}
+			set_temp_variable = { mdt_ds = { value = 0.04 subtract = mdt_o_st } }
+			set_temp_variable = {
+				mdt_dp = {
+					value = mdt_o_pf
+					subtract = 0.05
+					multiply = mdt_pps
+					subtract = mdt_o_pg
+					add = { value = mdt_lost divide = { value = display_income max = 0.01 } multiply = 3.57 }
+				}
+			}
+			MDAE_judge = yes
+		}
+		if = {
+			limit = { NOT = { has_idea = bi_metal_standard } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 106 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@currency_backing_cost_factor add = 1 max = 0 multiply = 100 }
+			}
+			# money may be printed only once in 45 days then
+			set_temp_variable = {
+				mdt_lost = {
+					value = MDAE_print_inc
+					subtract = { value = display_income multiply = 0.3111 }
+					max = 0
+				}
+			}
+			set_temp_variable = {
+				mdt_dm = {
+					value = mdt_o_inf
+					add = 0.05
+					multiply = mdt_infb
+					subtract = mdt_lost
+					subtract = { value = mdt_o_roi multiply = int_investments multiply = 0.019 }
+				}
+			}
+			set_temp_variable = { mdt_ds = { value = 0.04 subtract = mdt_o_st } }
+			set_temp_variable = {
+				mdt_dp = {
+					value = mdt_o_pf
+					subtract = 0
+					multiply = mdt_pps
+					subtract = mdt_o_pg
+					add = { value = mdt_lost divide = { value = display_income max = 0.01 } multiply = 3.57 }
+				}
+			}
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_idea = euro }
+			NOT = { has_country_flag = EU_joined_the_eurozone }
+			uses_own_reserve_currency = no
+			NOT = { has_country_flag = MDAE_x_reserve }
+		}
+		# a weak currency makes debt in a foreign currency up to twice as expensive
+		set_temp_variable = {
+			mdt_fx = {
+				value = 1
+				divide = { value = currency_strength max = 0.1 }
+				clamp = { min = 0 max = 2 }
+			}
+		}
+		set_temp_variable = { mdt_o_inf = 0 }
+		set_temp_variable = { mdt_o_int = 0 }
+		set_temp_variable = { mdt_o_roi = reserve_roi_bonus }
+		set_temp_variable = { mdt_o_pg = 0 }
+		set_temp_variable = { mdt_o_inc = 0 }
+		if = {
+			limit = { has_idea = japanese_yen }
+			set_temp_variable = { mdt_o_inf = -0.1 }
+			set_temp_variable = { mdt_o_int = -1.75 }
+			subtract_from_temp_variable = { mdt_o_roi = 0.02 }
+		}
+		else_if = {
+			limit = { has_idea = gulden }
+			set_temp_variable = { mdt_o_int = -0.5 }
+			subtract_from_temp_variable = { mdt_o_roi = 0.02 }
+		}
+		else_if = {
+			limit = { has_idea = chinese_yuan_2 }
+			add_to_temp_variable = { mdt_o_roi = 0.015 }
+		}
+		else_if = {
+			limit = { has_idea = chinese_yuan_3 }
+			add_to_temp_variable = { mdt_o_roi = 0.02 }
+		}
+		else_if = {
+			limit = { has_idea = bitcoin }
+			set_temp_variable = { mdt_o_inf = 0.15 }
+			set_temp_variable = { mdt_o_inc = 0.4 }
+		}
+		else_if = {
+			limit = { has_idea = no_foreign_reserve }
+			set_temp_variable = { mdt_o_pg = 0.05 }
+		}
+		set_temp_variable = { mdt_capital = { value = int_investments multiply = 0.019 } }
+		if = {
+			limit = { NOT = { has_idea = japanese_yen } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 107 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@reserve_currency_cost_factor add = 1 max = 0 multiply = 75 }
+			}
+			set_temp_variable = {
+				mdt_rate2 = { value = interest_rate subtract = 1.75 subtract = mdt_o_int max = 0.8 }
+			}
+			set_temp_variable = {
+				mdt_dm = {
+					value = debt_rate
+					subtract = { value = debt multiply = 0.00019 multiply = mdt_rate2 multiply = mdt_fx }
+					add = { value = mdt_o_inf add = 0.1 multiply = mdt_infb }
+					subtract = mdt_o_inc
+					subtract = { value = mdt_o_roi add = 0.02 multiply = mdt_capital }
+				}
+			}
+			set_temp_variable = { mdt_dp = { value = mdt_o_pg multiply = -1 } }
+			MDAE_judge = yes
+		}
+		if = {
+			limit = {
+				NOT = { has_idea = bitcoin }
+				date > 2009.1.2
+			}
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 108 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@reserve_currency_cost_factor add = 1 max = 0 multiply = 75 }
+			}
+			set_temp_variable = { mdt_rate2 = { value = interest_rate subtract = mdt_o_int max = 0.8 } }
+			# the bitcoin law pays 0.15 to 0.65 billion a week to anyone, big or small
+			set_temp_variable = {
+				mdt_dm = {
+					value = debt_rate
+					subtract = { value = debt multiply = 0.00019 multiply = mdt_rate2 multiply = mdt_fx }
+					add = { value = mdt_o_inf subtract = 0.15 multiply = mdt_infb }
+					add = 0.4
+					subtract = mdt_o_inc
+					subtract = { value = mdt_o_roi multiply = mdt_capital }
+				}
+			}
+			set_temp_variable = { mdt_dp = { value = mdt_o_pg multiply = -1 } }
+			MDAE_judge = yes
+		}
+		if = {
+			limit = { NOT = { has_idea = no_foreign_reserve } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 109 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@reserve_currency_cost_factor add = 1 max = 0 multiply = 50 }
+			}
+			set_temp_variable = { mdt_rate2 = { value = interest_rate subtract = mdt_o_int max = 0.8 } }
+			set_temp_variable = {
+				mdt_dm = {
+					value = debt_rate
+					subtract = { value = debt multiply = 0.00019 multiply = mdt_rate2 }
+					add = { value = mdt_o_inf multiply = mdt_infb }
+					subtract = mdt_o_inc
+					subtract = { value = mdt_o_roi multiply = mdt_capital }
+				}
+			}
+			set_temp_variable = { mdt_dp = { value = 0.05 subtract = mdt_o_pg } }
+			MDAE_judge = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { migration_law > 1 }
+			NOT = { has_country_flag = migration_law_decrease_blocked }
+			NOT = { has_country_flag = MDAE_x_border }
+		}
+		# open borders only where nobody moves in: every migrant event needs people coming in
+		set_temp_variable = { mdt_go = 1 }
+		if = {
+			limit = {
+				OR = {
+					has_government = nationalist
+					has_government = fascism
+					check_variable = { net_immigration_rate > 0 }
+				}
+			}
+			set_temp_variable = { mdt_go = 2 }
+		}
+		if = {
+			limit = { check_variable = { mdt_go < migration_law } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 103 }
+			set_temp_variable = {
+				mdt_cost = { value = modifier@migration_laws_cost_factor add = 1 max = 0 multiply = 100 }
+			}
+			set_temp_variable = { mdt_i = { value = migration_law subtract = 1 } }
+			set_temp_variable = { mdt_j = { value = mdt_go subtract = 1 } }
+			set_temp_variable = {
+				mdt_dm = {
+					value = array_border_control_spend^mdt_i
+					subtract = array_border_control_spend^mdt_j
+				}
+			}
+			# more people leave; that only hurts when workers are short
+			if = {
+				limit = {
+					check_variable = { mdt_go = 1 }
+					check_variable = { total_unemployed_percentage_display < 0.05 }
+				}
+				set_temp_variable = { mdt_gv = { value = net_immigration_rate multiply = 2 } }
+			}
+			MDAE_judge = yes
+		}
+	}
+}
+
+# A bailout from the IMF, only in a deep crisis: 10% of the debt goes away, interest falls and building gets 25% faster
+# for a year. The IMF asks for something in return, mostly a budget cut; the player answers that question.
+MDAE_try_bailout = {
+	if = {
+		limit = {
+			check_variable = { mdt_soft < -6 }
+			check_variable = { debt > 0.5 }
+			check_variable = { treasury < 5 }
+			is_full_state = yes
+			has_added_tension_amount < 5
+			NOT = { has_idea = IMF_debt_relief_received }
+			NOT = { has_idea = IMF_debt_relief_rejected }
+			NOT = { has_country_flag = MDAE_x_bailout }
+			NOT = { has_idea = ETH_idea_refactored_debt }
+			NOT = { has_decision = bankruptcy_seek_bailout_from_imf }
+			NOT = { has_decision = bankruptcy_seek_bailout_from_biggest_influencer }
+			NOT = { has_decision = bankruptcy_seek_bailout_from_second_biggest_influencer }
+			NOT = { has_decision = bankruptcy_seek_bailout_from_overlord }
+		}
+		MDAE_zero = yes
+		set_temp_variable = { mdt_id = 111 }
+		set_temp_variable = { mdt_cost = 50 }
+		# the decision rounds the relief to whole billions, at least one
+		set_temp_variable = { mdt_lump = { value = debt multiply = 0.1 max = 1 } }
+		set_temp_variable = { mdt_lump = { value = mdt_lump min = debt multiply = -1 } }
+		set_temp_variable = {
+			mdt_dm = {
+				value = mdt_lump
+				multiply = interest_rate
+				multiply = -1
+				add = { value = debt multiply = 2 }
+				multiply = 0.00019
+				multiply = { value = debt_fx_factor max = 1 }
+			}
+		}
+		set_temp_variable = { mdt_gv = { value = mdt_bg divide = mdt_speed multiply = 0.25 add = 4 } }
+		MDAE_judge = yes
+	}
+}
+
+# One more building slot, only when there is almost no room left to build
+MDAE_try_slot = {
+	# room for a good two years of building is enough
+	set_temp_variable = { mdt_x = { value = mdt_civs multiply = mdt_speed multiply = 0.2 add = 4 } }
+	set_temp_variable = { mdt_low = 100 }
+	if = {
+		limit = {
+			check_variable = { MDAE_free < mdt_x }
+			check_variable = { mdt_lowmoney = 0 }
+			check_variable = { total_unemployed_percentage_display > 0.03 }
+		}
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				automated_internal_investment_state_available = yes
+				NOT = { has_state_flag = expand_local_building_capacity }
+				NOT = { has_state_flag = block_future_expand_local_building_capacity }
+			}
+			set_temp_variable = {
+				mdt_s = {
+					value = expanded_building_slot_times
+					multiply = 10
+					subtract = building_level@infrastructure
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_s < mdt_low } }
+				set_temp_variable = { mdt_low = mdt_s }
+				set_temp_variable = { mdt_times = expanded_building_slot_times }
+				set_temp_variable = { mdt_slot = THIS.id }
+			}
+		}
+		if = {
+			limit = { check_variable = { mdt_low < 100 } }
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 94 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@internal_investments_pp_cost_modifier
+					multiply = 75
+					add = 75
+					max = 25
+				}
+			}
+			set_temp_variable = {
+				mdt_lump = {
+					value = mdt_times
+					add = 1
+					multiply = 0.007
+					multiply = mdt_gdp
+					multiply = { value = modifier@internal_investments_money_cost_modifier add = 1 max = 0.1 }
+				}
+			}
+			# the slot gets an office, or something of the same worth
+			set_temp_variable = {
+				mdt_gv = { value = mdt_v_off multiply = 100 divide = mdt_gdp multiply = mdt_one }
+			}
+			if = {
+				limit = { check_variable = { mdt_cash > 0 } }
+				MDAE_judge = yes
+			}
+		}
+	}
+	# No slot to buy: help the productivity of the biggest state instead. The price follows the number of people who live
+	# there, so this is for countries with few people.
+	if = {
+		limit = {
+			check_variable = { mdt_low = 100 }
+			check_variable = { mdt_lowmoney = 0 }
+			check_variable = { population_total_m < 60 }
+			check_variable = { mdt_grow > 0 }
+		}
+		set_temp_variable = { mdt_big = 0 }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				automated_internal_investment_state_available = yes
+				NOT = { has_state_flag = encourage_productivity_in_state }
+			}
+			if = {
+				limit = { check_variable = { state_population_k > mdt_big } }
+				set_temp_variable = { mdt_big = state_population_k }
+				set_temp_variable = { mdt_slot = THIS.id }
+			}
+		}
+		if = {
+			limit = {
+				check_variable = { mdt_big > 0 }
+				check_variable = { mdt_cash > 0 }
+			}
+			MDAE_zero = yes
+			set_temp_variable = { mdt_id = 112 }
+			set_temp_variable = {
+				mdt_cost = {
+					value = modifier@internal_investments_pp_cost_modifier
+					multiply = 75
+					add = 75
+					max = 25
+				}
+			}
+			set_temp_variable = {
+				mdt_lump = {
+					value = mdt_big
+					multiply = 0.09
+					max = 100
+					multiply = 0.00001
+					multiply = mdt_gdp
+					multiply = { value = modifier@internal_investments_money_cost_modifier add = 1 max = 0.1 }
+				}
+			}
+			# 20% faster growth of productivity there, for 160 days
+			set_temp_variable = {
+				mdt_gv = {
+					value = mdt_big
+					multiply = 0.001
+					divide = { value = population_total_m max = 0.01 }
+					multiply = mdt_grow
+					multiply = 0.088
+					multiply = mdt_one
+				}
+			}
+			MDAE_judge = yes
+		}
+	}
+}
+
+# Changes one budget law through Millennium Dawn's own automation, which pays the Political Power
+MDAE_buy_law = {
+	set_temp_variable = { automation_budget_changed = 0 }
+	set_temp_variable = { automation_budget_transition_cost = 0 }
+	set_temp_variable = { mdt_keep = automation_pp_reserve }
+	set_variable = { automation_pp_reserve = 0 }
+	# it refuses to raise anything while the weekly balance is negative, even with a full treasury,
+	# so it gets to see a positive one for a moment; the real one is worked out again right after
+	set_temp_variable = { mdt_rate = treasury_rate }
+	set_variable = { treasury_rate = { value = treasury_rate max = 0.1 } }
+	automation_review_budget = yes
+	set_variable = { treasury_rate = mdt_rate }
+	set_variable = { automation_pp_reserve = mdt_keep }
+	if = {
+		limit = { check_variable = { automation_budget_changed = 1 } }
+		set_temp_variable = { mdt_done = 1 }
+	}
+}
+
+# Newer Millennium Dawn versions phase tax changes in. Older ones do not know these two effects.
+MDAE_tax_check_corporate = {
+	clamp_variable = { var = corporate_tax_rate min = 0 max = 50 }
+	if = {
+		limit = { has_variable = treasury_rate_with_interest }
+		meta_effect = { text = { corporate_tax_transition_check = yes } }
+	}
+}
+
+MDAE_tax_check_population = {
+	clamp_variable = { var = population_tax_rate min = 0 max = 50 }
+	if = {
+		limit = { has_variable = treasury_rate_with_interest }
+		meta_effect = { text = { population_tax_transition_check = yes } }
+	}
+}
+
+# Loan for t.loan billion, same 1% fee as the button
+MDAE_borrow = {
+	set_temp_variable = { take_debt_amount = { value = mdt_loan max = 0.01 } }
+	set_temp_variable = { take_debt_cost = { value = take_debt_amount multiply = 1.01 } }
+	set_temp_variable = { take_debt_min_gdp = 0 }
+	take_manual_debt_effect = yes
+}
+
+# Buys the best move found
+MDAE_buy = {
+	set_temp_variable = { mdt_done = 0 }
+	set_temp_variable = { mdt_pay = { value = mdt_best_cost multiply = -1 } }
+	if = {
+		limit = { check_variable = { MDAE_goal < 70 } }
+		if = {
+			limit = { check_variable = { MDAE_goal = 11 } }
+			set_temp_variable = { automation_budget_category = 0 }
+			set_temp_variable = { automation_budget_current_level = bureau_law }
+			set_temp_variable = { automation_budget_expected_level = { value = bureau_law add = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@bureaucracy_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_up_bur value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: raised the bureaucracy budget to level [?bureau_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 12 } }
+			set_temp_variable = { automation_budget_category = 0 }
+			set_temp_variable = { automation_budget_current_level = bureau_law }
+			set_temp_variable = { automation_budget_expected_level = { value = bureau_law subtract = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@bureaucracy_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_dn_bur value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: cut the bureaucracy budget to level [?bureau_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 21 } }
+			set_temp_variable = { automation_budget_category = 1 }
+			set_temp_variable = { automation_budget_current_level = police_law }
+			set_temp_variable = { automation_budget_expected_level = { value = police_law add = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@crime_fighting_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_up_pol value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: raised the police budget to level [?police_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 22 } }
+			set_temp_variable = { automation_budget_category = 1 }
+			set_temp_variable = { automation_budget_current_level = police_law }
+			set_temp_variable = { automation_budget_expected_level = { value = police_law subtract = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@crime_fighting_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_dn_pol value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: cut the police budget to level [?police_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 31 } }
+			set_temp_variable = { automation_budget_category = 2 }
+			set_temp_variable = { automation_budget_current_level = education_law }
+			set_temp_variable = { automation_budget_expected_level = { value = education_law add = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@education_budget_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_up_edu value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: raised the education budget to level [?education_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 32 } }
+			set_temp_variable = { automation_budget_category = 2 }
+			set_temp_variable = { automation_budget_current_level = education_law }
+			set_temp_variable = { automation_budget_expected_level = { value = education_law subtract = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@education_budget_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_dn_edu value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: cut the education budget to level [?education_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 41 } }
+			set_temp_variable = { automation_budget_category = 3 }
+			set_temp_variable = { automation_budget_current_level = health_law }
+			set_temp_variable = { automation_budget_expected_level = { value = health_law add = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@health_budget_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_up_hea value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: raised the health budget to level [?health_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 42 } }
+			set_temp_variable = { automation_budget_category = 3 }
+			set_temp_variable = { automation_budget_current_level = health_law }
+			set_temp_variable = { automation_budget_expected_level = { value = health_law subtract = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@health_budget_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_dn_hea value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: cut the health budget to level [?health_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 51 } }
+			set_temp_variable = { automation_budget_category = 4 }
+			set_temp_variable = { automation_budget_current_level = social_law }
+			set_temp_variable = { automation_budget_expected_level = { value = social_law add = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@social_budget_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_up_soc value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: raised the social budget to level [?social_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 52 } }
+			set_temp_variable = { automation_budget_category = 4 }
+			set_temp_variable = { automation_budget_current_level = social_law }
+			set_temp_variable = { automation_budget_expected_level = { value = social_law subtract = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@social_budget_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_dn_soc value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: cut the social budget to level [?social_law|0]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 62 } }
+			set_temp_variable = { automation_budget_category = 5 }
+			set_temp_variable = { automation_budget_current_level = military_law }
+			set_temp_variable = { automation_budget_expected_level = { value = military_law subtract = 1 } }
+			set_temp_variable = {
+				automation_law_cost_factor = { value = modifier@military_spending_cost_factor add = 1 }
+			}
+			MDAE_buy_law = yes
+			if = {
+				limit = { check_variable = { mdt_done = 1 } }
+				set_country_flag = { flag = MDAE_dn_mil value = 1 days = 400 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: cut the military budget to level [?military_law|0]"
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 71 } }
+		set_temp_variable = { previous_tax_rate = corporate_tax_rate }
+		add_political_power = mdt_pay
+		add_to_variable = { corporate_tax_rate = 1 }
+		MDAE_tax_check_corporate = yes
+		set_country_flag = { flag = MDAE_up_ctax value = 1 days = 120 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: corporate tax now [?corporate_tax_rate|0]%"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 72 } }
+		set_temp_variable = { previous_tax_rate = corporate_tax_rate }
+		add_political_power = mdt_pay
+		add_to_variable = { corporate_tax_rate = -1 }
+		MDAE_tax_check_corporate = yes
+		set_country_flag = { flag = MDAE_dn_ctax value = 1 days = 120 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: corporate tax now [?corporate_tax_rate|0]%"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 73 } }
+		set_temp_variable = { previous_tax_rate = population_tax_rate }
+		add_political_power = mdt_pay
+		add_to_variable = { population_tax_rate = 1 }
+		MDAE_tax_check_population = yes
+		set_country_flag = { flag = MDAE_up_ptax value = 1 days = 120 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: population tax now [?population_tax_rate|0]%"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 74 } }
+		set_temp_variable = { previous_tax_rate = population_tax_rate }
+		add_political_power = mdt_pay
+		add_to_variable = { population_tax_rate = -1 }
+		MDAE_tax_check_population = yes
+		set_country_flag = { flag = MDAE_dn_ptax value = 1 days = 120 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: population tax now [?population_tax_rate|0]%"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 81 } }
+		# borrow what is missing for the step
+		set_temp_variable = {
+			mdt_need = { value = MDAE_goal_lump add = { value = MDAE_reserve multiply = 0.5 } }
+		}
+		if = {
+			limit = { check_variable = { treasury < mdt_need } }
+			set_temp_variable = {
+				mdt_loan = { value = mdt_need subtract = treasury multiply = 1.01 add = 0.01 }
+			}
+			MDAE_borrow = yes
+		}
+		if = {
+			limit = { check_variable = { treasury > MDAE_goal_lump } }
+			add_political_power = mdt_pay
+			subtract_from_variable = { treasury = econ_cycle_upg_cost }
+			increase_economic_growth = yes
+			set_temp_variable = { mdt_done = 1 }
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: moved the economic cycle up one step for [?econ_cycle_upg_cost|2]b"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 82 } }
+		add_political_power = mdt_pay
+		decrease_corruption = yes
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: lowered corruption one level"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 83 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = md_closed_economy }
+			add_ideas = consumption_economy
+		}
+		else_if = {
+			limit = { has_idea = consumption_economy }
+			add_ideas = semi_consumption_economy
+		}
+		else_if = {
+			limit = { has_idea = semi_consumption_economy }
+			add_ideas = mixed_economy
+		}
+		else_if = {
+			limit = { has_idea = mixed_economy }
+			add_ideas = export_economy
+		}
+		else_if = {
+			limit = { has_idea = export_economy }
+			add_ideas = globalized_trade_economy
+		}
+		set_country_flag = { flag = MDAE_x_trade value = 1 days = 30 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: opened the trade law one step"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 84 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = comprehensive_regulations }
+			add_ideas = strong_regulations
+		}
+		else_if = {
+			limit = { has_idea = strong_regulations }
+			add_ideas = standard_regulations
+		}
+		else_if = {
+			limit = { has_idea = standard_regulations }
+			add_ideas = light_regulations
+		}
+		else_if = {
+			limit = { has_idea = light_regulations }
+			add_ideas = minimal_regulations
+		}
+		set_country_flag = { flag = MDAE_x_regs value = 1 days = 500 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: loosened the employment law one step"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 85 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = minimal_regulations }
+			add_ideas = light_regulations
+		}
+		else_if = {
+			limit = { has_idea = light_regulations }
+			add_ideas = standard_regulations
+		}
+		else_if = {
+			limit = { has_idea = standard_regulations }
+			add_ideas = strong_regulations
+		}
+		else_if = {
+			limit = { has_idea = strong_regulations }
+			add_ideas = comprehensive_regulations
+		}
+		set_country_flag = { flag = MDAE_x_regs value = 1 days = 500 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: tightened the employment law one step"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 86 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = full_environmental_protections }
+			add_ideas = partial_environmental_protections
+		}
+		else_if = {
+			limit = { has_idea = partial_environmental_protections }
+			add_ideas = balanced_protections
+		}
+		else_if = {
+			limit = { has_idea = balanced_protections }
+			add_ideas = economic_motivated_mining
+		}
+		else_if = {
+			limit = { has_idea = economic_motivated_mining }
+			add_ideas = strip_mining
+		}
+		set_country_flag = { flag = MDAE_x_mining value = 1 days = 30 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: loosened the mining law one step"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 87 } }
+		add_political_power = mdt_pay
+		add_ideas = minimal_maintenance
+		set_country_flag = { flag = MDAE_x_maint value = 1 days = 900 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: switched to minimal maintenance"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 88 } }
+		add_political_power = mdt_pay
+		add_ideas = standard_maintenance
+		set_country_flag = { flag = MDAE_x_maint value = 1 days = 900 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: switched to standard maintenance"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 89 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = fully_nationalized_healthcare }
+			add_ideas = partially_nationalized_healthcare
+		}
+		else_if = {
+			limit = { has_idea = partially_nationalized_healthcare }
+			add_ideas = partially_privatized_healthcare
+		}
+		else_if = {
+			limit = { has_idea = partially_privatized_healthcare }
+			add_ideas = fully_privatized_healthcare
+		}
+		set_country_flag = { flag = MDAE_x_care value = 1 days = 900 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: made healthcare one step more private"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 90 } }
+		add_to_temp_variable = { mdt_pay = 40 }
+		add_political_power = mdt_pay
+		if = {
+			limit = { has_idea = fully_privatized_healthcare }
+			add_ideas = partially_privatized_healthcare
+		}
+		else_if = {
+			limit = { has_idea = partially_privatized_healthcare }
+			add_ideas = partially_nationalized_healthcare
+		}
+		else_if = {
+			limit = { has_idea = partially_nationalized_healthcare }
+			add_ideas = fully_nationalized_healthcare
+		}
+		set_country_flag = { flag = MDAE_x_care value = 1 days = 900 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: made healthcare one step more public"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 91 } }
+		set_temp_variable = { treasury_change = { value = display_income multiply = 2 } }
+		# printing works once a month, so it counts as income of its own
+		set_variable = { MDAE_print_inc = { value = treasury_change multiply = 0.03 add = MDAE_print_inc } }
+		modify_treasury_effect = yes
+		add_political_power = -50
+		add_to_variable = { printing_money_var = 1 }
+		if = {
+			limit = { has_idea = gold_standard_back }
+			set_country_flag = { flag = printed_money_recently value = 1 days = 90 }
+		}
+		else_if = {
+			limit = { has_idea = silver_standard }
+			set_country_flag = { flag = printed_money_recently value = 1 days = 60 }
+		}
+		else_if = {
+			limit = { has_idea = bi_metal_standard }
+			set_country_flag = { flag = printed_money_recently value = 1 days = 45 }
+		}
+		else = {
+			set_country_flag = { flag = printed_money_recently value = 1 days = 30 }
+		}
+		add_to_variable = { print_money_inflation_pressure = 0.004 }
+		if = {
+			limit = { NOT = { is_in_array = { global.printing_money_nations = THIS.id } } }
+			add_to_array = { global.printing_money_nations = THIS.id }
+		}
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: printed [?treasury_change|2]b"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 92 } }
+		add_political_power = -25
+		subtract_from_variable = { cb_policy_rate = 1 }
+		clamp_variable = { var = cb_policy_rate min = 0 max = 30 }
+		set_country_flag = { flag = temp_cb_rate_changed value = 1 days = 30 }
+		set_country_flag = { flag = MDAE_dn_cb value = 1 days = 180 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: central bank rate now [?cb_policy_rate|0]%"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 93 } }
+		add_political_power = -25
+		add_to_variable = { cb_policy_rate = 1 }
+		clamp_variable = { var = cb_policy_rate min = 0 max = 30 }
+		set_country_flag = { flag = temp_cb_rate_changed value = 1 days = 30 }
+		set_country_flag = { flag = MDAE_up_cb value = 1 days = 180 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: central bank rate now [?cb_policy_rate|0]%"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 98 } }
+		add_political_power = -75
+		subtract_from_variable = { protest_strength = 20 }
+		clamp_variable = { var = protest_strength min = 0 max = 100 }
+		add_stability = 0.02
+		set_country_flag = { flag = MDAE_x_reform value = 1 days = 365 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: made a reform to calm the protests, strength now [?protest_strength|0]"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 101 } }
+		add_political_power = -75
+		set_temp_variable = { treasury_change = -3 }
+		modify_treasury_effect = yes
+		set_country_flag = MD_tax_relief_active
+		set_variable = {
+			MD_tax_relief_target_stability = { value = stability add = 0.05 clamp = { min = 0 max = 1 } }
+		}
+		add_timed_idea = { idea = MD_tax_relief_promise_idea days = 300 }
+		activate_mission = MD_tax_relief_mission
+		set_country_flag = { flag = MDAE_x_relief value = 1 days = 500 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: promised tax relief to calm the protests"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 102 } }
+		add_political_power = -75
+		set_temp_variable = { treasury_change = -3 }
+		modify_treasury_effect = yes
+		set_country_flag = MD_jobs_program_active
+		set_variable = {
+			MD_jobs_target_unemployment = {
+				value = total_unemployed_percentage_display
+				subtract = 0.015
+				max = 0
+			}
+		}
+		add_timed_idea = { idea = MD_jobs_for_unemployed_idea days = 350 }
+		activate_mission = MD_jobs_program_mission
+		set_country_flag = { flag = MDAE_x_jobs value = 1 days = 500 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: started a jobs program to calm the protests"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 99 } }
+		add_political_power = -100
+		add_days_mission_timeout = { mission = MD_incoming_revolt days = 280 }
+		add_to_variable = { MDAE_revolt_left = 9 }
+		set_country_flag = { flag = MDAE_x_appease value = 1 days = 700 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: appeased the rebels, 280 more days to calm the country"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 103 } }
+		add_political_power = mdt_pay
+		if = {
+			limit = {
+				OR = {
+					has_government = nationalist
+					has_government = fascism
+					check_variable = { net_immigration_rate > 0 }
+				}
+			}
+			add_ideas = slightly_regulated_immigration
+		}
+		else = {
+			add_ideas = open_borders
+		}
+		set_country_flag = { flag = MDAE_x_border value = 1 days = 700 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: loosened the border law to level [?migration_law|0]"
+	}
+	else_if = {
+		limit = {
+			check_variable = { MDAE_goal > 103 }
+			check_variable = { MDAE_goal < 107 }
+		}
+		add_political_power = mdt_pay
+		if = {
+			limit = { check_variable = { MDAE_goal = 104 } }
+			add_ideas = gold_standard_back
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 105 } }
+			add_ideas = silver_standard
+		}
+		else = {
+			add_ideas = bi_metal_standard
+		}
+		set_country_flag = { flag = MDAE_x_backing value = 1 days = 900 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: changed what backs the currency"
+	}
+	else_if = {
+		limit = {
+			check_variable = { MDAE_goal > 106 }
+			check_variable = { MDAE_goal < 110 }
+		}
+		add_political_power = mdt_pay
+		if = {
+			limit = { check_variable = { MDAE_goal = 107 } }
+			add_ideas = japanese_yen
+		}
+		else_if = {
+			limit = { check_variable = { MDAE_goal = 108 } }
+			add_ideas = bitcoin
+		}
+		else = {
+			add_ideas = no_foreign_reserve
+		}
+		set_country_flag = { flag = MDAE_x_reserve value = 1 days = 900 }
+		set_temp_variable = { mdt_done = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: changed the reserve currency"
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 111 } }
+		set_variable = { debt_bailout = 0 }
+		activate_decision = bankruptcy_seek_bailout_from_imf
+		# only pay when the request really went out
+		if = {
+			limit = { check_variable = { debt_bailout > 0 } }
+			add_political_power = -50
+			set_temp_variable = { mdt_done = 1 }
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: asked the IMF for a bailout of [?debt_bailout|0]b"
+		}
+		set_country_flag = { flag = MDAE_x_bailout value = 1 days = 370 }
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 94 } }
+		# Millennium Dawn's own function checks and charges the Political Power and the money
+		set_temp_variable = { mdt_keep = automation_pp_reserve }
+		set_variable = { automation_pp_reserve = 0 }
+		set_temp_variable = { automation_internal_investment_attempt = 1 }
+		set_temp_variable = { automation_internal_investment_started = 0 }
+		var:mdt_slot = { internal_investment_apply_expand_building_capacity = yes }
+		set_variable = { automation_pp_reserve = mdt_keep }
+		if = {
+			limit = { check_variable = { automation_internal_investment_started = 1 } }
+			set_temp_variable = { mdt_done = 1 }
+			add_to_variable = { MDAE_free = 1 }
+			var:mdt_slot = {
+				log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: bought a building slot in [THIS.GetName]"
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { MDAE_goal = 112 } }
+		set_temp_variable = { mdt_keep = automation_pp_reserve }
+		set_variable = { automation_pp_reserve = 0 }
+		set_temp_variable = { automation_internal_investment_attempt = 1 }
+		set_temp_variable = { automation_internal_investment_started = 0 }
+		var:mdt_slot = { internal_investment_apply_encourage_productivity = yes }
+		set_variable = { automation_pp_reserve = mdt_keep }
+		if = {
+			limit = { check_variable = { automation_internal_investment_started = 1 } }
+			set_temp_variable = { mdt_done = 1 }
+			var:mdt_slot = {
+				log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: helped the productivity of [THIS.GetName]"
+			}
+		}
+	}
+	ingame_update_setup = yes
+	if = {
+		limit = { check_variable = { mdt_done = 1 } }
+		set_variable = { MDAE_last_action = MDAE_goal }
+		add_to_variable = { MDAE_moves = 1 }
+	}
+	else = {
+		# it was refused: leave it alone for half a year
+		set_variable = { MDAE_ban2 = MDAE_ban1 }
+		set_variable = { MDAE_ban1 = MDAE_goal }
+		set_variable = { MDAE_ban_week = { value = MDAE_week add = 26 } }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: could not do move [?MDAE_goal|0], trying others"
+	}
+}
+
+# Leased civilian factories cost no Political Power, but each one is dearer than the last
+MDAE_lease = {
+	set_temp_variable = { mdt_loops = 0 }
+	set_temp_variable = { mdt_stop = 0 }
+	while_loop_effect = {
+		limit = {
+			check_variable = { mdt_loops < 4 }
+			check_variable = { mdt_stop = 0 }
+		}
+		add_to_temp_variable = { mdt_loops = 1 }
+		set_temp_variable = { mdt_stop = 1 }
+		MDAE_read = yes
+		# one more factory must not change what money is worth, or the mod leases it and gives it back again and again
+		set_temp_variable = { mdt_lam0 = mdt_lamavg }
+		set_temp_variable = {
+			mdt_step = {
+				value = modifier@inflation_cost_multiplier_modifier
+				add = 1
+				multiply = 0.1
+				add = { value = gdp_per_capita multiply = 0.001 }
+			}
+		}
+		# it only builds: factories outside your states are not part of the GDP and bring no taxes
+		set_temp_variable = { mdt_gain = { value = 1 subtract = mdt_cg multiply = mdt_cw } }
+		set_temp_variable = {
+			mdt_next = { value = leased_factories add = 1 multiply = mdt_step multiply = mdt_k }
+		}
+		set_temp_variable = { mdt_last = { value = leased_factories multiply = mdt_step multiply = mdt_k } }
+		set_temp_variable = { mdt_x = { value = mdt_soft subtract = { value = mdt_next multiply = 0.5 } } }
+		MDAE_money_worth = yes
+		set_temp_variable = { mdt_left = { value = mdt_soft subtract = mdt_next } }
+		set_temp_variable = { mdt_bar = { value = mdt_next multiply = mdt_lam multiply = 1.15 } }
+		# with few factories that build there is hardly any growth, so the first leased ones may cause a deficit
+		set_temp_variable = { mdt_deep = 0.2 }
+		if = {
+			limit = { check_variable = { mdt_civs < 5 } }
+			set_temp_variable = { mdt_deep = -25 }
+		}
+		if = {
+			limit = { check_variable = { mdt_civs < 1 } }
+			set_temp_variable = { mdt_bar = { value = mdt_next multiply = 0.35 } }
+		}
+		if = {
+			limit = {
+				check_variable = { leased_factories < 20 }
+				check_variable = { rented_civilian_factories < 1 }
+				check_variable = { mdt_gain > mdt_bar }
+				check_variable = { mdt_left > mdt_deep }
+				check_variable = { mdt_years > 2.5 }
+				check_variable = { treasury > MDAE_reserve }
+				NOT = { has_country_flag = MDAE_lease_wait }
+			}
+			if = {
+				limit = { NOT = { has_country_flag = lease_civilian_factories_flag } }
+				set_country_flag = lease_civilian_factories_flag
+			}
+			add_offsite_building = { type = industrial_complex level = 1 }
+			add_to_variable = { leased_civilian_factories = 1 }
+			add_to_variable = { leased_factories = 1 }
+			add_to_variable = { lease_factories_cumulative_cost = leased_factories }
+			add_to_variable = { MDAE_leased = 1 }
+			ingame_update_setup = yes
+			set_temp_variable = { mdt_stop = 0 }
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: leased a civilian factory, now [?leased_factories|0]"
+		}
+		else_if = {
+			limit = {
+				check_variable = { MDAE_leased > 0 }
+				check_variable = { leased_civilian_factories > 0 }
+			}
+			# give one back when it costs more than it is worth
+			set_temp_variable = { mdt_x = { value = mdt_last multiply = 0.5 add = mdt_soft } }
+			MDAE_money_worth = yes
+			set_temp_variable = { mdt_bar = { value = mdt_last multiply = mdt_lam multiply = 0.7 } }
+			if = {
+				limit = { check_variable = { mdt_civs < 2 } }
+				set_temp_variable = {
+					mdt_bar = { value = mdt_bar min = { value = mdt_last multiply = 0.35 multiply = 0.6 } }
+				}
+			}
+			if = {
+				limit = {
+					OR = { check_variable = { mdt_gain < mdt_bar } check_variable = { mdt_years < 1 } }
+				}
+				MDAE_unlease = yes
+				set_temp_variable = { mdt_stop = 0 }
+				# the budget may swing from week to week, for example while fuel runs out: no new lease for two months
+				set_country_flag = { flag = MDAE_lease_wait value = 1 days = 60 }
+				log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: gave a leased factory back, now [?leased_factories|0]"
+			}
+		}
+	}
+}
+
+MDAE_unlease = {
+	if = {
+		limit = { check_variable = { leased_civilian_factories = 1 } }
+		clr_country_flag = lease_civilian_factories_flag
+	}
+	add_offsite_building = { type = industrial_complex level = -1 }
+	subtract_from_variable = { lease_factories_cumulative_cost = leased_factories }
+	add_to_variable = { leased_civilian_factories = -1 }
+	add_to_variable = { leased_factories = -1 }
+	add_to_variable = { MDAE_leased = -1 }
+	ingame_update_setup = yes
+}
+
+# Fossil power plants burn fuel. The market sells 100k fuel for 0.1b every four weeks, which is far cheaper
+# than the civilian factory that pays for 8 imported oil. So it buys there first and imports only the rest.
+MDAE_fuel = {
+	set_temp_variable = { mdt_trend = { value = fuel_k subtract = MDAE_fuel_last } }
+	set_variable = { MDAE_fuel_last = fuel_k }
+	if = {
+		limit = { check_variable = { MDAE_fuel_new > 0 } }
+		# it bought fuel last week, so this change does not show how much is burned
+		set_variable = { MDAE_fuel_new = 0 }
+		set_temp_variable = { mdt_trend = MDAE_fuel_trend }
+	}
+	set_variable = { MDAE_fuel_trend = mdt_trend }
+	set_temp_variable = { mdt_buy = 0 }
+	if = {
+		limit = { check_variable = { fuel_ratio < 0.1 } }
+		set_temp_variable = { mdt_buy = 1 }
+	}
+	if = {
+		limit = {
+			check_variable = { fuel_ratio < 0.45 }
+			check_variable = { mdt_trend < -1 }
+			check_variable = { MDAE_week > 8 }
+		}
+		set_temp_variable = { mdt_weeks = { value = fuel_k divide = { value = mdt_trend multiply = -1 } } }
+		if = {
+			limit = { check_variable = { mdt_weeks < 30 } }
+			set_temp_variable = { mdt_buy = 1 }
+		}
+		# the market brings 25k a week
+		set_temp_variable = { mdt_short = { value = mdt_trend multiply = -1 subtract = 25 } }
+		if = {
+			limit = { check_variable = { mdt_short > 1 } }
+			set_temp_variable = { mdt_weeks = { value = fuel_k divide = mdt_short } }
+			if = {
+				limit = {
+					check_variable = { mdt_weeks < 45 }
+					NOT = { has_country_flag = MDAE_no_trade }
+					NOT = { has_country_flag = MDAE_import_wait }
+				}
+				# one lot is 8 oil and takes one civilian factory
+				set_temp_variable = {
+					mdt_lots = {
+						value = mdt_short
+						multiply = 0.0465
+						divide = { value = modifier@fuel_gain_factor add = 1 max = 0.1 }
+						add = 0.5
+					}
+				}
+				set_temp_variable = {
+					mdt_lots = { value = mdt_lots clamp = { min = 1 max = 8 } round = yes }
+				}
+				set_country_flag = { flag = MDAE_import_wait value = 1 days = 13 }
+				set_temp_variable = { mdt_stop = 0 }
+				while_loop_effect = {
+					limit = {
+						check_variable = { mdt_lots > 0 }
+						check_variable = { mdt_stop = 0 }
+					}
+					subtract_from_temp_variable = { mdt_lots = 1 }
+					MDAE_import_oil = yes
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_buy = 1 }
+			NOT = { has_country_flag = MDAE_no_trade }
+			NOT = { has_country_flag = recently_bought_fuel }
+			NOT = { has_active_mission = energy_automatic_fuel_purchase }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			check_variable = { treasury > 0.15 }
+		}
+		buy_fuel_from_the_market_effect = yes
+		set_country_flag = { flag = recently_bought_fuel value = 1 days = 28 }
+		set_variable = { MDAE_fuel_new = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: bought 100k fuel from the market"
+	}
+}
+
+MDAE_import_oil = {
+	set_temp_variable = { mdt_most = 8 }
+	set_temp_variable = { mdt_found = 0 }
+	every_other_country = {
+		limit = {
+			NOT = { has_war_with = ROOT }
+			check_variable = { resource_produced@oil > 8 }
+		}
+		set_temp_variable = {
+			mdt_room = {
+				value = resource_produced@oil
+				multiply = modifier@min_export
+				subtract = resource_exported@oil
+			}
+		}
+		if = {
+			limit = { check_variable = { mdt_room > mdt_most } }
+			set_temp_variable = { mdt_most = mdt_room }
+			set_temp_variable = { mdt_seller = THIS.id }
+			set_temp_variable = { mdt_found = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { mdt_found = 1 }
+			check_variable = { MDAE_civs_free > 1 }
+		}
+		var:mdt_seller = {
+			ROOT = { create_import = { resource = oil amount = 8 exporter = PREV } }
+			log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: importing 8 more oil from [THIS.GetName]"
+		}
+		add_to_variable = { MDAE_imports = 1 }
+		subtract_from_variable = { MDAE_civs_free = 1 }
+	}
+	else = {
+		set_temp_variable = { mdt_stop = 1 }
+	}
+}
+
+# GDP per 1000 points of the best normal building (ref) and of the best building of all (top)
+MDAE_look = {
+	MDAE_values = yes
+	MDAE_scan = yes
+	set_variable = { MDAE_best_speed = mdt_topsp }
+	set_temp_variable = {
+		mdt_ref = {
+			value = mdt_b_off
+			max = mdt_b_agr
+			max = mdt_b_chp
+			max = mdt_b_cmp
+			max = mdt_b_ref
+			max = mdt_b_net
+			max = mdt_b_ral
+		}
+	}
+	set_temp_variable = { mdt_top = { value = mdt_ref max = mdt_b_civ max = mdt_b_inf } }
+}
+
+MDAE_build = {
+	MDAE_track = yes
+	MDAE_values = yes
+	# share of civilian factories that really build; about 15 of them work on one project
+	set_temp_variable = { mdt_goal = { value = mdt_civs divide = 15 add = 2.5 } }
+	set_variable = { MDAE_open_goal = { value = mdt_goal clamp = { min = 2 max = 30 } round = yes } }
+	MDAE_power = yes
+	set_variable = { MDAE_civs_free = mdt_civs }
+	set_temp_variable = { mdt_fewslots = 0 }
+	if = {
+		limit = { check_variable = { MDAE_free < 12 } }
+		set_temp_variable = { mdt_fewslots = 1 }
+	}
+	set_temp_variable = { mdt_loops = 0 }
+	set_temp_variable = { mdt_stop = 0 }
+	while_loop_effect = {
+		limit = {
+			check_variable = { MDAE_open < MDAE_open_goal }
+			check_variable = { mdt_loops < 6 }
+			check_variable = { mdt_stop = 0 }
+		}
+		add_to_temp_variable = { mdt_loops = 1 }
+		add_to_variable = { MDAE_turn = 1 }
+		set_temp_variable = { mdt_half = { value = MDAE_turn mod = 2 } }
+		set_temp_variable = { mdt_want_arms = 0 }
+		if = {
+			limit = { check_variable = { mdt_half = 1 } }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { MDAE_mode = 2 }
+						AND = { check_variable = { MDAE_mode = 0 } has_war = yes }
+					}
+				}
+				set_temp_variable = { mdt_want_arms = 1 }
+			}
+		}
+		MDAE_look = yes
+		if = {
+			limit = { check_variable = { mdt_ref > 0 } }
+			set_variable = {
+				MDAE_worth = { value = mdt_ref multiply = 0.3 add = { value = MDAE_worth multiply = 0.7 } }
+			}
+		}
+		else = {
+			multiply_variable = { MDAE_worth = 0.9 }
+		}
+		set_variable = {
+			MDAE_worth_now = {
+				value = mdt_top
+				multiply = 0.3
+				add = { value = MDAE_worth_now multiply = 0.7 }
+			}
+		}
+		set_temp_variable = { mdt_done = 0 }
+		if = {
+			limit = {
+				check_variable = { mdt_want_arms = 1 }
+				check_variable = { mdt_b_arm > 0 }
+			}
+			MDAE_order_arm = yes
+		}
+		else = {
+			if = {
+				limit = { check_variable = { mdt_top > 0 } }
+				if = {
+					limit = { check_variable = { mdt_b_inf = mdt_top } }
+					MDAE_order_inf = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_civ = mdt_top } }
+					MDAE_order_civ = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_off = mdt_top } }
+					MDAE_order_off = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_agr = mdt_top } }
+					MDAE_order_agr = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_chp = mdt_top } }
+					MDAE_order_chp = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_cmp = mdt_top } }
+					MDAE_order_cmp = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_ref = mdt_top } }
+					MDAE_order_ref = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_net = mdt_top } }
+					MDAE_order_net = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_ral = mdt_top } }
+					MDAE_order_ral = yes
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { mdt_done = 0 } }
+			set_temp_variable = { mdt_stop = 1 }
+		}
+	}
+	# nothing ordered for two months: find out again what construction is worth
+	if = {
+		limit = { check_variable = { mdt_loops > 0 } }
+		set_variable = { MDAE_stale = 0 }
+	}
+	else = {
+		add_to_variable = { MDAE_stale = 1 }
+		if = {
+			limit = {
+				check_variable = { MDAE_stale > 8 }
+				check_variable = { mdt_civs < 1 }
+			}
+			set_variable = { MDAE_stale = 0 }
+			set_temp_variable = { mdt_want_arms = 0 }
+			MDAE_look = yes
+			set_variable = {
+				MDAE_worth = { value = mdt_ref multiply = 0.5 add = { value = MDAE_worth multiply = 0.5 } }
+			}
+			set_variable = {
+				MDAE_worth_now = {
+					value = mdt_top
+					multiply = 0.5
+					add = { value = MDAE_worth_now multiply = 0.5 }
+				}
+			}
+		}
+	}
+}
+
+# Keeps power ahead of demand. Fossil plants are by far the cheapest power in the mod.
+MDAE_power = {
+	set_variable = { MDAE_peak = { value = MDAE_peak multiply = 0.996 max = energy_consumption } }
+	set_temp_variable = { mdt_unit = { value = fossil_pp_energy_per_plant_display max = 0.5 } }
+	set_temp_variable = {
+		mdt_supply = {
+			value = energy_difference_variable
+			add = energy_consumption
+			add = free_fossil_powerplants_power
+		}
+	}
+	set_temp_variable = {
+		mdt_lack = {
+			value = MDAE_peak
+			multiply = 1.04
+			add = MDAE_power_growth
+			subtract = mdt_supply
+			subtract = { value = MDAE_open_power multiply = mdt_unit }
+		}
+	}
+	# without fuel the plants stand still, and more of them would not help
+	if = {
+		limit = { check_variable = { fuel_k < 1 } }
+		set_temp_variable = { mdt_lack = 0 }
+	}
+	set_temp_variable = { mdt_loops = 0 }
+	set_temp_variable = { mdt_done = 1 }
+	while_loop_effect = {
+		limit = {
+			check_variable = { mdt_lack > 0 }
+			check_variable = { mdt_loops < 4 }
+			check_variable = { mdt_done = 1 }
+		}
+		add_to_temp_variable = { mdt_loops = 1 }
+		set_temp_variable = { mdt_done = 0 }
+		set_temp_variable = { mdt_b_fos = 0 }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				OR = {
+					AND = {
+						check_variable = { MDAE_p_fos = 0 }
+						free_building_slots = { building = fossil_powerplant size > 0 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_p_fos = 1 }
+						free_building_slots = { building = fossil_powerplant size > 1 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_p_fos = 2 }
+						free_building_slots = { building = fossil_powerplant size > 2 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_p_fos = 3 }
+						free_building_slots = { building = fossil_powerplant size > 3 include_locked = no }
+					}
+				}
+			}
+			set_temp_variable = {
+				mdt_s = {
+					value = building_level@infrastructure
+					multiply = 0.125
+					add = 1
+					subtract = { value = MDAE_p_fos multiply = 0.3 }
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_s > mdt_b_fos } }
+				set_temp_variable = { mdt_b_fos = mdt_s }
+				set_temp_variable = { mdt_st_fos = THIS.id }
+			}
+		}
+		if = {
+			limit = { check_variable = { mdt_b_fos > 0 } }
+			MDAE_order_fos = yes
+		}
+		subtract_from_temp_variable = { mdt_lack = mdt_unit }
+	}
+}
+
+# GDP one building adds, in billions, and which types still find workers
+MDAE_values = {
+	MDAE_read = yes
+	set_temp_variable = {
+		mdt_v_civ = {
+			value = modifier@civilian_factories_productivity
+			multiply = 20
+			add = 17.5
+			multiply = mdt_pr
+		}
+	}
+	set_temp_variable = {
+		mdt_v_off = { value = modifier@offices_productivity multiply = 50 add = 50 multiply = mdt_pr }
+	}
+	set_temp_variable = {
+		mdt_v_agr = {
+			value = modifier@agricolture_productivity_modifier
+			multiply = 25
+			add = 25
+			multiply = mdt_pr
+		}
+	}
+	set_temp_variable = {
+		mdt_v_chp = {
+			value = modifier@microchip_plant_productivity_modifier
+			multiply = 35
+			add = 36
+			multiply = mdt_pr
+		}
+	}
+	set_temp_variable = {
+		mdt_v_cmp = {
+			value = modifier@composite_plant_productivity_modifier
+			multiply = 30
+			add = 32
+			multiply = mdt_pr
+		}
+	}
+	set_temp_variable = {
+		mdt_v_ref = {
+			value = modifier@synthetic_refinery_productivity_modifier
+			multiply = 10
+			add = 10
+			multiply = mdt_pr
+		}
+	}
+	# thousands of people without a job, minus the ones waiting for a building to open
+	set_temp_variable = { mdt_idle = { value = total_unemployed multiply = 1000 subtract = MDAE_open_work } }
+	set_temp_variable = { mdt_keep_w = { value = workforce_total_display multiply = 10 } }
+	set_temp_variable = { mdt_w = { value = mdt_idle subtract = mdt_keep_w } }
+	set_temp_variable = { mdt_a_civ = 0 }
+	if = {
+		limit = { check_variable = { mdt_w > workers_per_civ_fac_display } }
+		set_temp_variable = { mdt_a_civ = 1 }
+	}
+	set_temp_variable = { mdt_a_off = 0 }
+	if = {
+		limit = { check_variable = { mdt_w > workers_per_office_display } }
+		set_temp_variable = { mdt_a_off = 1 }
+	}
+	set_temp_variable = { mdt_a_agr = 0 }
+	if = {
+		limit = { check_variable = { mdt_w > workers_per_agriculture_district_display } }
+		set_temp_variable = { mdt_a_agr = 1 }
+	}
+	set_temp_variable = { mdt_a_ref = 0 }
+	if = {
+		limit = { check_variable = { mdt_w > workers_per_synthetic_refinery_display } }
+		set_temp_variable = { mdt_a_ref = 1 }
+	}
+	set_temp_variable = { mdt_a_chp = 0 }
+	if = {
+		limit = { check_variable = { mdt_idle > 60 } }
+		set_temp_variable = { mdt_a_chp = 1 }
+	}
+	# how much a new civilian factory still builds before the plan ends or the work runs out
+	set_temp_variable = {
+		mdt_t = { value = mdt_years subtract = 1 clamp = { min = 0 max = MDAE_civ_years } }
+	}
+	set_temp_variable = { mdt_output = { value = mdt_civs multiply = mdt_speed multiply = 2.92 } }
+	set_temp_variable = {
+		mdt_sat = {
+			value = 1
+			subtract = {
+				value = mdt_output
+				multiply = mdt_t
+				divide = { value = MDAE_work_left max = 1 }
+				multiply = 0.8
+			}
+			clamp = { min = 0 max = 1 }
+		}
+	}
+	set_temp_variable = {
+		mdt_civ_total = {
+			value = 1
+			subtract = mdt_cg
+			multiply = mdt_speed
+			multiply = 2.92
+			multiply = mdt_t
+			multiply = MDAE_worth
+			multiply = mdt_sat
+			add = mdt_v_civ
+		}
+	}
+	# people want microchips: every plant adds about 1.5% stability until the demand is covered (at most +15%)
+	set_temp_variable = {
+		mdt_chips = {
+			value = country_base_microchip_civ_consumption_stab_var
+			add = { value = MDAE_open_chips multiply = 0.015 }
+		}
+	}
+	if = {
+		limit = { check_variable = { mdt_chips < 0.14 } }
+		set_temp_variable = {
+			mdt_v_chp = {
+				value = mdt_sig
+				multiply = mdt_gdp
+				multiply = 0.015
+				divide = mdt_one
+				multiply = 1
+				add = mdt_v_chp
+			}
+		}
+	}
+	# what faster roads save: points that will be spent in one good state
+	set_temp_variable = {
+		mdt_road = { value = mdt_output multiply = { value = mdt_t min = 5 } multiply = 0.35 }
+	}
+	set_temp_variable = {
+		mdt_gscale = { value = mdt_gdp multiply = mdt_grow divide = 100 multiply = mdt_h multiply = 0.5 }
+	}
+	set_temp_variable = { mdt_worth = MDAE_worth }
+	set_temp_variable = { mdt_lastsp = { value = MDAE_best_speed max = 1 } }
+	set_temp_variable = { mdt_roads = MDAE_open_roads }
+	set_temp_variable = { mdt_topsp = 1 }
+}
+
+# Looks at every state once and keeps the best place for each type (GDP per 1000 construction points)
+MDAE_scan = {
+	set_temp_variable = { mdt_b_civ = 0 }
+	set_temp_variable = { mdt_b_off = 0 }
+	set_temp_variable = { mdt_b_agr = 0 }
+	set_temp_variable = { mdt_b_chp = 0 }
+	set_temp_variable = { mdt_b_cmp = 0 }
+	set_temp_variable = { mdt_b_ref = 0 }
+	set_temp_variable = { mdt_b_arm = 0 }
+	set_temp_variable = { mdt_b_net = 0 }
+	set_temp_variable = { mdt_b_ral = 0 }
+	set_temp_variable = { mdt_b_inf = 0 }
+	set_temp_variable = { mdt_b_fos = 0 }
+	every_owned_state = {
+		limit = { is_controlled_by = ROOT }
+		if = {
+			limit = { NOT = { has_variable = MDAE_open } }
+			set_variable = { MDAE_p_civ = 0 }
+			set_variable = { MDAE_p_off = 0 }
+			set_variable = { MDAE_p_agr = 0 }
+			set_variable = { MDAE_p_chp = 0 }
+			set_variable = { MDAE_p_cmp = 0 }
+			set_variable = { MDAE_p_ref = 0 }
+			set_variable = { MDAE_p_arm = 0 }
+			set_variable = { MDAE_p_net = 0 }
+			set_variable = { MDAE_p_ral = 0 }
+			set_variable = { MDAE_p_inf = 0 }
+			set_variable = { MDAE_p_fos = 0 }
+			set_variable = { MDAE_open = 0 }
+			set_variable = { MDAE_shared = 0 }
+			set_variable = { MDAE_free = 0 }
+		}
+		set_temp_variable = { mdt_sp = { value = building_level@infrastructure multiply = 0.125 add = 1 } }
+		# small bonus for states with room, so work stays concentrated behind good roads
+		set_temp_variable = { mdt_sq = { value = MDAE_free multiply = 0.002 add = mdt_sp } }
+		set_temp_variable = { mdt_room = 0 }
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						check_variable = { MDAE_shared = 0 }
+						free_building_slots = { building = offices size > 0 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 1 }
+						free_building_slots = { building = offices size > 1 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 2 }
+						free_building_slots = { building = offices size > 2 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 3 }
+						free_building_slots = { building = offices size > 3 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 4 }
+						free_building_slots = { building = offices size > 4 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 5 }
+						free_building_slots = { building = offices size > 5 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 6 }
+						free_building_slots = { building = offices size > 6 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 7 }
+						free_building_slots = { building = offices size > 7 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 8 }
+						free_building_slots = { building = offices size > 8 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_shared = 9 }
+						free_building_slots = { building = offices size > 9 include_locked = no }
+					}
+				}
+			}
+			set_temp_variable = { mdt_room = 1 }
+		}
+		# a state holds at most 50 civilian factories, however many slots it has
+		set_temp_variable = { mdt_full = { value = building_level@industrial_complex add = MDAE_p_civ } }
+		if = {
+			limit = { check_variable = { mdt_room = 1 } }
+			if = {
+				limit = {
+					check_variable = { mdt_a_civ = 1 }
+					check_variable = { mdt_full < 50 }
+				}
+				set_temp_variable = { mdt_s = { value = mdt_sq multiply = mdt_civ_total divide = 33.15 } }
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_civ } }
+					set_temp_variable = { mdt_b_civ = mdt_s }
+					set_temp_variable = { mdt_st_civ = THIS.id }
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_a_off = 1 } }
+				set_temp_variable = { mdt_s = { value = mdt_sq multiply = mdt_v_off divide = 40 } }
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_off } }
+					set_temp_variable = { mdt_b_off = mdt_s }
+					set_temp_variable = { mdt_st_off = THIS.id }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_a_agr = 1 }
+					OR = {
+						AND = {
+							check_variable = { MDAE_p_agr = 0 }
+							free_building_slots = {
+								building = agriculture_district
+								size > 0
+								include_locked = no
+							}
+						}
+						AND = {
+							check_variable = { MDAE_p_agr = 1 }
+							free_building_slots = {
+								building = agriculture_district
+								size > 1
+								include_locked = no
+							}
+						}
+						AND = {
+							check_variable = { MDAE_p_agr = 2 }
+							free_building_slots = {
+								building = agriculture_district
+								size > 2
+								include_locked = no
+							}
+						}
+						AND = {
+							check_variable = { MDAE_p_agr = 3 }
+							free_building_slots = {
+								building = agriculture_district
+								size > 3
+								include_locked = no
+							}
+						}
+						AND = {
+							check_variable = { MDAE_p_agr = 4 }
+							free_building_slots = {
+								building = agriculture_district
+								size > 4
+								include_locked = no
+							}
+						}
+					}
+				}
+				set_temp_variable = {
+					mdt_s = {
+						value = mdt_sq
+						multiply = mdt_v_agr
+						divide = {
+							value = 15
+							add = {
+								value = building_level@agriculture_district
+								add = MDAE_p_agr
+								multiply = 1.25
+							}
+						}
+					}
+				}
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_agr } }
+					set_temp_variable = { mdt_b_agr = mdt_s }
+					set_temp_variable = { mdt_st_agr = THIS.id }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_a_chp = 1 }
+					OR = {
+						AND = {
+							check_variable = { MDAE_p_chp = 0 }
+							free_building_slots = { building = microchip_plant size > 0 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_chp = 1 }
+							free_building_slots = { building = microchip_plant size > 1 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_chp = 2 }
+							free_building_slots = { building = microchip_plant size > 2 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_chp = 3 }
+							free_building_slots = { building = microchip_plant size > 3 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_chp = 4 }
+							free_building_slots = { building = microchip_plant size > 4 include_locked = no }
+						}
+					}
+				}
+				set_temp_variable = {
+					mdt_s = {
+						value = mdt_sq
+						multiply = mdt_v_chp
+						divide = {
+							value = 45
+							add = { value = building_level@microchip_plant add = MDAE_p_chp multiply = 4 }
+						}
+					}
+				}
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_chp } }
+					set_temp_variable = { mdt_b_chp = mdt_s }
+					set_temp_variable = { mdt_st_chp = THIS.id }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_a_chp = 1 }
+					OR = {
+						AND = {
+							check_variable = { MDAE_p_cmp = 0 }
+							free_building_slots = { building = composite_plant size > 0 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_cmp = 1 }
+							free_building_slots = { building = composite_plant size > 1 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_cmp = 2 }
+							free_building_slots = { building = composite_plant size > 2 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_cmp = 3 }
+							free_building_slots = { building = composite_plant size > 3 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_cmp = 4 }
+							free_building_slots = { building = composite_plant size > 4 include_locked = no }
+						}
+					}
+				}
+				set_temp_variable = {
+					mdt_s = {
+						value = mdt_sq
+						multiply = mdt_v_cmp
+						divide = {
+							value = 45
+							add = { value = building_level@composite_plant add = MDAE_p_cmp multiply = 4 }
+						}
+					}
+				}
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_cmp } }
+					set_temp_variable = { mdt_b_cmp = mdt_s }
+					set_temp_variable = { mdt_st_cmp = THIS.id }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_a_ref = 1 }
+					OR = {
+						AND = {
+							check_variable = { MDAE_p_ref = 0 }
+							free_building_slots = {
+								building = synthetic_refinery
+								size > 0
+								include_locked = no
+							}
+						}
+						AND = {
+							check_variable = { MDAE_p_ref = 1 }
+							free_building_slots = {
+								building = synthetic_refinery
+								size > 1
+								include_locked = no
+							}
+						}
+					}
+				}
+				set_temp_variable = { mdt_s = { value = mdt_sq multiply = mdt_v_ref divide = 32 } }
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_ref } }
+					set_temp_variable = { mdt_b_ref = mdt_s }
+					set_temp_variable = { mdt_st_ref = THIS.id }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_want_arms = 1 }
+					OR = {
+						AND = {
+							check_variable = { MDAE_p_arm = 0 }
+							free_building_slots = { building = arms_factory size > 0 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_arm = 1 }
+							free_building_slots = { building = arms_factory size > 1 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_arm = 2 }
+							free_building_slots = { building = arms_factory size > 2 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_arm = 3 }
+							free_building_slots = { building = arms_factory size > 3 include_locked = no }
+						}
+						AND = {
+							check_variable = { MDAE_p_arm = 4 }
+							free_building_slots = { building = arms_factory size > 4 include_locked = no }
+						}
+					}
+				}
+				set_temp_variable = { mdt_s = mdt_sq }
+				if = {
+					limit = { check_variable = { mdt_s > mdt_b_arm } }
+					set_temp_variable = { mdt_b_arm = mdt_s }
+					set_temp_variable = { mdt_st_arm = THIS.id }
+				}
+			}
+		}
+		# share of the people living here, for growth effects of roads, rails and internet
+		set_temp_variable = {
+			mdt_shr = {
+				value = state_population_k
+				divide = { value = ROOT.population_total_m max = 0.01 }
+				divide = 1000
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						check_variable = { MDAE_p_net = 0 }
+						free_building_slots = { building = internet_station size > 0 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_p_net = 1 }
+						free_building_slots = { building = internet_station size > 1 include_locked = no }
+					}
+				}
+			}
+			set_temp_variable = {
+				mdt_s = {
+					value = mdt_shr
+					multiply = mdt_gscale
+					multiply = 0.05
+					add = { value = mdt_pr multiply = 3.5 }
+					multiply = mdt_sp
+					divide = {
+						value = 5
+						add = { value = building_level@internet_station add = MDAE_p_net multiply = 1.45 }
+					}
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_s > mdt_b_net } }
+				set_temp_variable = { mdt_b_net = mdt_s }
+				set_temp_variable = { mdt_st_net = THIS.id }
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						check_variable = { MDAE_p_ral = 0 }
+						free_building_slots = { building = rail_terminal size > 0 include_locked = no }
+					}
+					AND = {
+						check_variable = { MDAE_p_ral = 1 }
+						free_building_slots = { building = rail_terminal size > 1 include_locked = no }
+					}
+				}
+			}
+			set_temp_variable = {
+				mdt_s = {
+					value = mdt_shr
+					multiply = mdt_gscale
+					multiply = 0.025
+					add = { value = mdt_pr multiply = 2.5 }
+					add = { value = mdt_v_chp multiply = 0.15 multiply = mdt_fewslots }
+					multiply = mdt_sp
+					divide = {
+						value = 4
+						add = { value = building_level@rail_terminal add = MDAE_p_ral multiply = 2.5 }
+					}
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_s > mdt_b_ral } }
+				set_temp_variable = { mdt_b_ral = mdt_s }
+				set_temp_variable = { mdt_st_ral = THIS.id }
+			}
+		}
+		set_temp_variable = { mdt_left = { value = MDAE_free subtract = MDAE_shared } }
+		if = {
+			limit = {
+				check_variable = { mdt_room = 1 }
+				check_variable = { mdt_sp > mdt_topsp }
+			}
+			set_temp_variable = { mdt_topsp = mdt_sp }
+		}
+		# a road pays when this state becomes the best place to build in; one road at a time
+		if = {
+			limit = {
+				check_variable = { mdt_left > 3 }
+				check_variable = { mdt_roads = 0 }
+				free_building_slots = { building = infrastructure size > 0 include_locked = no }
+			}
+			set_temp_variable = { mdt_pts = { value = mdt_left multiply = 37 min = mdt_road } }
+			set_temp_variable = { mdt_after = { value = mdt_sp add = 0.125 } }
+			set_temp_variable = {
+				mdt_s = {
+					value = 1
+					subtract = { value = mdt_lastsp divide = mdt_after }
+					multiply = mdt_pts
+					multiply = 1
+					multiply = mdt_worth
+					divide = { value = 10 add = { value = building_level@infrastructure multiply = 4.5 } }
+				}
+			}
+			if = {
+				limit = { check_variable = { mdt_s > mdt_b_inf } }
+				set_temp_variable = { mdt_b_inf = mdt_s }
+				set_temp_variable = { mdt_st_inf = THIS.id }
+			}
+		}
+	}
+}
+
+MDAE_order_civ = {
+	var:mdt_st_civ = {
+		add_building_construction = { type = industrial_complex level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_civ } }
+			set_variable = { MDAE_p_civ = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_civ = 0 } }
+			set_variable = { MDAE_l_civ = building_level@industrial_complex }
+		}
+		add_to_variable = { MDAE_p_civ = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued industrial complex in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_civ_fac_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 1 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_off = {
+	var:mdt_st_off = {
+		add_building_construction = { type = offices level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_off } }
+			set_variable = { MDAE_p_off = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_off = 0 } }
+			set_variable = { MDAE_l_off = building_level@offices }
+		}
+		add_to_variable = { MDAE_p_off = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued offices in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_office_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 2 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_agr = {
+	var:mdt_st_agr = {
+		add_building_construction = { type = agriculture_district level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_agr } }
+			set_variable = { MDAE_p_agr = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_agr = 0 } }
+			set_variable = { MDAE_l_agr = building_level@agriculture_district }
+		}
+		add_to_variable = { MDAE_p_agr = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued agriculture district in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_agriculture_district_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 3 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_chp = {
+	var:mdt_st_chp = {
+		add_building_construction = { type = microchip_plant level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_chp } }
+			set_variable = { MDAE_p_chp = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_chp = 0 } }
+			set_variable = { MDAE_l_chp = building_level@microchip_plant }
+		}
+		add_to_variable = { MDAE_p_chp = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued microchip plant in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_chips = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_microchip_plant_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 4 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_cmp = {
+	var:mdt_st_cmp = {
+		add_building_construction = { type = composite_plant level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_cmp } }
+			set_variable = { MDAE_p_cmp = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_cmp = 0 } }
+			set_variable = { MDAE_l_cmp = building_level@composite_plant }
+		}
+		add_to_variable = { MDAE_p_cmp = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued composite plant in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_composite_plant_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 5 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_ref = {
+	var:mdt_st_ref = {
+		add_building_construction = { type = synthetic_refinery level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_ref } }
+			set_variable = { MDAE_p_ref = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_ref = 0 } }
+			set_variable = { MDAE_l_ref = building_level@synthetic_refinery }
+		}
+		add_to_variable = { MDAE_p_ref = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued synthetic refinery in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_synthetic_refinery_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 6 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_arm = {
+	var:mdt_st_arm = {
+		add_building_construction = { type = arms_factory level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_arm } }
+			set_variable = { MDAE_p_arm = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_arm = 0 } }
+			set_variable = { MDAE_l_arm = building_level@arms_factory }
+		}
+		add_to_variable = { MDAE_p_arm = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		add_to_variable = { MDAE_shared = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued arms factory in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_work = workers_per_mil_fac_display }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 7 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_net = {
+	var:mdt_st_net = {
+		add_building_construction = { type = internet_station level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_net } }
+			set_variable = { MDAE_p_net = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_net = 0 } }
+			set_variable = { MDAE_l_net = building_level@internet_station }
+		}
+		add_to_variable = { MDAE_p_net = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued internet station in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 8 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_ral = {
+	var:mdt_st_ral = {
+		add_building_construction = { type = rail_terminal level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_ral } }
+			set_variable = { MDAE_p_ral = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_ral = 0 } }
+			set_variable = { MDAE_l_ral = building_level@rail_terminal }
+		}
+		add_to_variable = { MDAE_p_ral = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued rail terminal in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 9 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_inf = {
+	var:mdt_st_inf = {
+		add_building_construction = { type = infrastructure level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_inf } }
+			set_variable = { MDAE_p_inf = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_inf = 0 } }
+			set_variable = { MDAE_l_inf = building_level@infrastructure }
+		}
+		add_to_variable = { MDAE_p_inf = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued infrastructure in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open = 1 }
+	add_to_variable = { MDAE_open_roads = 1 }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 10 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+MDAE_order_fos = {
+	var:mdt_st_fos = {
+		add_building_construction = { type = fossil_powerplant level = 1 instant_build = no }
+		if = {
+			limit = { NOT = { has_variable = MDAE_p_fos } }
+			set_variable = { MDAE_p_fos = 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_fos = 0 } }
+			set_variable = { MDAE_l_fos = building_level@fossil_powerplant }
+		}
+		add_to_variable = { MDAE_p_fos = 1 }
+		add_to_variable = { MDAE_open = 1 }
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued fossil powerplant in [THIS.GetName]"
+	}
+	add_to_variable = { MDAE_open_power = 1 }
+	add_to_variable = { MDAE_orders = 1 }
+	set_variable = { MDAE_last_building = 11 }
+	set_temp_variable = { mdt_done = 1 }
+}
+
+# Millennium Dawn on older game versions cannot tell what is waiting in the construction queue,
+# so the mod remembers its own orders per state and crosses them off when the building level rises.
+MDAE_track = {
+	set_variable = { MDAE_open = 0 }
+	set_variable = { MDAE_open_power = 0 }
+	set_variable = { MDAE_open_work = 0 }
+	set_variable = { MDAE_open_roads = 0 }
+	set_variable = { MDAE_open_chips = 0 }
+	set_temp_variable = { mdt_finished = 0 }
+	every_owned_state = {
+		limit = {
+			is_controlled_by = ROOT
+			check_variable = { MDAE_open > 0 }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_civ > 0 } }
+			if = {
+				limit = { check_variable = { building_level@industrial_complex > MDAE_l_civ } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_civ = {
+						value = MDAE_p_civ
+						subtract = building_level@industrial_complex
+						add = MDAE_l_civ
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_civ = building_level@industrial_complex }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_off > 0 } }
+			if = {
+				limit = { check_variable = { building_level@offices > MDAE_l_off } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_off = {
+						value = MDAE_p_off
+						subtract = building_level@offices
+						add = MDAE_l_off
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_off = building_level@offices }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_agr > 0 } }
+			if = {
+				limit = { check_variable = { building_level@agriculture_district > MDAE_l_agr } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_agr = {
+						value = MDAE_p_agr
+						subtract = building_level@agriculture_district
+						add = MDAE_l_agr
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_agr = building_level@agriculture_district }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_chp > 0 } }
+			if = {
+				limit = { check_variable = { building_level@microchip_plant > MDAE_l_chp } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_chp = {
+						value = MDAE_p_chp
+						subtract = building_level@microchip_plant
+						add = MDAE_l_chp
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_chp = building_level@microchip_plant }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_cmp > 0 } }
+			if = {
+				limit = { check_variable = { building_level@composite_plant > MDAE_l_cmp } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_cmp = {
+						value = MDAE_p_cmp
+						subtract = building_level@composite_plant
+						add = MDAE_l_cmp
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_cmp = building_level@composite_plant }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_ref > 0 } }
+			if = {
+				limit = { check_variable = { building_level@synthetic_refinery > MDAE_l_ref } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_ref = {
+						value = MDAE_p_ref
+						subtract = building_level@synthetic_refinery
+						add = MDAE_l_ref
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_ref = building_level@synthetic_refinery }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_arm > 0 } }
+			if = {
+				limit = { check_variable = { building_level@arms_factory > MDAE_l_arm } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_arm = {
+						value = MDAE_p_arm
+						subtract = building_level@arms_factory
+						add = MDAE_l_arm
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_arm = building_level@arms_factory }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_net > 0 } }
+			if = {
+				limit = { check_variable = { building_level@internet_station > MDAE_l_net } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_net = {
+						value = MDAE_p_net
+						subtract = building_level@internet_station
+						add = MDAE_l_net
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_net = building_level@internet_station }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_ral > 0 } }
+			if = {
+				limit = { check_variable = { building_level@rail_terminal > MDAE_l_ral } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_ral = {
+						value = MDAE_p_ral
+						subtract = building_level@rail_terminal
+						add = MDAE_l_ral
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_ral = building_level@rail_terminal }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_inf > 0 } }
+			if = {
+				limit = { check_variable = { building_level@infrastructure > MDAE_l_inf } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_inf = {
+						value = MDAE_p_inf
+						subtract = building_level@infrastructure
+						add = MDAE_l_inf
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_inf = building_level@infrastructure }
+		}
+		if = {
+			limit = { check_variable = { MDAE_p_fos > 0 } }
+			if = {
+				limit = { check_variable = { building_level@fossil_powerplant > MDAE_l_fos } }
+				set_temp_variable = { mdt_finished = 1 }
+				set_variable = {
+					MDAE_p_fos = {
+						value = MDAE_p_fos
+						subtract = building_level@fossil_powerplant
+						add = MDAE_l_fos
+						max = 0
+					}
+				}
+			}
+			set_variable = { MDAE_l_fos = building_level@fossil_powerplant }
+		}
+		# too long without any news: the orders were deleted
+		if = {
+			limit = { check_variable = { ROOT.MDAE_forget = 1 } }
+			set_variable = { MDAE_p_civ = 0 }
+			set_variable = { MDAE_p_off = 0 }
+			set_variable = { MDAE_p_agr = 0 }
+			set_variable = { MDAE_p_chp = 0 }
+			set_variable = { MDAE_p_cmp = 0 }
+			set_variable = { MDAE_p_ref = 0 }
+			set_variable = { MDAE_p_arm = 0 }
+			set_variable = { MDAE_p_net = 0 }
+			set_variable = { MDAE_p_ral = 0 }
+			set_variable = { MDAE_p_inf = 0 }
+			set_variable = { MDAE_p_fos = 0 }
+		}
+		set_variable = {
+			MDAE_shared = {
+				value = MDAE_p_civ
+				add = MDAE_p_off
+				add = MDAE_p_agr
+				add = MDAE_p_chp
+				add = MDAE_p_cmp
+				add = MDAE_p_ref
+				add = MDAE_p_arm
+			}
+		}
+		set_variable = {
+			MDAE_open = {
+				value = MDAE_shared
+				add = MDAE_p_net
+				add = MDAE_p_ral
+				add = MDAE_p_inf
+				add = MDAE_p_fos
+			}
+		}
+		set_temp_variable = { mdt_power = MDAE_p_fos }
+		set_temp_variable = { mdt_all = MDAE_open }
+		set_temp_variable = { mdt_roads = MDAE_p_inf }
+		set_temp_variable = { mdt_chips = MDAE_p_chp }
+		set_temp_variable = {
+			mdt_work = {
+				value = MDAE_p_civ
+				multiply = ROOT.workers_per_civ_fac_display
+				add = { value = MDAE_p_off multiply = ROOT.workers_per_office_display }
+				add = { value = MDAE_p_agr multiply = ROOT.workers_per_agriculture_district_display }
+				add = { value = MDAE_p_ref multiply = ROOT.workers_per_synthetic_refinery_display }
+				add = { value = MDAE_p_chp multiply = 40 }
+				add = { value = MDAE_p_cmp multiply = 40 }
+				add = { value = MDAE_p_arm multiply = 20 }
+			}
+		}
+		ROOT = {
+			add_to_variable = { MDAE_open = mdt_all }
+			subtract_from_variable = { MDAE_open = mdt_power }
+			add_to_variable = { MDAE_open_power = mdt_power }
+			add_to_variable = { MDAE_open_work = mdt_work }
+			add_to_variable = { MDAE_open_roads = mdt_roads }
+			add_to_variable = { MDAE_open_chips = mdt_chips }
+		}
+	}
+	set_variable = { MDAE_forget = 0 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { mdt_finished = 1 }
+				AND = { check_variable = { MDAE_open = 0 } check_variable = { MDAE_open_power = 0 } }
+			}
+		}
+		set_variable = { MDAE_quiet = 0 }
+	}
+	else = {
+		# thousands of construction points spent since the last building opened; the dearest one costs about 65
+		set_variable = {
+			MDAE_quiet = { value = mdt_civs min = 15 multiply = mdt_speed multiply = 0.056 add = MDAE_quiet }
+		}
+		if = {
+			limit = { check_variable = { MDAE_quiet > 150 } }
+			set_variable = { MDAE_forget = 1 }
+			set_variable = { MDAE_quiet = 0 }
+		}
+	}
+}
+
+# Once a month: how much room is left, and how fast power demand grows
+MDAE_count_room = {
+	set_variable = { MDAE_free = 0 }
+	set_temp_variable = { mdt_plants = 0 }
+	every_owned_state = {
+		limit = { is_controlled_by = ROOT }
+		set_temp_variable = { mdt_f = 0 }
+		if = {
+			limit = { free_building_slots = { building = offices size > 0 include_locked = no } }
+			set_temp_variable = { mdt_f = 1 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 1 include_locked = no } }
+			set_temp_variable = { mdt_f = 2 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 2 include_locked = no } }
+			set_temp_variable = { mdt_f = 3 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 3 include_locked = no } }
+			set_temp_variable = { mdt_f = 4 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 4 include_locked = no } }
+			set_temp_variable = { mdt_f = 5 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 5 include_locked = no } }
+			set_temp_variable = { mdt_f = 6 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 6 include_locked = no } }
+			set_temp_variable = { mdt_f = 7 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 7 include_locked = no } }
+			set_temp_variable = { mdt_f = 8 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 8 include_locked = no } }
+			set_temp_variable = { mdt_f = 9 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 9 include_locked = no } }
+			set_temp_variable = { mdt_f = 10 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 10 include_locked = no } }
+			set_temp_variable = { mdt_f = 11 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 11 include_locked = no } }
+			set_temp_variable = { mdt_f = 12 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 12 include_locked = no } }
+			set_temp_variable = { mdt_f = 13 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 13 include_locked = no } }
+			set_temp_variable = { mdt_f = 14 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 14 include_locked = no } }
+			set_temp_variable = { mdt_f = 15 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 15 include_locked = no } }
+			set_temp_variable = { mdt_f = 16 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 16 include_locked = no } }
+			set_temp_variable = { mdt_f = 17 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 17 include_locked = no } }
+			set_temp_variable = { mdt_f = 18 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 18 include_locked = no } }
+			set_temp_variable = { mdt_f = 19 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 19 include_locked = no } }
+			set_temp_variable = { mdt_f = 20 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 20 include_locked = no } }
+			set_temp_variable = { mdt_f = 21 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 21 include_locked = no } }
+			set_temp_variable = { mdt_f = 22 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 22 include_locked = no } }
+			set_temp_variable = { mdt_f = 23 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 23 include_locked = no } }
+			set_temp_variable = { mdt_f = 24 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 24 include_locked = no } }
+			set_temp_variable = { mdt_f = 25 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 25 include_locked = no } }
+			set_temp_variable = { mdt_f = 26 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 26 include_locked = no } }
+			set_temp_variable = { mdt_f = 27 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 27 include_locked = no } }
+			set_temp_variable = { mdt_f = 28 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 28 include_locked = no } }
+			set_temp_variable = { mdt_f = 29 }
+		}
+		if = {
+			limit = { free_building_slots = { building = offices size > 29 include_locked = no } }
+			set_temp_variable = { mdt_f = 30 }
+		}
+		set_variable = { MDAE_free = mdt_f }
+		set_temp_variable = {
+			mdt_cap = {
+				value = 10
+				subtract = building_level@microchip_plant
+				subtract = building_level@composite_plant
+				max = 0
+			}
+		}
+		set_temp_variable = { mdt_plants = { value = mdt_cap min = mdt_f add = mdt_plants } }
+		ROOT = { add_to_variable = { MDAE_free = mdt_f } }
+	}
+	# work left: buildings that need many workers, as many as there are people for, then chip and composite plants
+	set_temp_variable = {
+		mdt_many = { value = MDAE_free min = { value = total_unemployed multiply = 4 max = 0 } }
+	}
+	set_temp_variable = { mdt_few = { value = MDAE_free subtract = mdt_many max = 0 min = mdt_plants } }
+	set_variable = {
+		MDAE_work_left = { value = mdt_many multiply = 36 add = { value = mdt_few multiply = 55 } add = 100 }
+	}
+	set_variable = {
+		MDAE_power_growth = {
+			value = energy_consumption
+			subtract = MDAE_power_last
+			multiply = 5
+			clamp = { min = 0 max = { value = energy_consumption multiply = 0.12 } }
+		}
+	}
+	set_variable = { MDAE_power_last = energy_consumption }
+}
+
+# Research slots that a big or rich economy earns. Millennium Dawn makes you click for them.
+MDAE_research_slots = {
+	if = {
+		limit = {
+			check_variable = { next_slot_from_gdp < 10 }
+			NOT = { has_decision = gdp_gain_slot }
+			NOT = { has_country_flag = gdp_gain_industry_slot_flag }
+			check_variable = { gdp_total > global.gdp_slot^next_slot_from_gdp }
+			check_variable = { mdt_cash > 0.4 }
+		}
+		set_country_flag = { flag = gdp_gain_industry_slot_flag value = 1 days = 240 }
+		activate_decision = gdp_gain_slot
+		add_to_variable = { global.research_screen_ui = 1 }
+		set_country_flag = { flag = gdp_gain_industry_slot value = 1 days = 90 }
+		if = {
+			limit = { has_variable = treasury_rate_with_interest }
+			medium_expenditure = yes
+		}
+		set_variable = { MDAE_last_action = 95 }
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: started a research slot for the size of the economy"
+	}
+	if = {
+		limit = {
+			check_variable = { next_slot_from_gdp_c > 1 }
+			check_variable = { next_slot_from_gdp_c < 7 }
+			NOT = { has_decision = gdp_c_gain_slot }
+			NOT = { has_country_flag = gdp_gain_developmental_size_flag }
+			check_variable = { gdp_per_capita > global.gdp_c_slot^next_slot_from_gdp_c }
+			check_variable = { mdt_cash > 0.4 }
+		}
+		set_temp_variable = { mdt_civ_need = 1 }
+		if = {
+			limit = { check_variable = { next_slot_from_gdp_c = 3 } }
+			set_temp_variable = { mdt_civ_need = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { next_slot_from_gdp_c = 4 } }
+			set_temp_variable = { mdt_civ_need = 5 }
+		}
+		else_if = {
+			limit = { check_variable = { next_slot_from_gdp_c = 5 } }
+			set_temp_variable = { mdt_civ_need = 10 }
+		}
+		else_if = {
+			limit = { check_variable = { next_slot_from_gdp_c = 6 } }
+			set_temp_variable = { mdt_civ_need = 30 }
+		}
+		if = {
+			limit = { check_variable = { num_of_civilian_factories > mdt_civ_need } }
+			set_country_flag = { flag = gdp_gain_developmental_size_flag value = 1 days = 240 }
+			activate_decision = gdp_c_gain_slot
+			add_to_variable = { global.research_screen_ui = 1 }
+			set_country_flag = { flag = gdp_c_gain_industry_slot value = 1 days = 90 }
+			if = {
+				limit = { has_variable = treasury_rate_with_interest }
+				medium_expenditure = yes
+			}
+			set_variable = { MDAE_last_action = 95 }
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: started a research slot for the wealth of the people"
+		}
+	}
+}
+
+# Foreign offers: you pay 10% and keep the building, but the investor gains influence.
+# A player who chose auto-reject is left alone.
+MDAE_foreign_offers = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = int_auto_accept_investment_flag }
+			NOT = { has_country_flag = int_auto_reject_investment_flag }
+			check_variable = { domestic_influence_amount > 80 }
+			check_variable = { mdt_lowmoney = 0 }
+			check_variable = { mdt_cash > 0 }
+		}
+		set_country_flag = int_auto_accept_investment_flag
+		set_country_flag = MDAE_set_int_auto_accept_investment_flag
+	}
+	else_if = {
+		limit = {
+			has_country_flag = MDAE_set_int_auto_accept_investment_flag
+			OR = { check_variable = { domestic_influence_amount < 75 } check_variable = { mdt_soft < -2 } }
+		}
+		clr_country_flag = int_auto_accept_investment_flag
+		clr_country_flag = MDAE_set_int_auto_accept_investment_flag
+	}
+	# foreign returns: let them grow in rich times, collect them when money is short
+	if = {
+		limit = { check_variable = { int_investments > 0 } }
+		set_temp_variable = { mdt_share = int_reinvest_rate }
+		if = {
+			limit = {
+				check_variable = { mdt_soft > 2 }
+				check_variable = { interest_rate < 3 }
+			}
+			set_variable = { int_reinvest_mode = 1 }
+			set_temp_variable = { mdt_share = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { mdt_soft < 0.5 } }
+			set_variable = { int_reinvest_mode = 0 }
+			set_temp_variable = { mdt_share = 0 }
+		}
+		if = {
+			limit = { has_variable = treasury_rate_with_interest }
+			set_variable = { int_reinvest_rate = mdt_share }
+		}
+	}
+}
+
+# Uses Millennium Dawn's own influence defense when independence drops under 70%
+MDAE_influence_defense = {
+	if = {
+		limit = {
+			check_variable = { domestic_influence_amount < 70 }
+			NOT = { has_country_flag = automation_combat_foreign_influence }
+		}
+		set_country_flag = automation_combat_foreign_influence
+		set_country_flag = MDAE_set_automation_combat_foreign_influence
+	}
+	else_if = {
+		limit = {
+			check_variable = { domestic_influence_amount > 80 }
+			has_country_flag = MDAE_set_automation_combat_foreign_influence
+		}
+		clr_country_flag = automation_combat_foreign_influence
+		clr_country_flag = MDAE_set_automation_combat_foreign_influence
+	}
+}
+
+# Sends normal investment offers to friends: subjects, allies, then countries that like you.
+# The money becomes foreign investment capital that pays interest. The other country may refuse.
+MDAE_foreign_invest = {
+	if = {
+		limit = {
+			check_variable = { mdt_soft > 2.5 }
+			check_variable = { mdt_cash > 4 }
+			check_variable = { interest_rate < 4 }
+			check_variable = { gdp_total > 100 }
+			check_variable = { active_projects < 15 }
+			# newer Millennium Dawn versions send offers in another way
+			NOT = { has_variable = treasury_rate_with_interest }
+			NOT = { has_country_flag = MDAE_foreign_wait }
+			NOT = { has_country_flag = MDAE_no_foreign }
+		}
+		set_temp_variable = { mdt_spare = { value = treasury subtract = MDAE_reserve } }
+		# Civilian factory (1) when rich enough, otherwise infrastructure (4)
+		set_temp_variable = { mdt_type = 4 }
+		set_temp_variable = { mdt_civ_price = { value = global.build_cost_array^1 multiply = 1.3 } }
+		if = {
+			limit = { check_variable = { mdt_spare > mdt_civ_price } }
+			set_temp_variable = { mdt_type = 1 }
+		}
+		set_temp_variable = { mdt_most = -1 }
+		set_temp_variable = { mdt_found = 0 }
+		every_other_country = {
+			limit = {
+				is_ai = yes
+				has_war = no
+				has_opinion = { target = ROOT value > 20 }
+				check_variable = { interest_rate < 8 }
+				check_variable = { treasury > 2 }
+				NOT = { has_country_flag = int_auto_reject_investment_flag }
+				NOT = { has_country_flag = not_investment_target }
+				NOT = { has_country_flag = recently_refused_investment@ROOT }
+				NOT = { has_active_mission = bankruptcy_incoming_collapse }
+				ROOT = { NOT = { has_country_flag = this_investment_offer_pending@PREV } }
+			}
+			set_temp_variable = { mdt_friend = 10 }
+			if = {
+				limit = { check_variable = { gdp_per_capita < 15 } }
+				add_to_temp_variable = { mdt_friend = 10 }
+			}
+			if = {
+				limit = { OR = { is_subject_of = ROOT is_in_faction_with = ROOT } }
+				add_to_temp_variable = { mdt_friend = 50 }
+			}
+			every_controlled_state = {
+				limit = {
+					is_in_home_area = yes
+					AI_no_investment_in_these_states = yes
+					NOT = { is_in_array = { array = projects_in_state value = ROOT.id } }
+					OR = {
+						AND = {
+							check_variable = { mdt_type = 1 }
+							free_building_slots = { building = industrial_complex size > 0 include_locked = no }
+						}
+						AND = {
+							check_variable = { mdt_type = 4 }
+							free_building_slots = { building = infrastructure size > 0 include_locked = no }
+						}
+					}
+				}
+				set_temp_variable = { mdt_s = { value = mdt_friend add = building_level@infrastructure } }
+				if = {
+					limit = { check_variable = { mdt_s > mdt_most } }
+					set_temp_variable = { mdt_most = mdt_s }
+					set_temp_variable = { mdt_state = THIS.id }
+					set_temp_variable = { mdt_target = PREV.id }
+					set_temp_variable = { mdt_found = 1 }
+				}
+			}
+		}
+		# Try again in a month, also when nobody was suitable
+		set_country_flag = { flag = MDAE_foreign_wait value = 1 days = 30 }
+		if = {
+			limit = { check_variable = { mdt_found = 1 } }
+			# Same steps as the Invest button
+			set_variable = { project_building_type^-1 = mdt_type }
+			set_variable = { project_build_amount^-1 = 1 }
+			var:mdt_state = { ROOT = { update_gui = yes } }
+			set_temp_variable = { mdt_need = { value = project_monetary_cost^-1 add = MDAE_reserve } }
+			if = {
+				limit = { check_variable = { treasury > mdt_need } }
+				set_variable = { investments_state_target = mdt_state }
+				set_variable = { investments_nation_target = mdt_target }
+				var:mdt_target = {
+					ROOT = { set_country_flag = { flag = this_investment_offer_pending@PREV days = 90 value = 1 } }
+					log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: sent an investment offer to [THIS.GetName]"
+				}
+				refresh_investment_gui = yes
+				country_event = investments_event.3
+				set_variable = { MDAE_last_action = 96 }
+			}
+		}
+	}
+}
+
+# Sells spare power to one neighbour at a time through Millennium Dawn's energy load sharing.
+# Pays its 50 Political Power and only picks AI neighbours whose own rules would accept.
+# All partners stop receiving power if the total cannot be covered, so a wide margin is kept.
+MDAE_energy_sales = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = GAME_RULE_disable_energy_load_sharing }
+			NOT = { has_country_flag = energy_load_sharing_recipient }
+			NOT = { has_country_flag = MDAE_energy_wait }
+			NOT = { has_country_flag = MDAE_no_foreign }
+			NOT = { has_active_mission = bankruptcy_incoming_collapse }
+			check_variable = { mdt_free_pp > 150 }
+			check_variable = { energy_balance > 10 }
+		}
+		# Already promised
+		set_temp_variable = { mdt_promised = 0 }
+		for_each_scope_loop = {
+			array = energy_load_sharing_nations
+			set_temp_variable = { mdt_promised = { value = energy_difference_variable multiply = -1 max = 0 add = mdt_promised } }
+		}
+		set_temp_variable = { mdt_room = { value = energy_balance multiply = 0.6 subtract = MDAE_power_growth subtract = mdt_promised } }
+		set_temp_variable = { mdt_most = 2 }
+		set_temp_variable = { mdt_found = 0 }
+		every_neighbor_country = {
+			limit = {
+				is_ai = yes
+				has_an_energy_deficit = yes
+				NOT = { has_government = nationalist }
+				NOT = { has_country_flag = energy_load_sharing_recipient }
+				NOT = { has_country_flag = closed_embassy_@ROOT }
+				ERI_is_not_transitional_government = yes
+				has_war_with_or_allies_have_war_with_ROOT = no
+				has_opinion = { target = ROOT value > 10 }
+				NOT = { is_in_array = { THIS.energy_load_sharing_nations = ROOT.id } }
+				ROOT = { NOT = { has_country_flag = recently_rejected_propose_energy_load_sharing_@PREV } }
+			}
+			# Biggest deficit that still fits
+			set_temp_variable = { mdt_need = { value = energy_difference_variable multiply = -1 } }
+			if = {
+				limit = {
+					check_variable = { mdt_need > mdt_most }
+					check_variable = { mdt_need < mdt_room }
+				}
+				set_temp_variable = { mdt_most = mdt_need }
+				set_temp_variable = { mdt_target = THIS.id }
+				set_temp_variable = { mdt_found = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { mdt_found = 1 } }
+			add_political_power = -50
+			set_country_flag = { flag = MDAE_energy_wait value = 1 days = 90 }
+			var:mdt_target = {
+				set_country_flag = energy_load_sharing_recipient
+				ROOT = {
+					add_to_array = { energy_load_sharing_nations = PREV.id }
+					set_country_flag = { flag = recently_accepted_energy_load_sharing_@PREV value = 1 days = 90 }
+				}
+				log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: started selling energy to [THIS.GetName]"
+			}
+			calculate_energy_load_sharing = yes
+			ingame_update_setup = yes
+			var:mdt_target = { ingame_update_setup = yes }
+			set_variable = { MDAE_last_action = 97 }
+		}
+	}
+}

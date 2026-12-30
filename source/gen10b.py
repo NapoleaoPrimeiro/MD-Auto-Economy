@@ -86,6 +86,18 @@ BUY+=f'''    elif v.goal == 81:
             increase_economic_growth!
             t.done := 1
             {LOG("moved the economic cycle up one step for [?econ_cycle_upg_cost|2]b")}
+    elif v.goal == 75:
+        MDAE_leave_un_esco!
+        t.done := 1
+        {LOG("left the research program of the United Nations")}
+    elif v.goal == 76:
+        MDAE_leave_un_ido!
+        t.done := 1
+        {LOG("left the industry program of the United Nations")}
+    elif v.goal == 77:
+        MDAE_leave_un_cdf!
+        t.done := 1
+        {LOG("left the development fund of the United Nations")}
     elif v.goal == 82:
         add_political_power = mdt_pay
         decrease_corruption!
@@ -254,6 +266,12 @@ BUY+=f'''    elif v.goal == 81:
             t.done := 1
             {LOG("asked the IMF for a bailout of [?debt_bailout|0]b")}
         {W('MDAE_x_bailout',370)}
+    elif v.goal == 140:
+        v.old_debt := debt
+        MDAE_default!
+        {W('MDAE_x_default',410)}
+        t.done := 1
+        {LOG("went bankrupt with [?MDAE_old_debt|0]b of debt and settled it the same day, [?debt|0]b left")}
     elif v.goal == 94:
         # Millennium Dawn's own function checks and charges the Political Power and the money
         t.keep := automation_pp_reserve
@@ -320,7 +338,9 @@ MDAE_policy:
         if !flag(MDAE_no_tricks):
             MDAE_try_money_tricks!
             MDAE_try_bailout!
-        if !flag(MDAE_no_build):
+'''+('            MDAE_try_default!\n' if P['dflt'] else '')+('''        if !flag(MDAE_no_foreign):
+            MDAE_try_un!
+''' if P['un'] else '')+'''        if !flag(MDAE_no_build):
             MDAE_try_slot!
         v.goal_cost := t.best_cost
         if v.goal == 0:
@@ -494,10 +514,25 @@ MDAE_reactor_fuel:
                             MDAE_reactor_deal!
                             v.last_action := 114
 '''
+# the game wants a written number here, not a variable
+IMPORT=''.join(f'''                    {"if" if n==1 else "elif"} t.lots == {n}:
+                        create_import = {{ resource = oil amount = {8*n} exporter = PREV }}
+''' for n in range(1,25))
 FUEL=f'''
 # Fossil power plants burn fuel. The market sells 100k fuel for 0.1b every four weeks, which is far cheaper
 # than the civilian factory that pays for 8 imported oil. So it buys there first and imports only the rest.
 MDAE_fuel:
+    # did the oil that was ordered last week arrive?
+    if v.oil_asked > 0:
+        t.got := max(resource_imported@oil - v.oil_was, 0)
+        t.x := v.oil_asked*0.6
+        if t.got < t.x:
+            var:MDAE_oil_seller:
+                set_country_flag = {{ flag = MDAE_sold_out_@ROOT value = 1 days = 240 }}
+            v.imports -= round((v.oil_asked - t.got)/8)
+            if hasvar(MDAE_fuel_made):
+                v.fuel_made -= max(mod.fuel_gain_factor + 1, 0.1)*2.69*(v.oil_asked - t.got)
+        v.oil_asked := 0
     t.was := v.fuel_last
     t.trend := fuel_k - v.fuel_last
     v.fuel_last := fuel_k
@@ -529,6 +564,9 @@ MDAE_fuel:
     t.buy := 0
     if fuel_ratio < 0.1:
         t.buy := 1
+    # 1.3b a year is nothing for a big economy, and saves the factory that would pay for the same oil
+    if fuel_ratio < 0.9 & t.trend < -1 & gdp_total > §fbig§:
+        t.buy := 1
     if fuel_ratio < 0.45 & t.trend < -1 & v.week > §wk0§:
         t.weeks := fuel_k/(t.trend*-1)
         if t.weeks < §fbuy§:
@@ -538,49 +576,49 @@ MDAE_fuel:
         if t.short > 1:
             t.weeks := fuel_k/t.short
             if t.weeks < §fimp§ & !flag(MDAE_no_trade) & !flag(MDAE_import_wait):
-                # one lot is 8 oil and takes one civilian factory
-                t.lots := t.short*0.0465/max(mod.fuel_gain_factor + 1, 0.1) + 0.5
-                t.lots := round(clamp(t.lots, 1, 8))
-                {W('MDAE_import_wait',13)}
-                t.stop := 0
-                while t.lots > 0 & t.stop == 0:
-                    t.lots -= 1
-                    MDAE_import_oil!
+                MDAE_import_oil!
     if t.buy == 1 & !flag(MDAE_no_trade) & !flag(recently_bought_fuel) & !mission(energy_automatic_fuel_purchase) & !mission(bankruptcy_incoming_collapse) & treasury > 0.15:
         buy_fuel_from_the_market_effect!
         {W('recently_bought_fuel',28)}
         v.fuel_new := 1
         {LOG("bought 100k fuel from the market")}
 
+# Orders the missing oil from one country. The game shows how much a law sets aside for export, but not how much of that
+# is still free. So it asks the biggest seller, looks a week later at what arrived, and then asks the next one for the rest.
 MDAE_import_oil:
-    t.most := 8
-    t.found := 0
-    every_other_country where {{has_war_with = ROOT}} & {{always = no}}:
-        always = yes
-    every_other_country where !{{has_war_with = ROOT}} & resource_produced@oil > 8:
-        t.room := resource_produced@oil*mod.min_export - resource_exported@oil
-        if t.room > t.most:
-            t.most := t.room
-            t.seller := THIS.id
-            t.found := 1
-    if t.found == 0:
-        # the world is sold out and the tanks are emptying: from now on the country has to live with its own oil
-        {W('MDAE_dry',400)}
-    if t.found == 1 & v.civs_free > §oilmin§:
-        var:mdt_seller:
-            ROOT:
-                create_import = {{ resource = oil amount = 8 exporter = PREV }}
-            log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: importing 8 more oil from [THIS.GetName]"
-        v.imports += 1
-        v.civs_free -= 1
-        if hasvar(MDAE_fuel_made):
-            v.fuel_made += max(mod.fuel_gain_factor + 1, 0.1)*21.5
-    else:
-        t.stop := 1
+    # one lot is 8 oil and takes one civilian factory
+    t.lots := round(t.short*§oilmore§/max(mod.fuel_gain_factor + 1, 0.1) + 0.4)
+    t.lots := min(t.lots, round(v.civs_free*§oilshare§))
+    t.lots := min(t.lots, 24)
+    if t.lots >= 1:
+        t.most := 8
+        t.found := 0
+        every_other_country where !{{has_war_with = ROOT}} & resource_produced@oil > 8 & !flag(MDAE_sold_out_@ROOT):
+            t.room := resource_produced@oil*mod.min_export
+            if t.room > 8:
+                # oil from next door needs no ships
+                if {{is_neighbor_of = ROOT}}:
+                    t.room *= 3
+            if t.room > t.most:
+                t.most := t.room
+                t.seller := THIS.id
+                t.found := 1
+        if t.found == 0:
+            # the world is sold out and the tanks are emptying: from now on the country has to live with its own oil
+            {W('MDAE_dry',400)}
+        else:
+            t.amount := t.lots*8
+            v.oil_was := resource_imported@oil
+            v.oil_asked := t.amount
+            v.oil_seller := t.seller
+            var:mdt_seller:
+                ROOT:
+{IMPORT}                log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: importing [?mdt_amount|0] more oil from [THIS.GetName]"
+            v.imports += t.lots
+            v.civs_free -= t.lots
+            if hasvar(MDAE_fuel_made):
+                v.fuel_made += max(mod.fuel_gain_factor + 1, 0.1)*2.69*t.amount
 '''
-FUEL=FUEL.replace('''    every_other_country where {has_war_with = ROOT} & {always = no}:
-        always = yes
-''','')
 if __name__=='__main__':
     for n in('BUY','POLICY','LEASE','TREASURY','FUEL'):print(n,len(build(globals()[n]).split('\n')))
     print(build(LEASE)[:2500]);print(build(FUEL)[:2600])

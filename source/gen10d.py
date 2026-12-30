@@ -1,6 +1,7 @@
 """Part D: switching on and off, extras, weekly driver, triggers"""
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10c import *
+from gen10f import *
 # Millennium Dawn's own tax and budget automation would work against the mod, so it is paused while the mod runs
 OFF=['automation_population_tax','automation_corporate_tax','automation_budget_bureaucracy','automation_budget_crime_fighting','automation_budget_education_budget','automation_budget_health_budget','automation_budget_social_budget','automation_budget_military_spending']
 OLDSET=['automation_population_tax','automation_corporate_tax','automation_budget_bureaucracy','automation_budget_crime_fighting','automation_budget_health_budget','automation_budget_social_budget']
@@ -8,7 +9,7 @@ START='''
 MDAE_enable:
     set_country_flag = MDAE_enabled
     # internal number that only goes up, so that running games with an older build are recognised
-    v.version := 120
+    v.version := 121
     if !hasvar(automation_pp_reserve):
         automation_pp_reserve := 0
     v.saved_reinvest := int_reinvest_mode
@@ -80,6 +81,7 @@ MDAE_enable:
         set_country_flag = automation_energy_consumption_policy
         set_country_flag = MDAE_set_automation_energy_consumption_policy
     MDAE_count_room!
+    MDAE_count_traded!
     # first look at the map, so that the very first decisions know what a factory is worth
     t.want_arms := 0
     t.fewslots := 0
@@ -110,7 +112,7 @@ MDAE_upgrade:
         clr_country_flag = {x}
         clr_country_flag = MDAE_set_{x}
 ''' for x in OLDSET)+'''    MDAE_enable!
-    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.0"
+    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.1"
 '''
 EXTRAS=f'''
 # Research slots that a big or rich economy earns. Millennium Dawn makes you click for them.
@@ -147,10 +149,12 @@ MDAE_research_slots:
 # Foreign offers: you pay 10% and keep the building, but the investor gains influence.
 # A player who chose auto-reject is left alone.
 MDAE_foreign_offers:
-    if !flag(int_auto_accept_investment_flag) & !flag(int_auto_reject_investment_flag) & domestic_influence_amount > 80 & t.lowmoney == 0 & t.cash > 0:
+    # an investor with 50% of the influence can exploit or overthrow the country, so stop well before that
+    t.top := influence_array_val[0]
+    if !flag(int_auto_accept_investment_flag) & !flag(int_auto_reject_investment_flag) & t.top < §offer§ & any(treasury > 0.9 | gdp_total > 50) & !mission(bankruptcy_incoming_collapse):
         set_country_flag = int_auto_accept_investment_flag
         set_country_flag = MDAE_set_int_auto_accept_investment_flag
-    elif flag(MDAE_set_int_auto_accept_investment_flag) & any(domestic_influence_amount < 75 | t.soft < -2):
+    elif flag(MDAE_set_int_auto_accept_investment_flag) & any(t.top > §offer2§ | mission(bankruptcy_incoming_collapse) | treasury < 0.4 & gdp_total < 50):
         clr_country_flag = int_auto_accept_investment_flag
         clr_country_flag = MDAE_set_int_auto_accept_investment_flag
     # foreign returns: let them grow in rich times, collect them when money is short
@@ -165,14 +169,42 @@ MDAE_foreign_offers:
         if hasvar(treasury_rate_with_interest):
             int_reinvest_rate := t.share
 
-# Uses Millennium Dawn's own influence defense when independence drops under 70%
+# Millennium Dawn's own influence defense costs 100 Political Power every 100 days, which the economy needs.
+# So it only runs when one foreign country comes close to the 50% that would let it exploit or overthrow yours.
 MDAE_influence_defense:
-    if domestic_influence_amount < 70 & !flag(automation_combat_foreign_influence):
+    t.top := influence_array_val[0]
+    if t.top > 44 & !flag(automation_combat_foreign_influence):
         set_country_flag = automation_combat_foreign_influence
         set_country_flag = MDAE_set_automation_combat_foreign_influence
-    elif domestic_influence_amount > 80 & flag(MDAE_set_automation_combat_foreign_influence):
+    elif t.top < 38 & flag(MDAE_set_automation_combat_foreign_influence):
         clr_country_flag = automation_combat_foreign_influence
         clr_country_flag = MDAE_set_automation_combat_foreign_influence
+'''
+if P['un']:EXTRAS+=f'''
+# The United Nations share out aid: factories, faster construction and research, more productivity. Every country under
+# the limits may simply ask for it, but the game's own AI never does.
+MDAE_un_aid:
+    if {{has_dynamic_modifier = {{ modifier = united_nations_member }}}} & !flag(MDAE_un_wait):
+        t.ask := 0
+        if !flag(is_getting_ido_subsidies) & mod.production_speed_buildings_factor < g.target_const_speed_mod & industrial_complex_total < g.target_civ_count & total_unemployed_percentage_display >= 0.05:
+            add_to_array = {{ global.unido_recipients = THIS }}
+            set_country_flag = is_getting_ido_subsidies
+            t.ask := 1
+        if !flag(is_getting_esco_subsidies) & mod.research_speed_factor < g.target_research_speed_mod & political_power_daily < 7:
+            add_to_array = {{ global.unesco_recipients = THIS }}
+            set_country_flag = is_getting_esco_subsidies
+            t.ask := 1
+        if !flag(is_getting_cdf_subsidies) & overall_productivity < g.world_productivity_target & gdp_total < 1000:
+            add_to_array = {{ global.uncdf_recipients = THIS }}
+            set_country_flag = is_getting_cdf_subsidies
+            t.ask := 1
+        if t.ask == 1:
+            if !{{has_dynamic_modifier = {{ modifier = un_aid_subsidies_modifier }}}}:
+                add_dynamic_modifier = {{ modifier = un_aid_subsidies_modifier }}
+            calcluate_program_distributions!
+            {W('MDAE_un_wait',90)}
+            v.last_action := 115
+            {LOG("asked the United Nations for aid")}
 '''
 # taken over from version 0.6, where it was tested; only the conditions at the top changed
 FOREIGN='''
@@ -439,6 +471,9 @@ WEEK='''
 MDAE_weekly:
     if any(!hasvar(MDAE_version) | MDAE_version < 100):
         MDAE_upgrade!
+    # a game that started with version 1.0 needs nothing else, only the new number
+    if MDAE_version < 121:
+        v.version := 121
     v.week += 1
     t.moved := 0
     # the plan is over but the game goes on: plan five more years
@@ -446,6 +481,7 @@ MDAE_weekly:
         v.end_year += 5
     v.print_inc *= 0.97
     update_economic_cycle_cost!
+    MDAE_count_traded!
     MDAE_treasury!
     MDAE_reactor_fuel!
     MDAE_policy!
@@ -467,7 +503,9 @@ MDAE_weekly:
     MDAE_foreign_offers!
     MDAE_foreign_invest!
     MDAE_energy_sales!
-
+'''+('''    if !flag(MDAE_no_foreign):
+        MDAE_un_aid!
+''' if P['un'] else '')+'''
 MDAE_monthly_report:
     MDAE_count_room!
     # months left until a running revolt turns into a civil war (850 days)
@@ -483,16 +521,66 @@ MDAE_monthly_report:
         v.year_growth := v.growth
     log = "[GetDateText]: AUTO ECONOMY REPORT [THIS.GetTag]: GDP [?gdp_total|2]b (start [?MDAE_start_gdp|2]b) GDP/C [?gdp_per_capita|2] treasury [?treasury|2]b weekly [?treasury_rate|3]b debt [?debt|2]b interest [?interest_rate|2] inflation [?inflation_rate_var|3] stability [?stability|2] unemployment [?total_unemployed_percentage_display|3] taxes [?corporate_tax_rate|0]/[?population_tax_rate|0] civs [?num_of_civilian_factories|0] free slots [?MDAE_free|0] open orders [?MDAE_open|0] PP [?political_power|0] saving for move [?MDAE_goal|0] costing [?MDAE_goal_cost|0]"
 '''
+# the same as the three "leave" buttons of Millennium Dawn's United Nations window, price included
+if P['un']:FOREIGN+=''.join(f'''
+# Leaves the program {t}: 100 Political Power and a worse opinion of the other members for some years
+MDAE_leave_un_{k} = {{
+	remove_ideas = un_aid_{k}_member
+	every_collection_element = {{
+		input = {{ input = collection:un_general_assembly_members_collection }}
+		add_opinion_modifier = {{ target = ROOT modifier = left_un_{k} }}
+		remove_opinion_modifier = {{ target = ROOT modifier = un_{k}_member }}
+	}}
+	add_political_power = -100
+	set_country_flag = update_{k}
+	calculate_base_program_contributions = yes
+	calculate_un_program_budgets = yes
+	ingame_update_setup = yes
+}}
+''' for k,t in(('esco','for education, science and culture'),('ido','for industry'),('cdf','for poor countries')))
+# bankruptcy: Millennium Dawn's own effects of the four decisions, copied from its file
+def _bk():
+    from pdx import parse
+    f=open(HERE+'md203/common/decisions/bankruptcy_decisions.txt',encoding='utf-8-sig').read();out=''
+    for n in('bankruptcy_default_on_debts','debt_default_concessions_to_the_imf','debt_default_political_concessions_to_biggest_influencer','debt_default_political_concessions_to_second_biggest_influencer'):
+        i=re.search(r'^\t'+n+r' = \{',f,re.M).start();i=f.index('complete_effect = {',i)+19;d=1;j=i
+        while d:d+={'{':1,'}':-1}.get(f[j],0);j+=1
+        b=[l[2:] for l in f[i:j-1].split('\n') if l.strip() and not l.strip().startswith(('log =','custom_effect_tooltip','#'))]
+        out+=f'\t# {n}\n'+'\n'.join(b)+'\n'+('' if n=='bankruptcy_default_on_debts' else '\tadd_political_power = -25\n')
+    return out
+if P['dflt']:FOREIGN+='''
+# Goes bankrupt and settles it at once with the IMF and the two countries with the most influence, 25 Political Power each.
+MDAE_default = {
+'''+_bk()+'''	ingame_update_setup = yes
+}
+'''
 TRIG_OLD=open(HERE+'base_triggers.txt').read()
 def trig_text():
     a=TRIG_OLD.index('MDAE_cycle_allowed');a=TRIG_OLD.rindex('# A crisis blocks',0,a);t=TRIG_OLD[:a].rstrip()+'\n'
+    if P['dflt']:t+='''
+# Bankruptcy makes sense and can be settled on the same day
+MDAE_can_default = {
+	is_subject = no
+	# Millennium Dawn's bankruptcy sets every subject free, so a country that has any never does it by itself
+	NOT = { num_subjects > 0 }
+	has_war = no
+	is_full_state = yes
+	interest_rate_higher_than_15 = yes
+	treasury_lower_than_5 = yes
+	check_variable = { debt > 3 }
+	check_variable = { influence_array^num > 1 }
+	check_variable = { domestic_influence_amount > §dinf§ }
+	NOT = { has_active_mission = debt_default_main_mission }
+	NOT = { has_country_flag = MDAE_x_default }
+}
+'''.replace('§dinf§',str(P['dinf']))
     return t
-HEAD='''# Auto Economy for Millennium Dawn, version 1.0
+HEAD='''# Auto Economy for Millennium Dawn, version 1.1
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.
 '''
-PARTS=[START,WEEK,READ,TREASURY,REACTOR,POLICY,TRY_BIG,TRY_CALM,TRY_LAWS,TRY_LAW2,TRY_TAX,TRY_CASH,TRY_CURRENCY,TRY_SLOT,BUY,LEASE,FUEL,BUILD,PREP,SCAN,ORDER,TRACK,MONTH,EXTRAS]
+PARTS=[START,WEEK,READ,TREASURY,REACTOR,POLICY,TRY_BIG]+([TRY_UN] if P['un'] else [])+[TRY_CALM,TRY_LAWS,TRY_LAW2,TRY_TAX,TRY_CASH,TRY_CURRENCY,TRY_SLOT,BUY,LEASE,FUEL,BUILD,PREP,SCAN,ORDER,TRACK,MONTH,EXTRAS]+FPARTS
 def effects():
     return HEAD+'\n'+'\n'.join(build(p).strip('\n')+'\n' for p in PARTS)+FOREIGN
 def write(d):

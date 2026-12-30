@@ -71,3 +71,19 @@ MDAE_corruption_can_drop = {
 		}
 	}
 }
+
+# Bankruptcy makes sense and can be settled on the same day
+MDAE_can_default = {
+	is_subject = no
+	# Millennium Dawn's bankruptcy sets every subject free, so a country that has any never does it by itself
+	NOT = { num_subjects > 0 }
+	has_war = no
+	is_full_state = yes
+	interest_rate_higher_than_15 = yes
+	treasury_lower_than_5 = yes
+	check_variable = { debt > 3 }
+	check_variable = { influence_array^num > 1 }
+	check_variable = { domestic_influence_amount > 50 }
+	NOT = { has_active_mission = debt_default_main_mission }
+	NOT = { has_country_flag = MDAE_x_default }
+}

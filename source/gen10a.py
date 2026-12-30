@@ -16,6 +16,16 @@ def chain(var,vals,out,ind='    '):
         s+=f'{ind}{"if" if k0 else "elif"} {var} == {k}:\n{ind}    {out} := {x}\n';k0=False
     return s
 READ='''
+# Buyers pay for your exports with factories that build for you. The game only tells how many factories are free in the end,
+# so this works back how many of them came from trade.
+MDAE_count_traded:
+    v.traded := 0
+    t.cg := clamp(corporate_tax_rate*max(mod.consumer_goods_factor + 1, 0)*0.015, 0, 0.9)
+    t.oilciv := (resource_imported@oil + resource_imported@tungsten + resource_imported@chromium)/8
+    t.x := max((num_of_civilian_factories + num_of_military_factories)*t.cg - 0.5, 0)
+    t.x := (num_of_available_civilian_factories - num_of_civilian_factories + t.oilciv + t.x)/(1 - t.cg)
+    v.traded := round(t.x)*§trade§
+
 # Works out what money, Political Power, stability and factories are worth right now.
 # Everything is measured in "% of GDP per year", so very different moves can be compared.
 MDAE_read:
@@ -35,7 +45,7 @@ MDAE_read:
     t.cash := (treasury - v.reserve)/t.gdp*100
     t.x := clamp(t.years, 2, 5)
     t.soft := clamp(t.cash, 0, 150)/t.x + t.bal + v.print_inc*t.k*§print_w§
-    t.risk := clamp((interest_rate - 5)*0.15 + 1, 1, 3)
+    t.risk := clamp((interest_rate - 5)*§lrisk§ + 1, 1, 3)
     t.lowmoney := 0
     if t.soft < -0.5:
         t.lowmoney := 1
@@ -54,14 +64,15 @@ MDAE_read:
     t.ncf := num_of_civilian_factories
     if t.moved != 0:
         t.ncf := t.ncf0 + t.moved
-    t.fac := t.ncf + num_of_military_factories
+    t.fac := t.ncf + num_of_military_factories + v.traded
     t.cgf := max(mod.consumer_goods_factor + 1, 0)*0.015
     t.cg := clamp(corporate_tax_rate*t.cgf, 0, 0.95)
     t.oilciv := (resource_imported@oil + resource_imported@tungsten + resource_imported@chromium)/8
     # the game takes whole factories and rounds down (developer diary of 2023); Millennium Dawn has no minimum
     t.goods := max(round(t.fac*t.cg - 0.499), 0)
-    t.civs := max(t.ncf - t.goods - t.oilciv, 0)
-    t.cw := t.speed*292*v.worth_now/t.gdp
+    t.civs := max(t.ncf + v.traded - t.goods - t.oilciv, 0)
+    # Millennium Dawn: every factory makes 4 points of construction a day
+    t.cw := t.speed*§pw§*v.worth_now/t.gdp
     t.bg := t.cw*t.civs
     # what 1% of GDP of extra money per year is worth: it can pay for a lower corporate tax, which frees factories
     t.cgain := t.fac*t.cgf*t.cw + t.pg*0.002
@@ -172,7 +183,9 @@ MDAE_money_worth:
         if t.x > 2 & t.sink == 0:
             t.lam := 0.02
     else:
-        t.lam := min(t.x*-0.25 + t.lam0, 2.5)
+        # a small deficit is harmless while the debt is small: the economy grows faster than the debt
+        t.tol := clamp((§ltop§ - v.debt_pct)*0.02, 0, 1)*§ltol§
+        t.lam := clamp((t.x + t.tol)*-§lslope§ + t.lam0, t.lam0, 2.5)
     if t.x < t.lsave & t.lam < t.llam:
         t.lam := t.llam
     t.lam *= t.risk
@@ -323,10 +336,11 @@ MINING=['full_environmental_protections','partial_environmental_protections','ba
 REGS=['comprehensive_regulations','strong_regulations','standard_regulations','light_regulations','minimal_regulations']
 def ideachain(names,out,ind='    ',start=1):
     return ''.join(f'{ind}{"if" if k==0 else "elif"} idea({n}):\n{ind}    {out} := {k+start}\n' for k,n in enumerate(names))
+BOOM={0:' & !idea(fast_growth)',2:' & any(!idea(fast_growth) | v.debt_pct < 50)'}.get(P['boom'],'')
 TRY_BIG='''
 # Economic cycle and corruption
 MDAE_try_big:
-    if yes(MDAE_cycle_can_climb) & !mission(bankruptcy_incoming_collapse) & econ_cycle_upg_cost > 0:
+    if yes(MDAE_cycle_can_climb) & !mission(bankruptcy_incoming_collapse) & econ_cycle_upg_cost > 0'''+BOOM+''':
         MDAE_zero!
         t.id := 81
         t.lump := econ_cycle_upg_cost
@@ -362,6 +376,17 @@ MDAE_try_big:
             t.gv += t.unrest*1.5
         MDAE_judge!
 '''
+TRY_UN='''
+# Three aid programs of the United Nations take 1 to 2.5% of the income of their members, and give them almost nothing
+MDAE_try_un:
+'''+''.join(f'''    if idea(un_aid_{k}_member) & united_nations_{f}_funding > 0:
+        MDAE_zero!
+        t.id := {i}
+        t.cost := 100
+        t.dm := united_nations_{f}_funding
+        t.gv := {g}
+        MDAE_judge!
+''' for k,f,i,g in(('esco','unescoe',75,'-0.01'),('ido','unido',76,'t.bg/t.speed*-0.025'),('cdf','uncdf',77,'t.grow/t.cpg*-0.025')))
 TRY_LAW2='''
 # Trade, employment, mining, maintenance and healthcare ownership laws
 MDAE_try_other_laws:
@@ -558,6 +583,12 @@ MDAE_try_calm:
             t.ds := 0.04
             t.dp := political_power_daily*0.05
             MDAE_judge!
+    # Millennium Dawn's campaign in one rebel state costs no Political Power, only a quarter of the daily gain for 60 days:
+    # 10 more compliance, 10 less resistance, 1% stability. The revolt ends when every rebel state is calm.
+    if mission(MD_incoming_revolt) & !flag(MDAE_x_hearts):
+        set_country_flag = { flag = MDAE_x_hearts days = 91 value = 1 }
+        activate_decision = MD_hearts_and_minds_campaign
+        log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: started a campaign in a rebel state"
     # in a revolt the appease decision gives 280 more days to calm down (every 700 days)
     if mission(MD_incoming_revolt) & !flag(MDAE_x_appease) & protest_strength > 10:
         MDAE_zero!
@@ -727,11 +758,25 @@ MDAE_try_bailout:
         t.gv := t.bg/t.speed*0.25 + 4
         MDAE_judge!
 '''
+if P['dflt']:TRY_BIG+='''
+# Bankruptcy, when the debt is hopeless (interest of 15% or more): only a quarter of the debt stays. Half of it has to be settled within
+# a year, so this only happens when all three settlements can be paid on the same day. Then nobody gets a reason for war.
+MDAE_try_default:
+    if yes(MDAE_can_default):
+        MDAE_zero!
+        t.id := 140
+        t.cost := §dcost§
+        t.lump := debt*-0.75
+        t.dm := (t.lump*interest_rate*-1 + debt*2)*0.00019*max(debt_fx_factor, 1)
+        # a year of building three times as fast, but the economy falls into a depression
+        t.gv := t.bg/t.speed*2*t.one - t.grow*0.04/t.cpg + 4 - 0.15*v.pp_worth
+        MDAE_judge!
+'''
 TRY_SLOT='''
 # One more building slot, only when there is almost no room left to build
 MDAE_try_slot:
     # room for a good two years of building is enough
-    t.x := t.civs*t.speed*0.2 + 4
+    t.x := t.civs*t.speed*§pslot§ + 4
     t.low := 100
     if v.free < t.x & t.lowmoney == 0 & total_unemployed_percentage_display > 0.03:
         every_owned_state where {is_controlled_by = ROOT} & {is_core_of = ROOT} & {automated_internal_investment_state_available = yes} & !sflag(expand_local_building_capacity) & !sflag(block_future_expand_local_building_capacity):

@@ -21,7 +21,9 @@ def walk(L,s,eff):
         k,o,v=x
         if k in E and v=='yes':calls[k].add(s);continue
         if k in SETV:
-            for a,_,b in v:
+            for q in v:
+                if len(q)!=3:print('ODD',k,v);continue
+                a,_,b=q
                 if a in('var','value','min','max') and k in('clamp_variable','round_variable'):
                     if a=='var':W[b].add(s)
                     continue

@@ -1,7 +1,8 @@
 # Runs Millennium Dawn's own scripts outside the game: parser + compiler for the HOI4 script language.
 import re,glob,os,collections,random,math
 def toks(t):
-    return re.findall(r'"[^"]*"|[{}]|[<>=!]=?|[^\s{}=<>"]+',re.sub(r'#[^\n]*','',t))
+    # a # inside quotes is text, not a comment
+    return [x for x in re.findall(r'"[^"]*"|#[^\n]*|[{}]|[<>=!]=?|[^\s{}=<>"#]+',t) if x[0]!='#']
 def parse(t):
     t=toks(t);i=0;n=len(t);root=[];st=[root]
     while i<n:
@@ -84,7 +85,7 @@ class Lang:
         if x.startswith('token:') or x.startswith('constant:'):y=Tok(x.split(':',1)[1]);return lambda f:y
         if x in('yes','no'):y=1.0 if x=='yes' else 0.0;return lambda f:y
         # global
-        if x.startswith('global.'):
+        if x[:7].lower()=='global.':
             return L.var(x[7:],lambda f:L.G,c,notemp=True)
         m=re.match(r'^((?:(?:THIS|PREV|ROOT|FROM|OWNER|CONTROLLER|CAPITAL|owner|controller|capital_scope|overlord|OVERLORD|faction_leader|[A-Z][A-Z0-9]{2}|\d+)\.)+)(.+)$',x)
         if m and not isnum(x):
@@ -192,19 +193,23 @@ class Lang:
                 d={a:L.val(z,c) for a,_,z in v};ops.append(('lerp',d['to'],d['alpha']))
             else:raise Exception(f'maths {k} in {str(b)[:300]}')
         return ops
+    CMP={'less_than':lambda a,b:a<b,'greater_than':lambda a,b:a>b,'less_than_or_equals':lambda a,b:a<=b,'greater_than_or_equals':lambda a,b:a>=b,'equals':lambda a,b:abs(a-b)<1e-9,'not_equals':lambda a,b:abs(a-b)>=1e-9}
     def mcond(L,lim,c):
-        d={a:(o,z) for a,o,z in lim}
-        if 'value' in d:
-            v=L.val(d['value'][1],c);cs=[]
-            for k,(o,z) in d.items():
-                if k=='value':continue
-                cs.append((k,L.val(z,c)))
-            CMP={'less_than':lambda a,b:a<b,'greater_than':lambda a,b:a>b,'less_than_or_equals':lambda a,b:a<=b,'greater_than_or_equals':lambda a,b:a>=b,'equals':lambda a,b:abs(a-b)<1e-9,'not_equals':lambda a,b:abs(a-b)>=1e-9}
-            cs=[(CMP[k],g) for k,g in cs]
-            def h(f):
-                a=v(f);return all(q(a,g(f)) for q,g in cs)
-            return h
-        t=L.trig(lim,c);return t
+        """{ value = x add = y greater_than = z and = {...} }   conditions inside formulas and in check_expr"""
+        if not any(k=='value' for k,_,_ in lim) and not any(k.lower() in('and','or','not') and isinstance(z,list) and any(q[0]=='value' for q in z) for k,_,z in lim):return L.trig(lim,c)
+        parts=[];num=[]
+        for k,o,z in lim:
+            if k in L.CMP:
+                v=L.maths([q for q in num],c) if num else (lambda f:0.0);parts.append((lambda f,v=v,q=L.CMP[k],g=L.val(z,c):q(v(f),g(f))))
+            elif k.lower()=='and':parts.append(L.mcond(z,c))
+            elif k.lower()=='or':
+                t=[L.mcond([q],c) for q in z] if not any(q[0]=='value' for q in z) else [L.mcond(z,c)];parts.append(lambda f,t=t:any(x(f) for x in t))
+            elif k.lower()=='not':parts.append(lambda f,t=L.mcond(z,c):not t(f))
+            elif k=='value' or k in('add','subtract','multiply','divide','max','min','clamp','round','modulo','mod','if','else_if','else','every_collection','lerp'):num.append((k,o,z))
+            elif k!='tooltip':parts.append(L.trig([(k,o,z)],c))
+        if num and not any(k in L.CMP for k,_,_ in lim):
+            v=L.maths(num,c);parts.append(lambda f:v(f)!=0)
+        return lambda f:all(p(f) for p in parts)
     def runops(L,ops,r,f):
         for op in ops:
             k=op[0]
@@ -273,6 +278,12 @@ class Lang:
         if k=='count_triggers':
             am=[(oo,float(z)) for y,oo,z in v if y=='amount'][0][1];t=[L.trig1(*z,c) for z in v if z[0]!='amount'];return lambda f:sum(1 for x in t if x(f))>=am
         if k=='always':y=v=='yes';return lambda f:y
+        if k in('if','else_if','else') and isinstance(v,list):return L.trig([('if',o,v)],c)
+        if k.endswith('_temp_variable') or k=='set_temp_variable_to_random' or (k.startswith('find_') and k.endswith('_in_array')):
+            h=L.eff1(k,o,v,c)              # variables worked out inside a condition: always true
+            if h is None:return None
+            def g(f):h(f);return True
+            return g
         if k=='check_variable':return L.chk(v,c)
         if k in L.T:
             want=v!='no'
@@ -285,6 +296,18 @@ class Lang:
         if k in L.triggers:
             h=L.triggers[k](o,v,c)
             return h
+        if k=='check_expr':return L.mcond(v,c)
+        if k in('any_of','all_of'):
+            d={y:z for y,_,z in v if y in('array','value','index')};ar=L.arrref(d['array'],c);vn=d.get('value','v');ix=d.get('index','i');t=L.trig([z for z in v if z[0] not in('array','value','index','tooltip')],c);every=k=='all_of';tmp=L.tmp
+            def g(f):
+                for i,x in enumerate(list(ar(f))):
+                    tmp[vn]=x;tmp[ix]=float(i)
+                    if bool(t(f))!=every:return not every
+                return every
+            return g
+        if k=='any_country_with_original_tag':
+            q=[z for y,_,z in v if y=='original_tag_to_check'];t=L.trig([z for z in v if z[0] not in('original_tag_to_check','tooltip')],c)
+            return lambda f:any(t(Fr(x,f)) for x in L.countries if q and x.ex.get('origtag')==q[0])
         m=re.match(r'^(any|all)_(.+)$',k)
         if m and isinstance(v,list):
             lst=L.lister(m[2],v,c)
@@ -307,13 +330,15 @@ class Lang:
         CM={'less_than':'<','greater_than':'>','equals':'=','not_equals':'!','less_than_or_equals':'<=','greater_than_or_equals':'>='}
         d={a:z for a,_,z in v}
         if ('var' in d and 'value' in d) or 'compare' in d:
+            if 'var' not in d or 'value' not in d:   # { name = value compare = ... }
+                q=[z for z in v if z[0] not in('compare','tooltip')][0];d={**d,'var':q[0],'value':q[2]}
             a=L.val(d['var'],c);b=L.val(d['value'],c);o=CM[d.get('compare','equals')]
         elif len(v)==1:
             if v[0][1] is None:a=L.val(v[0][0],c);b=lambda f:0.0;o='!'
             else:a=L.val(v[0][0],c);b=L.val(v[0][2],c);o=v[0][1]
         else:
             t=[L.chk([z],c) for z in v if z[0]!='tooltip'];return lambda f:all(x(f) for x in t)
-        def num(x):return x.id if isinstance(x,Scope) else x
+        def num(x):return x.id if isinstance(x,Scope) else 0.0 if x is None else x
         if o=='<':return lambda f:num(a(f))<num(b(f))-1e-9
         if o=='>':return lambda f:num(a(f))>num(b(f))+1e-9
         if o=='<=':return lambda f:num(a(f))<=num(b(f))
@@ -341,7 +366,7 @@ class Lang:
         return None
     def arrref(L,name,c):
         tmp=L.tmp
-        if name.startswith('global.'):n=name[7:];return lambda f:L.G.arr.setdefault(n,[])
+        if name[:7].lower()=='global.':n=name[7:];return lambda f:L.G.arr.setdefault(n,[])
         m=re.match(r'^(THIS|PREV|ROOT|FROM|[A-Z][A-Z0-9]{2}|OWNER)\.(.+)$',name)
         if m:
             sc=L.scopeof(m[1]);n=m[2];return lambda f:sc(f).arr.setdefault(n,[]) if sc(f) else []
@@ -416,7 +441,7 @@ class Lang:
                 s.v[n]=op(s.v.get(n,0.0),val)
             return w
         if name.startswith('var:'):name=name[4:]
-        if name.startswith('global.'):return mk(lambda f:L.G,name[7:])
+        if name[:7].lower()=='global.':return mk(lambda f:L.G,name[7:])
         m=re.match(r'^((?:(?:THIS|PREV|ROOT|FROM|OWNER|CONTROLLER|[A-Z][A-Z0-9]{2}|\d+)\.)+)(.+)$',name)
         if m:
             p=m[1][:-1].split('.');return mk(L.scopeof('PREV.PREV') if p==['PREV','PREV'] else L.scopeof(p[-1]),m[2])
@@ -441,9 +466,9 @@ class Lang:
             if op=='clamp':
                 n=d['var'];g=L.val(n,c);lo=L.val(d['min'],c) if 'min' in d else None;hi=L.val(d['max'],c) if 'max' in d else None
                 def cl(f):
-                    x=g(f)
-                    if lo:x=max(x,lo(f))
-                    if hi:x=min(x,hi(f))
+                    x=g(f);x=0.0 if x is None else x
+                    if lo:x=max(x,lo(f) or 0.0)
+                    if hi:x=min(x,hi(f) or 0.0)
                     return x
                 if t and '^' not in n:
                     def h(f):tmp[n]=cl(f)
@@ -493,12 +518,18 @@ class Lang:
             if lst:
                 lim=[z for y,_,z in v if y=='limit'];t=L.trig(lim[0],c) if lim else None
                 body=L.eff([z for z in v if z[0] not in('limit','array','display_individual_scopes','random_select_amount','tooltip','prioritize')],c);ev=m[1]=='every'
+                am=[z for y,_,z in v if y=='random_select_amount'];am=L.val(am[0],c) if am and isinstance(am[0],str) and not os.environ.get('OLDSEL') else None
+                pr={int(float(x)) for y,_,z in v if y=='prioritize' and isinstance(z,list) for q in z for x in (q if isinstance(q,tuple) else (q,)) if isinstance(x,str) and x.lstrip('-').isdigit()}
                 def h(f):
                     ss=lst(f)
                     if t:ss=[s for s in ss if t(Fr(s,f))]
                     if not ev:
                         if not ss:return
+                        if pr:ss=[s for s in ss if abs(getattr(s,'id',0) or 0) in pr] or ss
                         ss=[L.rng.choice(ss)]
+                    elif am is not None:
+                        n=max(0,int(am(f)))
+                        if len(ss)>n:ss=L.rng.sample(ss,n)      # random_select_amount: only that many, drawn at random
                     for s in ss:body(Fr(s,f))
                 return h
         if isinstance(v,list):
@@ -523,7 +554,7 @@ class Lang:
         @reg(ef,'log')
         def _(o,v,c):
             txt=v if isinstance(v,str) else ''
-            if 'AUTO ECONOMY' not in txt:return None
+            if 'AUTO ECONOMY' not in txt and 'MDREC' not in txt:return None
             t=re.sub(r'^.*?\]: ','',txt)
             parts=re.split(r'(\[[^\]]*\])',t);out=[]
             for p in parts:
@@ -537,7 +568,7 @@ class Lang:
                 for p in out:
                     if isinstance(p,str):s+=p
                     else:
-                        x=p(f);s+=(x.name if isinstance(x,Scope) else f'{x:.3g}' if isinstance(x,float) else str(x))
+                        x=p(f);s+=(x.name if isinstance(x,Scope) else f'{x:.4f}' if isinstance(x,float) and txt.startswith('MDREC') else f'{x:.3g}' if isinstance(x,float) else str(x))
                 L.logs.append((L.day,s))
             return h
         @reg(ef,'while_loop_effect')
@@ -605,7 +636,9 @@ class Lang:
         def _(o,v,c):return lambda f:L.tmp.__setitem__(v,[])
         def resize(temp):
             def z(o,v,c):
-                d={a:zz for a,_,zz in v};n=d['array'];g=L.val(d.get('size','0'),c);e=L.val(d.get('value','0'),c)
+                d={a:zz for a,_,zz in v}
+                if 'array' not in d:d={'array':v[0][0],'size':v[0][2],**{a:z for a,z in d.items() if a=='value'}}   # { name = size }
+                n=d['array'];g=L.val(d.get('size','0'),c);e=L.val(d.get('value','0'),c)
                 ref=(lambda f:L.tmp.setdefault(n,[])) if temp else L.arrref(n,c)
                 def h(f):
                     A=ref(f);k=int(g(f))
@@ -653,7 +686,7 @@ class Lang:
         ef['set_global_flag']=setf(lambda f:L.G);ef['clr_global_flag']=clrf(lambda f:L.G);tr['has_global_flag']=hasf(lambda f:L.G)
         @reg(tr,'has_variable')
         def _(o,v,c):
-            if v.startswith('global.'):n=v[7:];return lambda f:n in L.G.v
+            if v[:7].lower()=='global.':n=v[7:];return lambda f:n in L.G.v
             if '^' in v:
                 a,i=v.split('^');g=L.val(i,c);return lambda f:len(f.s.arr.get(a,()))>int(g(f))
             if '@' in v:

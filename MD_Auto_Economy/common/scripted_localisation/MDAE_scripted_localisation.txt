@@ -33,6 +33,22 @@ defined_text = {
 		localization_key = MDAE_advice_debt
 	}
 	text = {
+		trigger = { OR = { has_idea = JAP_entrenched_demand_shortfall_idea_1 has_idea = JAP_entrenched_demand_shortfall_idea_2 has_idea = JAP_entrenched_demand_shortfall_idea_3 } NOT = { has_completed_focus = JAP_cash_transfers_households } }
+		localization_key = MDAE_advice_japan
+	}
+	text = {
+		trigger = { OR = { has_idea = BRA_idea_crippled_currency_one has_idea = BRA_idea_crippled_currency_two } }
+		localization_key = MDAE_advice_brazil
+	}
+	text = {
+		trigger = { OR = { has_idea = depression has_idea = recession } NOT = { MDAE_cycle_can_climb = yes } }
+		localization_key = MDAE_advice_locked
+	}
+	text = {
+		trigger = { OR = { has_idea = depression has_idea = recession } MDAE_cycle_can_climb = yes check_variable = { MDAE_cycle_price > 1000 } }
+		localization_key = MDAE_advice_cycle
+	}
+	text = {
 		trigger = { has_active_mission = MD_incoming_revolt }
 		localization_key = MDAE_advice_revolt
 	}
@@ -61,7 +77,7 @@ defined_text = {
 		localization_key = MDAE_advice_locked
 	}
 	text = {
-		trigger = { MDAE_cycle_can_climb = yes check_variable = { MDAE_cycle_price > 2500 } }
+		trigger = { MDAE_cycle_can_climb = yes check_variable = { MDAE_cycle_price > 1000 } }
 		localization_key = MDAE_advice_cycle
 	}
 	text = {
@@ -189,6 +205,18 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { MDAE_last_action = 74 } }
 		localization_key = MDAE_m_74
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 75 } }
+		localization_key = MDAE_m_75
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 76 } }
+		localization_key = MDAE_m_76
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 77 } }
+		localization_key = MDAE_m_77
 	}
 	text = {
 		trigger = { check_variable = { MDAE_last_action = 81 } }
@@ -319,6 +347,102 @@ defined_text = {
 		localization_key = MDAE_m_114
 	}
 	text = {
+		trigger = { check_variable = { MDAE_last_action = 115 } }
+		localization_key = MDAE_m_115
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 140 } }
+		localization_key = MDAE_m_140
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 120 } }
+		localization_key = MDAE_m_120
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 121 } }
+		localization_key = MDAE_m_121
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 122 } }
+		localization_key = MDAE_m_122
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 123 } }
+		localization_key = MDAE_m_123
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 124 } }
+		localization_key = MDAE_m_124
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 125 } }
+		localization_key = MDAE_m_125
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 126 } }
+		localization_key = MDAE_m_126
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 127 } }
+		localization_key = MDAE_m_127
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 128 } }
+		localization_key = MDAE_m_128
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 129 } }
+		localization_key = MDAE_m_129
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 130 } }
+		localization_key = MDAE_m_130
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 131 } }
+		localization_key = MDAE_m_131
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 132 } }
+		localization_key = MDAE_m_132
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 133 } }
+		localization_key = MDAE_m_133
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 138 } }
+		localization_key = MDAE_m_138
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 146 } }
+		localization_key = MDAE_m_146
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 141 } }
+		localization_key = MDAE_m_141
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 142 } }
+		localization_key = MDAE_m_142
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 143 } }
+		localization_key = MDAE_m_143
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 144 } }
+		localization_key = MDAE_m_144
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 145 } }
+		localization_key = MDAE_m_145
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 139 } }
+		localization_key = MDAE_m_139
+	}
+	text = {
 		localization_key = MDAE_m_0
 	}
 }
@@ -383,6 +507,18 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { MDAE_goal = 74 } }
 		localization_key = MDAE_m_74
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 75 } }
+		localization_key = MDAE_m_75
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 76 } }
+		localization_key = MDAE_m_76
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 77 } }
+		localization_key = MDAE_m_77
 	}
 	text = {
 		trigger = { check_variable = { MDAE_goal = 81 } }
@@ -511,6 +647,102 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { MDAE_goal = 114 } }
 		localization_key = MDAE_m_114
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 115 } }
+		localization_key = MDAE_m_115
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 140 } }
+		localization_key = MDAE_m_140
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 120 } }
+		localization_key = MDAE_m_120
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 121 } }
+		localization_key = MDAE_m_121
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 122 } }
+		localization_key = MDAE_m_122
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 123 } }
+		localization_key = MDAE_m_123
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 124 } }
+		localization_key = MDAE_m_124
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 125 } }
+		localization_key = MDAE_m_125
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 126 } }
+		localization_key = MDAE_m_126
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 127 } }
+		localization_key = MDAE_m_127
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 128 } }
+		localization_key = MDAE_m_128
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 129 } }
+		localization_key = MDAE_m_129
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 130 } }
+		localization_key = MDAE_m_130
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 131 } }
+		localization_key = MDAE_m_131
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 132 } }
+		localization_key = MDAE_m_132
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 133 } }
+		localization_key = MDAE_m_133
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 138 } }
+		localization_key = MDAE_m_138
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 146 } }
+		localization_key = MDAE_m_146
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 141 } }
+		localization_key = MDAE_m_141
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 142 } }
+		localization_key = MDAE_m_142
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 143 } }
+		localization_key = MDAE_m_143
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 144 } }
+		localization_key = MDAE_m_144
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 145 } }
+		localization_key = MDAE_m_145
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 139 } }
+		localization_key = MDAE_m_139
 	}
 	text = {
 		localization_key = MDAE_m_0

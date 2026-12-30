@@ -6,7 +6,7 @@ The script files in `MD_Auto_Economy` are written by the Python programs in this
 python3 gen10e.py out
 ```
 
-`out` then holds the complete mod, ready to copy into the game's `mod` folder.
+`out` then holds the complete mod, ready to copy into the game's `mod` folder. The builder copies a few effects from Millennium Dawn itself, so it needs the `md203` folder described under Simulator.
 
 | File | What is in it |
 | --- | --- |
@@ -16,6 +16,7 @@ python3 gen10e.py out
 | `gen10c.py` | the builder and keeping count of the orders |
 | `gen10d.py` | switching on and off, updates, the weekly plan, foreign deals |
 | `gen10e.py` | buttons, panel, texts, readme |
+| `gen10f.py` | moves with the internal factions |
 | `base_triggers.txt`, `base_on_actions.txt` | two small parts written by hand |
 
 ## Simulator
@@ -48,6 +49,10 @@ git -C md worktree add ../md203 d8398dbf1ee12bea46ab07259643fe9dcac04cc3
 | `python3 check10.py out` | checks that every name exists in Millennium Dawn, both in `md203` and in `md` |
 | `python3 scopelint.py FILE` | finds variables that are read but never written |
 
-`world.py` is the simulator itself, `pdx.py` reads and runs the script language, `gdp0.json` lists the countries.
+| `python3 mt.py result.jsonl 10 4 out BRA,GER,TUR 1,2` | the mod with national focuses and events: 10 years, 4 processes, seeds 1 and 2 |
+| `python3 aiplay.py result.json 25.1 4 md203 BRA,GER,TUR 1,2` | the same countries played by an imitation of Millennium Dawn's own AI |
+| `python3 smoke.py out 30 4` | the mod in every country for 30 weeks: crashes, unknown commands, impossible numbers |
+
+`focussim.py`, `focusx.py` and `focusdata.py` choose national focuses and fire events, `aidec.py` holds the decisions of the AI. `world.py` is the simulator itself, `pdx.py` reads and runs the script language, `gdp0.json` lists the countries.
 
 Two settings go in front of a command. `MDDIFF=4` sets the difficulty, 0 is the easiest and 4 the hardest: with 4 hardly any country sells reactor fuel. `MDROOT=md` makes `curve.py` use the newer Millennium Dawn.

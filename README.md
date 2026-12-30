@@ -2,7 +2,7 @@
 
 A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any country: construction, taxes, budgets, laws, debt, the economic cycle, power and protests.
 
-**Version 1.0**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19.
+**Version 1.1**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19.
 
 > Not tested in the real game yet. It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts. Try it in a new game or on a copy of your save first.
 
@@ -21,7 +21,11 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 - Picks what backs your currency and which reserve currency you hold. Nearly every country starts with bad ones that make the whole budget more expensive.
 - Moves up the economic cycle, lowers corruption, pays debt back, sets the central bank rate, prints money and leases factories when that pays. A country with only a few factories may go into debt for its first leased ones, because they pay for themselves quickly.
 - In a deep crisis it asks the IMF for a bailout. If a window then opens where the IMF wants something in return, choose the first answer (agree).
-- Watches the protests and calms them before they become a civil war.
+- When the debt is hopeless (interest above 15%, empty treasury) it declares bankruptcy and settles it the same day. That removes three quarters of the debt, but causes a depression and gives the IMF and two other countries more influence over you. Pause "money tools" if you do not want this. It never does this while you have subjects, because bankruptcy would set them free.
+- Watches the protests and calms them before they become a civil war. If a revolt starts anyway, it runs campaigns in the rebel states until they give up.
+- Uses the internal factions of your country (small businesses, unions, farmers, bankers and so on) and moves workers between factories when that pays.
+- Asks the United Nations for aid and leaves its programs when they cost more than they bring.
+- For Japan: uses the decisions that end the "lost decade", as soon as your national focuses unlock them.
 - Buys building slots, research slots, fuel and oil when you need them, and speeds up productivity in your biggest state when Political Power is left over.
 - Buys reactor fuel from other countries, so your nuclear plants keep running.
 - When no country sells more oil, it keeps more of your own oil at home, builds bigger fuel reserves and stops leasing more factories until the shortage is over.
@@ -30,7 +34,12 @@ Every action pays its normal price. Nothing is free and nothing is instant.
 
 ## What it does not do
 
-Research, national focuses, politics, war, and defaulting on your debt. The panel gives advice instead.
+Research, national focuses, politics and war. The panel gives advice instead.
+
+Some countries start with a national problem that locks their economic cycle or makes it very expensive. Only national focuses solve that, so do them first:
+
+- Brazil: Reevaluate Our Crippled Currency, Nossa Economia, then Pay Back the IMF.
+- Japan: Toward a Decade of Brilliance, Declare a Price Target, Direct Household Support, then Aggressive Public Investment.
 
 ## Settings
 
@@ -45,7 +54,8 @@ If you turn the mod off, leased factories stay leased and keep costing money unt
 ## Known problems
 
 - China and India can still run out of fuel now and then from about 2014, because the world does not sell enough oil for them. Research the electrification technologies early: people then burn less fuel.
-- The Vatican, Nagorno-Karabakh, and the rebel states of the PUK (Iraqi Kurdistan) and the MLC (Congo) go broke whatever the mod does, because Millennium Dawn starts them with costs far above their income.
+- A few very small or rebel countries go broke whatever the mod does, because Millennium Dawn starts them with costs far above their income: the PUK (Iraqi Kurdistan), the MLC and the RCD (Congo), Anguilla, the Vatican and Nagorno-Karabakh.
+- Growth differs a lot between countries and between two games with the same country, because events, protests and foreign investors differ.
 - In very rich small countries like Luxembourg or Qatar almost everybody already has a job, so new buildings bring little there.
 
 ## If something is wrong

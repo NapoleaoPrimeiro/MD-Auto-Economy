@@ -56,7 +56,7 @@ def splittop(s,ch):
         if c==ch and d==0:out.append(cur);cur=''
         else:cur+=c
     out.append(cur);return [x.strip() for x in out if x.strip()]
-FN={'idea':'has_idea','flag':'has_country_flag','sflag':'has_state_flag','mission':'has_active_mission','tech':'has_tech','tag':'original_tag','hasvar':'has_variable','decision':'has_decision','gflag':'has_global_flag'}
+FN={'focus':'has_completed_focus','idea':'has_idea','flag':'has_country_flag','sflag':'has_state_flag','mission':'has_active_mission','tech':'has_tech','tag':'original_tag','hasvar':'has_variable','decision':'has_decision','gflag':'has_global_flag'}
 def cond1(s):
     s=s.strip()
     if s[0]=='!':return f'NOT = {{ {cond1(s[1:])} }}'
@@ -167,8 +167,11 @@ def pretty(txt,width=110):
         emit(it,0,True)
     return '\n'.join(out)+'\n'
 import os,json
-P=dict(print_w=0,infra_w=1,chips=1,rich=3,civ_years=6,thr=0.1,sig=1,lam0=0.15,lamk=1,lams=0.2,unrest=1,prev=1,ppcap=40,cbmax=8,bail=-6,burx=-99,prodm=60,lbar=1.15,lback=0.7,lciv=5,lfl=-25,lnorm=0.2,lone=0.35,oilmin=1,tfew=6,fbuy=30,fimp=45,plan=0,cfirst=0,cforce=0,cuntil=2008,dryl=1,silo=1,tdn=9,wk0=1,disc=0.2,lfl2=-40,save=2,runciv=2,runciv1=3,runbar=0.2,runbar1=0.12,nplan=52,nbuy=20,nloan=13)   # numbers to tune
+P=dict(slump=1,ltop=100,ltol=8,lslope=0.25,lrisk=0.0,dflt=1,dcost=75,dinf=50,print_w=0,infra_w=1,chips=1,rich=3,civ_years=6,thr=0.1,sig=1,lam0=0.15,lamk=1,lams=0.2,unrest=1,prev=1,ppcap=40,cbmax=8,bail=-6,burx=-99,prodm=60,lbar=1.15,lback=0.7,lciv=5,lfl=-25,lnorm=0.2,lone=0.35,oilmin=1,tfew=6,fbuy=30,fimp=45,plan=0,cfirst=0,cforce=0,cuntil=2008,dryl=1,silo=1,tdn=9,wk0=1,disc=0.2,lfl2=-40,save=2,runciv=2,runciv1=3,runbar=0.2,runbar1=0.12,nplan=52,nbuy=20,nloan=13,pts=4,trade=1,offer=40,un=1,boom=1,trace=0,oilmore=0.0465,oilshare=0.7,fbig=150,fac=1,facw=1,staff=1,swork=1)   # numbers to tune
 P.update(json.loads(os.environ.get('MDP','{}')))
+# construction of one factory: thousands of points a year (py), the same times 100 for shares of the GDP (pw), a week with loss (pq), slots two years of building fill (pslot)
+r=lambda x:float(f'{x:.4g}')
+P.update(py=r(P['pts']*.365),pw=r(P['pts']*36.5),pq=r(P['pts']*.007),pslot=r(P['pts']*.025),offer2=P['offer']+4)
 def build(src):return pretty(compile_(re.sub(r'§(\w+)§',lambda m:str(P[m[1]]),src)))
 if __name__=='__main__':
     print(build('''

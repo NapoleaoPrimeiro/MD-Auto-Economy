@@ -47,7 +47,7 @@ TRACK+='''        # too long without any news: the orders were deleted
         v.quiet := 0
     else:
         # thousands of construction points spent since the last building opened; the dearest one costs about 65
-        v.quiet += min(t.civs, 15)*t.speed*0.056
+        v.quiet += min(t.civs, 15)*t.speed*§pq§
         if v.quiet > 150:
             v.forget := 1
             v.quiet := 0
@@ -91,7 +91,14 @@ MDAE_values:
     t.idle := total_unemployed*1000 - v.open_work
     t.keep_w := workforce_total_display*10
     t.w := t.idle - t.keep_w
-    t.a_civ := 0
+'''+('''    # civilian factories build without workers too, so theirs can move to better places when nobody else is left (see MDAE_try_staff)
+    t.spare := 0
+    t.w_civ := t.v_civ/max(workers_per_civ_fac_display, 1)
+    if hasvar(civilian_factory_employment_var) & !hasvar(treasury_rate_with_interest) & !flag(MDAE_up_staff):
+        t.spare := industrial_complex_total*workers_per_civ_fac_display*civilian_factory_employment_var*0.8
+    t.idles := t.idle + t.spare
+    t.ws := t.w + t.spare
+''' if P['staff'] and P['swork'] else '')+'''    t.a_civ := 0
     if t.w > workers_per_civ_fac_display:
         t.a_civ := 1
     t.a_off := 0
@@ -100,21 +107,30 @@ MDAE_values:
     t.a_agr := 0
     if t.w > workers_per_agriculture_district_display:
         t.a_agr := 1
-    t.a_ref := 0
+'''+('''    elif t.ws > workers_per_agriculture_district_display:
+        t.a_agr := 1
+        t.v_agr -= workers_per_agriculture_district_display*t.w_civ
+''' if P['staff'] and P['swork'] else '')+'''    t.a_ref := 0
     if t.w > workers_per_synthetic_refinery_display:
         t.a_ref := 1
     # chip and composite plants may use the whole reserve: they bring the most per worker
     t.a_chp := 0
     if t.idle > workers_per_microchip_plant_display:
         t.a_chp := 1
-    t.a_cmp := 0
+'''+('''    elif t.idles > workers_per_microchip_plant_display:
+        t.a_chp := 1
+        t.v_chp -= workers_per_microchip_plant_display*t.w_civ
+''' if P['staff'] and P['swork'] else '')+'''    t.a_cmp := 0
     if t.idle > workers_per_composite_plant_display:
         t.a_cmp := 1
-    # how much a new civilian factory still builds before the plan ends or the work runs out
+'''+('''    elif t.idles > workers_per_composite_plant_display:
+        t.a_cmp := 1
+        t.v_cmp -= workers_per_composite_plant_display*t.w_civ
+''' if P['staff'] and P['swork'] else '')+'''    # how much a new civilian factory still builds before the plan ends or the work runs out
     t.t := clamp(t.years - 1, 0, v.civ_years)
-    t.output := t.civs*t.speed*2.92
+    t.output := t.civs*t.speed*§py§
     t.sat := clamp(1 - t.output*t.t/max(v.work_left, 1)*0.8, 0, 1)
-    t.civ_total := (1 - t.cg)*t.speed*2.92*t.t*v.worth*t.sat + t.v_civ
+    t.civ_total := (1 - t.cg)*t.speed*§py§*t.t*v.worth*t.sat + t.v_civ
     # people want microchips: every plant adds about 1.5% stability until the demand is covered (at most +15%)
     t.chips := country_base_microchip_civ_consumption_stab_var + v.open_chips*0.015
     if t.chips < 0.14:
@@ -213,7 +229,7 @@ MDAE_build:
         v.worth_now := t.top*0.3 + v.worth_now*0.7
         # a slow building pays late and holds up everything behind it: with few factories the quick ones come first,
         # but never before a new civilian factory that is worth more, because factories build more factories
-        t.slow := §disc§/max(min(t.civs, 15)*t.speed*2.92, 1)
+        t.slow := §disc§/max(min(t.civs, 15)*t.speed*§py§, 1)
         t.x := t.slow*40
         t.b_off := t.b_off/(t.x*t.x*0.167 + t.x*0.5 + 1)
         t.x := t.slow*17

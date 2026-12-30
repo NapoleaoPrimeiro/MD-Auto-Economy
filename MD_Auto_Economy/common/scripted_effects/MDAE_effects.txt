@@ -1,11 +1,11 @@
-# Auto Economy for Millennium Dawn, version 1.1
+# Auto Economy for Millennium Dawn, version 1.2
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.
 
 MDAE_enable = {
 	set_country_flag = MDAE_enabled
-	set_variable = { MDAE_version = 110 }
+	set_variable = { MDAE_version = 120 }
 	if = {
 		limit = { NOT = { has_variable = automation_pp_reserve } }
 		set_variable = { automation_pp_reserve = 0 }
@@ -242,7 +242,7 @@ MDAE_upgrade = {
 		clr_country_flag = MDAE_set_automation_budget_social_budget
 	}
 	MDAE_enable = yes
-	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.1"
+	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.2"
 }
 
 MDAE_weekly = {
@@ -260,6 +260,7 @@ MDAE_weekly = {
 	multiply_variable = { MDAE_print_inc = 0.97 }
 	update_economic_cycle_cost = yes
 	MDAE_treasury = yes
+	MDAE_reactor_fuel = yes
 	MDAE_policy = yes
 	if = {
 		limit = { NOT = { has_country_flag = MDAE_no_tricks } }
@@ -451,10 +452,27 @@ MDAE_read = {
 	set_temp_variable = { mdt_cdown = mdt_cgain }
 	set_temp_variable = { mdt_cavg = mdt_cgain }
 	# few factories: consumer goods only take whole ones, so most points cost nothing and a few cost a whole factory
+	# while it saves for the next factory, that one is counted too: a tax that eats it up at once makes no sense
+	set_temp_variable = { mdt_saving = 0 }
+	if = {
+		limit = {
+			check_variable = { mdt_civs < 2 }
+			check_variable = { leased_factories < 20 }
+			check_variable = { rented_civilian_factories < 1 }
+			check_variable = { mdt_years > 2.5 }
+			NOT = { has_country_flag = MDAE_no_tricks }
+			NOT = { has_country_flag = MDAE_dry }
+		}
+		set_temp_variable = { mdt_saving = 1 }
+	}
+	set_temp_variable = { mdt_factor = { value = mdt_fac add = mdt_saving } }
+	set_temp_variable = {
+		mdt_goodsx = { value = mdt_factor multiply = mdt_cg subtract = 0.499 round = yes max = 0 }
+	}
 	if = {
 		limit = { check_variable = { mdt_fac < 6 } }
-		set_temp_variable = { mdt_point = { value = mdt_fac multiply = mdt_cgf max = 0.001 } }
-		set_temp_variable = { mdt_over = { value = mdt_fac multiply = mdt_cg subtract = mdt_goods } }
+		set_temp_variable = { mdt_point = { value = mdt_factor multiply = mdt_cgf max = 0.001 } }
+		set_temp_variable = { mdt_over = { value = mdt_factor multiply = mdt_cg subtract = mdt_goodsx } }
 		set_temp_variable = { mdt_cgain = { value = mdt_pg multiply = 0.002 } }
 		set_temp_variable = { mdt_cdown = mdt_cgain }
 		set_temp_variable = { mdt_nextup = { value = mdt_over add = mdt_point } }
@@ -463,7 +481,7 @@ MDAE_read = {
 			add_to_temp_variable = { mdt_cgain = mdt_cw }
 		}
 		if = {
-			limit = { NOT = { check_variable = { mdt_goods < 1 } } }
+			limit = { NOT = { check_variable = { mdt_goodsx < 1 } } }
 			set_temp_variable = { mdt_togo = { value = mdt_over divide = mdt_point add = 1 } }
 			set_temp_variable = { mdt_cdown = { value = mdt_cw divide = mdt_togo add = mdt_cdown } }
 		}
@@ -497,6 +515,32 @@ MDAE_read = {
 		}
 		set_temp_variable = { mdt_lamavg = { value = mdt_a clamp = { min = 0.15 max = 1.5 } } }
 		set_temp_variable = { mdt_sink = 1 }
+	}
+	# with few factories the best use of money is leasing the next one: until that can be paid, money is worth what it would bring
+	set_temp_variable = { mdt_lsave = -999 }
+	set_temp_variable = { mdt_llam = 0 }
+	if = {
+		limit = { check_variable = { mdt_saving = 1 } }
+		set_temp_variable = {
+			mdt_x = {
+				value = modifier@inflation_cost_multiplier_modifier
+				add = 1
+				multiply = 0.1
+				add = { value = gdp_per_capita multiply = 0.001 }
+			}
+		}
+		set_temp_variable = {
+			mdt_lsave = { value = leased_factories add = 1 multiply = mdt_x multiply = mdt_k }
+		}
+		set_temp_variable = {
+			mdt_llam = {
+				value = 1
+				subtract = mdt_cg
+				multiply = mdt_cw
+				divide = mdt_lsave
+				clamp = { min = 0 max = 1.5 }
+			}
+		}
 	}
 	# one more Political Power per day for a year, and one more % of stability
 	set_temp_variable = { mdt_ppd = { value = MDAE_pp_worth multiply = 0.547 } }
@@ -685,6 +729,13 @@ MDAE_money_worth = {
 	else = {
 		set_temp_variable = { mdt_lam = { value = mdt_x multiply = -0.25 add = mdt_lam0 min = 2.5 } }
 	}
+	if = {
+		limit = {
+			check_variable = { mdt_x < mdt_lsave }
+			check_variable = { mdt_lam < mdt_llam }
+		}
+		set_temp_variable = { mdt_lam = mdt_llam }
+	}
 	multiply_temp_variable = { mdt_lam = mdt_risk }
 }
 
@@ -697,6 +748,7 @@ MDAE_judge = {
 	if = {
 		limit = {
 			check_variable = { mdt_soft > 3 }
+			check_variable = { mdt_soft > mdt_lsave }
 			NOT = { check_variable = { mdt_dm < 0 } }
 			NOT = { check_variable = { mdt_lump > 0 } }
 		}
@@ -851,6 +903,100 @@ MDAE_treasury = {
 	}
 }
 
+# Nuclear plants stand still once their reactor fuel is used up, and most countries can't make it themselves.
+# Millennium Dawn sells it with the diplomatic action purchase_reactor_grade_material: 5000 kg for 4 billion and
+# 25 Political Power, once every 90 days from each seller.
+MDAE_reactor_fuel = {
+	set_temp_variable = { mdt_hold = 0 }
+	set_variable = { MDAE_reactor_lost = 0 }
+	set_variable = { MDAE_reactor_left = 999 }
+	if = {
+		limit = {
+			check_variable = { nuclear_reactors > 0 }
+			check_variable = { nuclear_fuel_consumption > 0.01 }
+			NOT = { has_country_flag = disable_nuclear_power_plant_flag }
+			NOT = { has_idea = non_nuclear_power }
+		}
+		set_temp_variable = {
+			mdt_use = { value = nuclear_fuel_consumption subtract = total_nuclear_reactor_fuel_production }
+		}
+		# own enrichment plants that are switched off
+		if = {
+			limit = {
+				check_variable = { mdt_use > 0 }
+				check_variable = { undamaged_enrichment_facilities > 0 }
+				NOT = { has_country_flag = enabled_nuclear_reactor_fuel_production }
+			}
+			set_country_flag = enabled_nuclear_reactor_fuel_production
+		}
+		if = {
+			limit = { check_variable = { mdt_use > 0.01 } }
+			set_variable = {
+				MDAE_reactor_left = { value = var_reactor_material_stockpile divide = mdt_use min = 999 }
+			}
+			if = {
+				limit = {
+					check_variable = { MDAE_reactor_left < 52 }
+					NOT = { has_country_flag = MDAE_no_trade }
+				}
+				set_temp_variable = { mdt_found = 0 }
+				# 4 billion is too much for a tiny economy
+				if = {
+					limit = {
+						check_variable = { gdp_total > 16 }
+						NOT = { has_active_mission = bankruptcy_incoming_collapse }
+						MD_special_countries = no
+					}
+					MDAE_find_seller = yes
+				}
+				set_temp_variable = { mdt_need = { value = MDAE_keep_pp add = 25 } }
+				if = {
+					limit = { check_variable = { mdt_found = 0 } }
+					# nobody sells: other plants have to be ready when the reactors stop
+					set_variable = { MDAE_reactor_lost = 0.01 }
+					if = {
+						limit = { check_variable = { var_reactor_material_stockpile > 0 } }
+						set_variable = {
+							MDAE_reactor_lost = {
+								value = nuclear_energy_generation
+								multiply = mdt_use
+								divide = nuclear_fuel_consumption
+							}
+						}
+					}
+				}
+				else_if = {
+					limit = { check_variable = { MDAE_reactor_left < 20 } }
+					if = {
+						limit = { check_variable = { political_power < mdt_need } }
+						# save for it
+						set_temp_variable = { mdt_hold = 25 }
+					}
+					else = {
+						set_temp_variable = {
+							mdt_loan = { value = MDAE_reserve multiply = 0.5 add = 4 subtract = treasury }
+						}
+						if = {
+							limit = {
+								check_variable = { mdt_loan > 0 }
+								check_variable = { MDAE_reactor_left < 13 }
+								check_variable = { interest_rate < 20 }
+								NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+							}
+							MDAE_borrow = yes
+						}
+						if = {
+							limit = { check_variable = { treasury > 4 } }
+							MDAE_reactor_deal = yes
+							set_variable = { MDAE_last_action = 114 }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 # Prices every possible move, buys the best one, repeats until it has to save Political Power
 MDAE_policy = {
 	if = {
@@ -920,7 +1066,7 @@ MDAE_policy = {
 					}
 				}
 			}
-			set_temp_variable = { mdt_need = { value = mdt_best_cost add = MDAE_keep_pp } }
+			set_temp_variable = { mdt_need = { value = mdt_best_cost add = MDAE_keep_pp add = mdt_hold } }
 			if = {
 				limit = { NOT = { check_variable = { political_power < mdt_need } } }
 				MDAE_buy = yes
@@ -1691,12 +1837,22 @@ MDAE_try_other_laws = {
 		}
 		MDAE_zero = yes
 		set_temp_variable = { mdt_id = 84 }
-		set_temp_variable = {
-			mdt_cost = { value = modifier@employment_pressure_cost_factor add = 1 max = 0 multiply = 75 }
-		}
+		set_temp_variable = { mdt_price = 75 }
 		if = {
 			limit = { check_variable = { mdt_lv = 4 } }
-			multiply_temp_variable = { mdt_cost = 1.33333 }
+			set_temp_variable = { mdt_price = 100 }
+		}
+		else_if = {
+			limit = { check_variable = { mdt_lv = 2 } }
+			set_temp_variable = { mdt_price = 50 }
+		}
+		set_temp_variable = {
+			mdt_cost = {
+				value = modifier@employment_pressure_cost_factor
+				add = 1
+				max = 0
+				multiply = mdt_price
+			}
 		}
 		set_temp_variable = {
 			mdt_gv = {
@@ -1718,12 +1874,22 @@ MDAE_try_other_laws = {
 		}
 		MDAE_zero = yes
 		set_temp_variable = { mdt_id = 85 }
-		set_temp_variable = {
-			mdt_cost = { value = modifier@employment_pressure_cost_factor add = 1 max = 0 multiply = 75 }
-		}
+		set_temp_variable = { mdt_price = 75 }
 		if = {
 			limit = { check_variable = { mdt_lv = 2 } }
-			multiply_temp_variable = { mdt_cost = 1.33333 }
+			set_temp_variable = { mdt_price = 100 }
+		}
+		else_if = {
+			limit = { check_variable = { mdt_lv = 4 } }
+			set_temp_variable = { mdt_price = 50 }
+		}
+		set_temp_variable = {
+			mdt_cost = {
+				value = modifier@employment_pressure_cost_factor
+				add = 1
+				max = 0
+				multiply = mdt_price
+			}
 		}
 		# what the malus would be without its limit of 30%
 		set_temp_variable = {
@@ -1915,12 +2081,17 @@ MDAE_try_other_laws = {
 			limit = { check_variable = { mdt_go = 1 } }
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 89 }
+			set_temp_variable = { mdt_price = 75 }
+			if = {
+				limit = { check_variable = { mdt_lv = 2 } }
+				set_temp_variable = { mdt_price = 100 }
+			}
 			set_temp_variable = {
 				mdt_cost = {
 					value = modifier@healthcare_privatization_cost_factor
 					add = 1
 					max = 0
-					multiply = 80
+					multiply = mdt_price
 				}
 			}
 			set_temp_variable = {
@@ -1939,6 +2110,7 @@ MDAE_try_other_laws = {
 		}
 	}
 	# level 4 reached and money left: open the way to levels 5 and 6
+	# (40 of the cost is not the price: it only stops the mod from switching for a small gain, and it is not paid)
 	if = {
 		limit = {
 			check_variable = { mdt_lv = 2 }
@@ -2155,6 +2327,12 @@ MDAE_try_money_tricks = {
 # and the first two change the price of all budget laws together.
 MDAE_try_currency = {
 	set_temp_variable = { mdt_pps = { value = political_power_daily max = 0.5 } }
+	# newer Millennium Dawn versions ask four times as much for these two kinds of laws
+	set_temp_variable = { mdt_dear = 1 }
+	if = {
+		limit = { has_variable = treasury_rate_with_interest }
+		set_temp_variable = { mdt_dear = 4 }
+	}
 	if = {
 		limit = {
 			NOT = { has_idea = euro }
@@ -2195,7 +2373,13 @@ MDAE_try_currency = {
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 104 }
 			set_temp_variable = {
-				mdt_cost = { value = modifier@currency_backing_cost_factor add = 1 max = 0 multiply = 100 }
+				mdt_cost = {
+					value = modifier@currency_backing_cost_factor
+					add = 1
+					max = 0
+					multiply = 100
+					multiply = mdt_dear
+				}
 			}
 			# money may be printed only once in 90 days then
 			set_temp_variable = {
@@ -2239,7 +2423,13 @@ MDAE_try_currency = {
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 105 }
 			set_temp_variable = {
-				mdt_cost = { value = modifier@currency_backing_cost_factor add = 1 max = 0 multiply = 100 }
+				mdt_cost = {
+					value = modifier@currency_backing_cost_factor
+					add = 1
+					max = 0
+					multiply = 100
+					multiply = mdt_dear
+				}
 			}
 			# money may be printed only once in 60 days then
 			set_temp_variable = {
@@ -2275,7 +2465,13 @@ MDAE_try_currency = {
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 106 }
 			set_temp_variable = {
-				mdt_cost = { value = modifier@currency_backing_cost_factor add = 1 max = 0 multiply = 100 }
+				mdt_cost = {
+					value = modifier@currency_backing_cost_factor
+					add = 1
+					max = 0
+					multiply = 100
+					multiply = mdt_dear
+				}
 			}
 			# money may be printed only once in 45 days then
 			set_temp_variable = {
@@ -2361,7 +2557,13 @@ MDAE_try_currency = {
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 107 }
 			set_temp_variable = {
-				mdt_cost = { value = modifier@reserve_currency_cost_factor add = 1 max = 0 multiply = 75 }
+				mdt_cost = {
+					value = modifier@reserve_currency_cost_factor
+					add = 1
+					max = 0
+					multiply = 75
+					multiply = mdt_dear
+				}
 			}
 			set_temp_variable = {
 				mdt_rate2 = { value = interest_rate subtract = 1.75 subtract = mdt_o_int max = 0.8 }
@@ -2386,7 +2588,13 @@ MDAE_try_currency = {
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 108 }
 			set_temp_variable = {
-				mdt_cost = { value = modifier@reserve_currency_cost_factor add = 1 max = 0 multiply = 75 }
+				mdt_cost = {
+					value = modifier@reserve_currency_cost_factor
+					add = 1
+					max = 0
+					multiply = 75
+					multiply = mdt_dear
+				}
 			}
 			set_temp_variable = { mdt_rate2 = { value = interest_rate subtract = mdt_o_int max = 0.8 } }
 			# the bitcoin law pays 0.15 to 0.65 billion a week to anyone, big or small
@@ -2408,7 +2616,13 @@ MDAE_try_currency = {
 			MDAE_zero = yes
 			set_temp_variable = { mdt_id = 109 }
 			set_temp_variable = {
-				mdt_cost = { value = modifier@reserve_currency_cost_factor add = 1 max = 0 multiply = 50 }
+				mdt_cost = {
+					value = modifier@reserve_currency_cost_factor
+					add = 1
+					max = 0
+					multiply = 50
+					multiply = mdt_dear
+				}
 			}
 			set_temp_variable = { mdt_rate2 = { value = interest_rate subtract = mdt_o_int max = 0.8 } }
 			set_temp_variable = {
@@ -3079,6 +3293,7 @@ MDAE_buy = {
 	}
 	else_if = {
 		limit = { check_variable = { MDAE_goal = 90 } }
+		# the real price is 75, times the cost factor; the other 40 only counted in the comparison
 		add_to_temp_variable = { mdt_pay = 40 }
 		add_political_power = mdt_pay
 		if = {
@@ -3341,6 +3556,7 @@ MDAE_lease = {
 		MDAE_read = yes
 		# one more factory must not change what money is worth, or the mod leases it and gives it back again and again
 		set_temp_variable = { mdt_lam0 = mdt_lamavg }
+		set_temp_variable = { mdt_lsave = -999 }
 		set_temp_variable = {
 			mdt_step = {
 				value = modifier@inflation_cost_multiplier_modifier
@@ -3351,6 +3567,33 @@ MDAE_lease = {
 		}
 		# it only builds: factories outside your states are not part of the GDP and bring no taxes
 		set_temp_variable = { mdt_gain = { value = 1 subtract = mdt_cg multiply = mdt_cw } }
+		# the game takes whole factories for consumer goods: with only a few of them, count what is really left
+		set_temp_variable = { mdt_more = mdt_gain }
+		if = {
+			limit = {
+				check_variable = { mdt_fac < 6 }
+				check_variable = { mdt_civs < 2 }
+			}
+			set_temp_variable = {
+				mdt_x = { value = mdt_fac add = 1 multiply = mdt_cg subtract = 0.499 round = yes max = 0 }
+			}
+			set_temp_variable = {
+				mdt_more = { value = mdt_goods add = 1 subtract = mdt_x multiply = mdt_cw }
+			}
+			set_temp_variable = {
+				mdt_x = {
+					value = mdt_fac
+					subtract = 1
+					multiply = mdt_cg
+					subtract = 0.499
+					round = yes
+					max = 0
+				}
+			}
+			set_temp_variable = {
+				mdt_gain = { value = mdt_x add = 1 subtract = mdt_goods multiply = mdt_cw }
+			}
+		}
 		set_temp_variable = {
 			mdt_next = { value = leased_factories add = 1 multiply = mdt_step multiply = mdt_k }
 		}
@@ -3369,12 +3612,28 @@ MDAE_lease = {
 			limit = { check_variable = { mdt_civs < 1 } }
 			set_temp_variable = { mdt_bar = { value = mdt_next multiply = 0.35 } }
 		}
+		# savings are there to be used: while they can pay for it long enough, only the worth of the factory counts
+		set_temp_variable = { mdt_can = 0 }
+		if = {
+			limit = { check_variable = { mdt_left > mdt_deep } }
+			set_temp_variable = { mdt_can = 1 }
+		}
+		set_temp_variable = { mdt_burn = { value = mdt_next subtract = mdt_bal } }
+		if = {
+			limit = {
+				check_variable = { mdt_civs < 2 }
+				check_variable = { mdt_cash > 0 }
+				check_variable = { mdt_cash > mdt_burn }
+			}
+			set_temp_variable = { mdt_can = 1 }
+			set_temp_variable = { mdt_bar = { value = mdt_bar min = { value = mdt_next multiply = 0.2 } } }
+		}
 		if = {
 			limit = {
 				check_variable = { leased_factories < 20 }
 				check_variable = { rented_civilian_factories < 1 }
-				check_variable = { mdt_gain > mdt_bar }
-				check_variable = { mdt_left > mdt_deep }
+				check_variable = { mdt_more > mdt_bar }
+				check_variable = { mdt_can = 1 }
 				check_variable = { mdt_years > 2.5 }
 				check_variable = { treasury > MDAE_reserve }
 				NOT = { has_country_flag = MDAE_lease_wait }
@@ -3404,9 +3663,23 @@ MDAE_lease = {
 			MDAE_money_worth = yes
 			set_temp_variable = { mdt_bar = { value = mdt_last multiply = mdt_lam multiply = 0.7 } }
 			if = {
-				limit = { check_variable = { mdt_civs < 2 } }
+				limit = {
+					check_variable = { mdt_civs < 2 }
+					check_variable = { mdt_soft > -40 }
+				}
 				set_temp_variable = {
 					mdt_bar = { value = mdt_bar min = { value = mdt_last multiply = 0.35 multiply = 0.6 } }
+				}
+			}
+			set_temp_variable = { mdt_burn = { value = mdt_bal multiply = -0.4 } }
+			if = {
+				limit = {
+					check_variable = { mdt_civs < 3 }
+					check_variable = { mdt_cash > 0 }
+					check_variable = { mdt_cash > mdt_burn }
+				}
+				set_temp_variable = {
+					mdt_bar = { value = mdt_bar min = { value = mdt_last multiply = 0.12 } }
 				}
 			}
 			if = {
@@ -3704,6 +3977,130 @@ MDAE_build = {
 				add = { value = MDAE_worth_now multiply = 0.7 }
 			}
 		}
+		# a slow building pays late and holds up everything behind it: with few factories the quick ones come first,
+		# but never before a new civilian factory that is worth more, because factories build more factories
+		set_temp_variable = {
+			mdt_slow = {
+				value = 0.2
+				divide = { value = mdt_civs min = 15 multiply = mdt_speed multiply = 2.92 max = 1 }
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 40 } }
+		set_temp_variable = {
+			mdt_b_off = {
+				value = mdt_b_off
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 17 } }
+		set_temp_variable = {
+			mdt_b_agr = {
+				value = mdt_b_agr
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 50 } }
+		set_temp_variable = {
+			mdt_b_chp = {
+				value = mdt_b_chp
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 50 } }
+		set_temp_variable = {
+			mdt_b_cmp = {
+				value = mdt_b_cmp
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 32 } }
+		set_temp_variable = {
+			mdt_b_ref = {
+				value = mdt_b_ref
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 7 } }
+		set_temp_variable = {
+			mdt_b_net = {
+				value = mdt_b_net
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 6.5 } }
+		set_temp_variable = {
+			mdt_b_ral = {
+				value = mdt_b_ral
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = { mdt_x = { value = mdt_slow multiply = 12 } }
+		set_temp_variable = {
+			mdt_b_inf = {
+				value = mdt_b_inf
+				divide = {
+					value = mdt_x
+					multiply = mdt_x
+					multiply = 0.167
+					add = { value = mdt_x multiply = 0.5 }
+					add = 1
+				}
+			}
+		}
+		set_temp_variable = {
+			mdt_pick = {
+				value = mdt_b_off
+				max = mdt_b_agr
+				max = mdt_b_chp
+				max = mdt_b_cmp
+				max = mdt_b_ref
+				max = mdt_b_net
+				max = mdt_b_ral
+				max = mdt_b_inf
+			}
+		}
 		set_temp_variable = { mdt_done = 0 }
 		if = {
 			limit = {
@@ -3716,39 +4113,43 @@ MDAE_build = {
 			if = {
 				limit = { check_variable = { mdt_top > 0 } }
 				if = {
-					limit = { check_variable = { mdt_b_inf = mdt_top } }
-					MDAE_order_inf = yes
-				}
-				else_if = {
 					limit = { check_variable = { mdt_b_civ = mdt_top } }
 					MDAE_order_civ = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_off = mdt_top } }
+					limit = { check_variable = { mdt_pick = 0 } }
+					set_temp_variable = { mdt_done = 0 }
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_inf = mdt_pick } }
+					MDAE_order_inf = yes
+				}
+				else_if = {
+					limit = { check_variable = { mdt_b_off = mdt_pick } }
 					MDAE_order_off = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_agr = mdt_top } }
+					limit = { check_variable = { mdt_b_agr = mdt_pick } }
 					MDAE_order_agr = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_chp = mdt_top } }
+					limit = { check_variable = { mdt_b_chp = mdt_pick } }
 					MDAE_order_chp = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_cmp = mdt_top } }
+					limit = { check_variable = { mdt_b_cmp = mdt_pick } }
 					MDAE_order_cmp = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_ref = mdt_top } }
+					limit = { check_variable = { mdt_b_ref = mdt_pick } }
 					MDAE_order_ref = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_net = mdt_top } }
+					limit = { check_variable = { mdt_b_net = mdt_pick } }
 					MDAE_order_net = yes
 				}
 				else_if = {
-					limit = { check_variable = { mdt_b_ral = mdt_top } }
+					limit = { check_variable = { mdt_b_ral = mdt_pick } }
 					MDAE_order_ral = yes
 				}
 			}
@@ -3796,6 +4197,7 @@ MDAE_power = {
 			value = energy_difference_variable
 			add = energy_consumption
 			add = free_fossil_powerplants_power
+			subtract = MDAE_reactor_lost
 		}
 	}
 	set_temp_variable = {
@@ -3996,10 +4398,16 @@ MDAE_values = {
 		limit = { check_variable = { mdt_w > workers_per_synthetic_refinery_display } }
 		set_temp_variable = { mdt_a_ref = 1 }
 	}
+	# chip and composite plants may use the whole reserve: they bring the most per worker
 	set_temp_variable = { mdt_a_chp = 0 }
 	if = {
-		limit = { check_variable = { mdt_idle > 60 } }
+		limit = { check_variable = { mdt_idle > workers_per_microchip_plant_display } }
 		set_temp_variable = { mdt_a_chp = 1 }
+	}
+	set_temp_variable = { mdt_a_cmp = 0 }
+	if = {
+		limit = { check_variable = { mdt_idle > workers_per_composite_plant_display } }
+		set_temp_variable = { mdt_a_cmp = 1 }
 	}
 	# how much a new civilian factory still builds before the plan ends or the work runs out
 	set_temp_variable = {
@@ -4283,7 +4691,7 @@ MDAE_scan = {
 			}
 			if = {
 				limit = {
-					check_variable = { mdt_a_chp = 1 }
+					check_variable = { mdt_a_cmp = 1 }
 					OR = {
 						AND = {
 							check_variable = { MDAE_p_cmp = 0 }
@@ -5017,9 +5425,9 @@ MDAE_track = {
 				add = { value = MDAE_p_off multiply = ROOT.workers_per_office_display }
 				add = { value = MDAE_p_agr multiply = ROOT.workers_per_agriculture_district_display }
 				add = { value = MDAE_p_ref multiply = ROOT.workers_per_synthetic_refinery_display }
-				add = { value = MDAE_p_chp multiply = 40 }
-				add = { value = MDAE_p_cmp multiply = 40 }
-				add = { value = MDAE_p_arm multiply = 20 }
+				add = { value = MDAE_p_chp multiply = ROOT.workers_per_microchip_plant_display }
+				add = { value = MDAE_p_cmp multiply = ROOT.workers_per_composite_plant_display }
+				add = { value = MDAE_p_arm multiply = ROOT.workers_per_mil_fac_display }
 			}
 		}
 		ROOT = {
@@ -5418,7 +5826,8 @@ MDAE_foreign_invest = {
 		set_country_flag = { flag = MDAE_foreign_wait value = 1 days = 30 }
 		if = {
 			limit = { check_variable = { mdt_found = 1 } }
-			# Same steps as the Invest button
+			# Same steps as the Invest button. Place -1 of these lists is where Millennium Dawn keeps the offer
+			# that is being prepared; places 0 to 14 belong to running projects
 			set_variable = { project_building_type^-1 = mdt_type }
 			set_variable = { project_build_amount^-1 = 1 }
 			var:mdt_state = { ROOT = { update_gui = yes } }
@@ -5459,7 +5868,7 @@ MDAE_energy_sales = {
 			array = energy_load_sharing_nations
 			set_temp_variable = { mdt_promised = { value = energy_difference_variable multiply = -1 max = 0 add = mdt_promised } }
 		}
-		set_temp_variable = { mdt_room = { value = energy_balance multiply = 0.6 subtract = MDAE_power_growth subtract = mdt_promised } }
+		set_temp_variable = { mdt_room = { value = energy_balance multiply = 0.6 subtract = MDAE_power_growth subtract = MDAE_reactor_lost subtract = mdt_promised } }
 		set_temp_variable = { mdt_most = 2 }
 		set_temp_variable = { mdt_found = 0 }
 		every_neighbor_country = {
@@ -5505,5 +5914,95 @@ MDAE_energy_sales = {
 			var:mdt_target = { ingame_update_setup = yes }
 			set_variable = { MDAE_last_action = 97 }
 		}
+	}
+}
+
+# Finds the seller with the most reactor fuel that would say yes. Conditions and numbers are those of
+# purchase_reactor_grade_material in Millennium Dawn (visible, selectable, ai_acceptance)
+MDAE_find_seller = {
+	set_temp_variable = { mdt_found = 0 }
+	set_temp_variable = { mdt_most = 4999 }
+	for_each_scope_loop = {
+		array = global.enrichment_countries
+		if = {
+			limit = {
+				exists = yes
+				is_ai = yes
+				has_war = no
+				has_enrichment_facilities = yes
+				has_reactor_material_stockpile = yes
+				ERI_is_not_transitional_government = yes
+				check_variable = { total_nuclear_reactor_fuel_production > nuclear_fuel_consumption }
+				NOT = { any_allied_country = { has_war_with = ROOT } }
+				NOT = { has_country_flag = recently_refused_diplomatic_action@ROOT }
+				ROOT = { NOT = { has_country_flag = recently_purchased_reactor_material_from_@PREV } }
+			}
+			# -10 to start with and +15 because it makes more than it uses, then opinion and difficulty
+			set_temp_variable = { mdt_yes = { value = opinion@ROOT multiply = 0.1 add = 5 } }
+			set_temp_variable = { mdt_x = { value = 2 subtract = global.difficulty multiply = 5 } }
+			add_to_temp_variable = { mdt_yes = mdt_x }
+			if = {
+				limit = { is_in_faction_with = ROOT }
+				add_to_temp_variable = { mdt_yes = 10 }
+			}
+			if = {
+				limit = { has_idea = NATO_member ROOT = { has_idea = NATO_member } }
+				add_to_temp_variable = { mdt_yes = 10 }
+			}
+			if = {
+				limit = { has_idea = CSTO_member ROOT = { has_idea = CSTO_member } }
+				add_to_temp_variable = { mdt_yes = 10 }
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { original_tag = CHI ROOT = { OR = { original_tag = USA original_tag = TAI original_tag = JAP } } }
+						AND = { original_tag = USA ROOT = { original_tag = CHI } }
+						AND = { original_tag = TAI ROOT = { original_tag = CHI } }
+						AND = { original_tag = JAP ROOT = { original_tag = CHI } }
+					}
+				}
+				add_to_temp_variable = { mdt_yes = -25 }
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { original_tag = SOV ROOT = { OR = { has_idea = NATO_member original_tag = FRA } } }
+						AND = { has_idea = NATO_member ROOT = { original_tag = SOV } }
+						AND = { original_tag = FRA ROOT = { original_tag = SOV } }
+					}
+				}
+				add_to_temp_variable = { mdt_yes = -15 }
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_yes > 0 }
+					check_variable = { var_reactor_material_stockpile > mdt_most }
+				}
+				set_temp_variable = { mdt_most = var_reactor_material_stockpile }
+				set_temp_variable = { mdt_target = THIS.id }
+				set_temp_variable = { mdt_found = 1 }
+			}
+		}
+	}
+}
+
+# The deal itself, exactly as in Millennium Dawn
+MDAE_reactor_deal = {
+	add_political_power = -25
+	var:mdt_target = {
+		set_temp_variable = { change_resource = -5000 }
+		change_reactor_grade_material_effect = yes
+		set_temp_variable = { treasury_change = 4 }
+		modify_treasury_effect = yes
+		ROOT = {
+			set_temp_variable = { change_resource = 5000 }
+			change_reactor_grade_material_effect = yes
+			set_temp_variable = { treasury_change = -4 }
+			modify_treasury_effect = yes
+			set_country_flag = { flag = recently_purchased_reactor_material_from_@PREV value = 1 days = 90 }
+		}
+		update_money_dirty_variable = yes
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: bought 5000 kg of reactor fuel from [THIS.GetName]"
 	}
 }

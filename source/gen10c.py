@@ -273,7 +273,7 @@ MDAE_build:
 MDAE_power:
     v.peak := max(v.peak*0.996, energy_consumption)
     t.unit := max(fossil_pp_energy_per_plant_display, 0.5)
-    t.supply := energy_difference_variable + energy_consumption + free_fossil_powerplants_power
+    t.supply := energy_difference_variable + energy_consumption + free_fossil_powerplants_power - v.reactor_lost
     t.lack := v.peak*1.04 + v.power_growth - t.supply - v.open_power*t.unit
     # without fuel the plants stand still, and more of them would not help
     if fuel_k < 1:

@@ -294,7 +294,7 @@ MDAE_energy_sales = {
 			array = energy_load_sharing_nations
 			set_temp_variable = { mdt_promised = { value = energy_difference_variable multiply = -1 max = 0 add = mdt_promised } }
 		}
-		set_temp_variable = { mdt_room = { value = energy_balance multiply = 0.6 subtract = MDAE_power_growth subtract = mdt_promised } }
+		set_temp_variable = { mdt_room = { value = energy_balance multiply = 0.6 subtract = MDAE_power_growth subtract = MDAE_reactor_lost subtract = mdt_promised } }
 		set_temp_variable = { mdt_most = 2 }
 		set_temp_variable = { mdt_found = 0 }
 		every_neighbor_country = {
@@ -343,6 +343,97 @@ MDAE_energy_sales = {
 	}
 }
 '''
+FOREIGN+='''
+# Finds the seller with the most reactor fuel that would say yes. Conditions and numbers are those of
+# purchase_reactor_grade_material in Millennium Dawn (visible, selectable, ai_acceptance)
+MDAE_find_seller = {
+	set_temp_variable = { mdt_found = 0 }
+	set_temp_variable = { mdt_most = 4999 }
+	for_each_scope_loop = {
+		array = global.enrichment_countries
+		if = {
+			limit = {
+				exists = yes
+				is_ai = yes
+				has_war = no
+				has_enrichment_facilities = yes
+				has_reactor_material_stockpile = yes
+				ERI_is_not_transitional_government = yes
+				check_variable = { total_nuclear_reactor_fuel_production > nuclear_fuel_consumption }
+				NOT = { any_allied_country = { has_war_with = ROOT } }
+				NOT = { has_country_flag = recently_refused_diplomatic_action@ROOT }
+				ROOT = { NOT = { has_country_flag = recently_purchased_reactor_material_from_@PREV } }
+			}
+			# -10 to start with and +15 because it makes more than it uses, then opinion and difficulty
+			set_temp_variable = { mdt_yes = { value = opinion@ROOT multiply = 0.1 add = 5 } }
+			set_temp_variable = { mdt_x = { value = 2 subtract = global.difficulty multiply = 5 } }
+			add_to_temp_variable = { mdt_yes = mdt_x }
+			if = {
+				limit = { is_in_faction_with = ROOT }
+				add_to_temp_variable = { mdt_yes = 10 }
+			}
+			if = {
+				limit = { has_idea = NATO_member ROOT = { has_idea = NATO_member } }
+				add_to_temp_variable = { mdt_yes = 10 }
+			}
+			if = {
+				limit = { has_idea = CSTO_member ROOT = { has_idea = CSTO_member } }
+				add_to_temp_variable = { mdt_yes = 10 }
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { original_tag = CHI ROOT = { OR = { original_tag = USA original_tag = TAI original_tag = JAP } } }
+						AND = { original_tag = USA ROOT = { original_tag = CHI } }
+						AND = { original_tag = TAI ROOT = { original_tag = CHI } }
+						AND = { original_tag = JAP ROOT = { original_tag = CHI } }
+					}
+				}
+				add_to_temp_variable = { mdt_yes = -25 }
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { original_tag = SOV ROOT = { OR = { has_idea = NATO_member original_tag = FRA } } }
+						AND = { has_idea = NATO_member ROOT = { original_tag = SOV } }
+						AND = { original_tag = FRA ROOT = { original_tag = SOV } }
+					}
+				}
+				add_to_temp_variable = { mdt_yes = -15 }
+			}
+			if = {
+				limit = {
+					check_variable = { mdt_yes > 0 }
+					check_variable = { var_reactor_material_stockpile > mdt_most }
+				}
+				set_temp_variable = { mdt_most = var_reactor_material_stockpile }
+				set_temp_variable = { mdt_target = THIS.id }
+				set_temp_variable = { mdt_found = 1 }
+			}
+		}
+	}
+}
+
+# The deal itself, exactly as in Millennium Dawn
+MDAE_reactor_deal = {
+	add_political_power = -25
+	var:mdt_target = {
+		set_temp_variable = { change_resource = -5000 }
+		change_reactor_grade_material_effect = yes
+		set_temp_variable = { treasury_change = 4 }
+		modify_treasury_effect = yes
+		ROOT = {
+			set_temp_variable = { change_resource = 5000 }
+			change_reactor_grade_material_effect = yes
+			set_temp_variable = { treasury_change = -4 }
+			modify_treasury_effect = yes
+			set_country_flag = { flag = recently_purchased_reactor_material_from_@PREV value = 1 days = 90 }
+		}
+		update_money_dirty_variable = yes
+		log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: bought 5000 kg of reactor fuel from [THIS.GetName]"
+	}
+}
+'''
 WEEK='''
 MDAE_weekly:
     if any(!hasvar(MDAE_version) | MDAE_version < 100):
@@ -355,6 +446,7 @@ MDAE_weekly:
     v.print_inc *= 0.97
     update_economic_cycle_cost!
     MDAE_treasury!
+    MDAE_reactor_fuel!
     MDAE_policy!
     if !flag(MDAE_no_tricks):
         MDAE_lease!
@@ -399,7 +491,7 @@ HEAD='''# Auto Economy for Millennium Dawn, version 1.2
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.
 '''
-PARTS=[START,WEEK,READ,TREASURY,POLICY,TRY_BIG,TRY_CALM,TRY_LAWS,TRY_LAW2,TRY_TAX,TRY_CASH,TRY_CURRENCY,TRY_SLOT,BUY,LEASE,FUEL,BUILD,PREP,SCAN,ORDER,TRACK,MONTH,EXTRAS]
+PARTS=[START,WEEK,READ,TREASURY,REACTOR,POLICY,TRY_BIG,TRY_CALM,TRY_LAWS,TRY_LAW2,TRY_TAX,TRY_CASH,TRY_CURRENCY,TRY_SLOT,BUY,LEASE,FUEL,BUILD,PREP,SCAN,ORDER,TRACK,MONTH,EXTRAS]
 def effects():
     return HEAD+'\n'+'\n'.join(build(p).strip('\n')+'\n' for p in PARTS)+FOREIGN
 def write(d):

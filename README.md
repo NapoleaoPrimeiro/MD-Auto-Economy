@@ -2,7 +2,7 @@
 
 A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any country: construction, taxes, budgets, laws, debt, the economic cycle, power and protests.
 
-**Version 1.1**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19.
+**Version 1.2**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19.
 
 > Not tested in the real game yet. It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts. Try it in a new game or on a copy of your save first.
 
@@ -23,6 +23,7 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 - In a deep crisis it asks the IMF for a bailout. If a window then opens where the IMF wants something in return, choose the first answer (agree).
 - Watches the protests and calms them before they become a civil war.
 - Buys building slots, research slots, fuel and oil when you need them, and speeds up productivity in your biggest state when Political Power is left over.
+- Buys reactor fuel from other countries, so your nuclear plants keep running.
 - When no country sells more oil, it keeps more of your own oil at home, builds bigger fuel reserves and stops leasing more factories until the shortage is over.
 
 Every action pays its normal price. Nothing is free and nothing is instant.
@@ -39,9 +40,11 @@ The texts are in English and Portuguese. Other game languages show the English t
 
 If you turn the mod off, leased factories stay leased and keep costing money until you give them back in the Economy window.
 
-## Known problem
+## Known problems
 
-China and India can still run out of fuel now and then from about 2014, because the world does not sell enough oil for them. Research the electrification technologies early: people then burn less fuel.
+- China and India can still run out of fuel now and then from about 2014, because the world does not sell enough oil for them. Research the electrification technologies early: people then burn less fuel.
+- The Vatican, Nagorno-Karabakh, and the rebel states of the PUK (Iraqi Kurdistan) and the MLC (Congo) go broke whatever the mod does, because Millennium Dawn starts them with costs far above their income.
+- In very rich small countries like Luxembourg or Qatar almost everybody already has a job, so new buildings bring little there.
 
 ## If something is wrong
 

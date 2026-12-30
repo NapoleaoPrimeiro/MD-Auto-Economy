@@ -90,7 +90,7 @@ class World(Lang):
         W.D=data(root);D=W.D
         super().__init__(root);W.rng.seed(seed);W.year=year;W.date0=year;W.countries=[];W.from_scope=None;W.root_scope=None
         W.warn=collections.Counter()
-        W.G.v.update({'year':float(year),'month':1.0,'threat':0.0,'average_world_productivity':650.0,'productivity_center':1000.0,'roi_rate_cap':0.2,'date':0.0})
+        W.G.v.update({'year':float(year),'month':1.0,'threat':0.0,'average_world_productivity':650.0,'productivity_center':1000.0,'roi_rate_cap':0.2,'date':0.0,'difficulty':float(os.environ.get('MDDIFF','2'))})
         W.engine();W.BCT=[b for b,x in D.bld.items() if x['ct']]
         me=W.mkcountry(tag,1000);W.main=me;W.tags[tag]=me;me.ex['ai']=False
         sts=[]
@@ -100,7 +100,7 @@ class World(Lang):
             if own and own[0]==tag:sts.append(W.mkstate(i,d,f,me))
         if not sts:raise Exception('no states for '+tag)
         me.ex['states']=sts
-        W.others()
+        W.others();W.sellers()
         W.root_scope=me
         W.mdirty=True
         W.history(tag)
@@ -139,6 +139,15 @@ class World(Lang):
                 if own and own[0]==t and d.get('resources'):c.ex['states'].append(W.mkstate(i,d,f,c))
             c.ex['ideas'].add('mixed_economy');c.ex['imp']={}
     EXPORTERS=('SAU','SOV','VEN','CHI','USA','CAN','SAF','KAZ','TUR','THA','IND')
+    # reactor fuel: enrichment plants, made per week, used per week, stock at the start. Other buyers take half of what is left over
+    ENRICH={'USA':(2,700,1066,82500),'SOV':(4,1400,246,15000),'FRA':(2,700,738,45000),'GER':(1,350,264,20000),'ENG':(1,350,164,300),'HOL':(1,350,33,2500),'CHI':(2,700,70,300),'JAP':(2,700,462,300),'RAJ':(1,350,35,2500)};SELLSHARE=0.5
+    def sellers(W):
+        W.sell=[];a=W.G.arr.setdefault('enrichment_countries',[])
+        for k,(t,(n,made,used,stock)) in enumerate(W.ENRICH.items()):
+            if t==W.main.tag or t not in W.D.countries:continue
+            c=W.tags.get(t) or W.mkcountry(t,2101+k)
+            c.v.update(undamaged_enrichment_facilities=float(n),total_enrichment_facilities=float(n),total_nuclear_reactor_fuel_production=float(made),nuclear_fuel_consumption=float(used),var_reactor_material_stockpile=float(stock));c.v.setdefault('treasury',100.0)
+            W.sell.append(c);a.append(float(c.id))
     # ---- modifiers
     def mod(W,s,name,f=None):
         if s is None:return 0.0
@@ -387,7 +396,13 @@ class World(Lang):
             return h
         F('add_days_mission_timeout',addt)
         F('activate_decision',lambda o,v,c:(lambda f:W.imfask(f) if v=='bankruptcy_seek_bailout_from_imf' else (f.s.ex['decisions'].add(v),W.decq.append((W.day+90,f.s,v)))));F('remove_decision',lambda o,v,c:(lambda f:f.s.ex['decisions'].discard(v)))
-        F('complete_special_project',lambda o,v,c:(lambda f,n=(v if isinstance(v,str) else {a:z for a,_,z in v}.get('project','')).replace('sp:',''):f.s.ex.setdefault('sp',set()).add(n)))
+        def csp(o,v,c):
+            n=(v if isinstance(v,str) else {a:z for a,_,z in v}.get('project','')).replace('sp:','')
+            def h(f):
+                f.s.ex.setdefault('sp',set()).add(n)
+                if n=='sp_nuclear_energy':f.s.v['var_reactor_material_stockpile']=300.0;f.s.flags['enabled_nuclear_reactor_fuel_production']=(1.0,1e9)   # its country_effects run too (effects_documentation.md)
+            return h
+        F('complete_special_project',csp)
         F('set_capital',lambda o,v,c:None)
         F('add_manpower',lambda o,v,c:None)
         F('add_fuel',lambda o,v,c:(lambda f,g=W.val(v,c):W.fueladd(f.s,g(f))));F('set_fuel_ratio',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('fuel',g(f)*W.fuelcap(f.s))))
@@ -589,6 +604,8 @@ class World(Lang):
         W.tmp.clear();W.run('calculate_energy_use',me)
         if W.flag(me,'automation_energy_consumption_policy') and 'automation_energy_consumption_policy_weekly' in W.E:W.run('automation_energy_consumption_policy_weekly',me)
         W.tmp.clear();W.run('nuclear_reactor_fuel_consumption',me)
+        for c in W.sell:
+            d=c.v['total_nuclear_reactor_fuel_production']-c.v['nuclear_fuel_consumption'];c.v['var_reactor_material_stockpile']=max(0.0,c.v['var_reactor_material_stockpile']+d*(W.SELLSHARE if d>0 else 1))
     def flag(W,s,f):
         x=s.flags.get(f);return x is not None and x[1]>W.day
     AUTO=('automation_population_tax','automation_corporate_tax','automation_budget_bureaucracy','automation_budget_crime_fighting','automation_budget_education_budget','automation_budget_health_budget','automation_budget_social_budget','automation_budget_military_spending')

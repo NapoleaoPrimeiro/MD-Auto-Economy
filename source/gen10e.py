@@ -15,7 +15,7 @@ TOGGLES=[ # key, flag, icon, English name, English text, Portuguese name, Portug
 ('taxes','MDAE_no_taxes','fundraising','taxes','Moves the corporate and population tax, one point at a time.','impostos','Ajusta o imposto das empresas e o da população, um ponto por vez.'),
 ('laws','MDAE_no_laws','political_discourse','budgets and laws','Budgets, currency, economic cycle, corruption, and the trade, employment, mining, healthcare, border and upkeep laws.','orçamentos e leis','Orçamentos, moeda, ciclo econômico, corrupção e as leis de comércio, emprego, mineração, saúde, fronteiras e manutenção.'),
 ('tricks','MDAE_no_tricks','fundraising','money tools','Prints money, sets the central bank rate, leases factories, and asks the IMF for a bailout in a deep crisis.','ferramentas de dinheiro','Imprime dinheiro, define os juros do banco central, aluga fábricas e pede um resgate ao FMI em uma crise grave.'),
-('trade','MDAE_no_trade','operation','fuel imports','Buys fuel, and oil if that is not enough, when you are running out.','importação de combustível','Compra combustível, e petróleo se não bastar, quando está acabando.'),
+('trade','MDAE_no_trade','operation','fuel imports','Buys fuel, oil and reactor fuel when you are running out.','importação de combustível','Compra combustível, petróleo e combustível nuclear quando está acabando.'),
 ('foreign','MDAE_no_foreign','decision','foreign deals','Sends investment offers to friends and sells spare energy.','negócios no exterior','Envia ofertas de investimento a países amigos e vende energia que sobra.')]
 D=[] # name, icon, visible, effect, available, en, en_desc, pt, pt_desc
 def dec(n,icon,vis,eff,avail,*t):D.append((n,icon,vis,eff,avail,*t))
@@ -79,7 +79,7 @@ MOVES={11:('More money for bureaucracy','Mais dinheiro para a burocracia'),12:('
 102:('A jobs program to calm the protests','Um programa de empregos para acalmar os protestos'),
 103:('Looser border law','Lei de fronteiras mais flexível'),104:('Currency backed by gold','Moeda com lastro em ouro'),105:('Currency backed by silver','Moeda com lastro em prata'),
 106:('Currency backed by gold and silver','Moeda com lastro em ouro e prata'),107:('Japanese yen as reserve currency','Iene japonês como moeda de reserva'),108:('Bitcoin as reserve currency','Bitcoin como moeda de reserva'),
-109:('No foreign reserve currency','Nenhuma moeda de reserva estrangeira'),111:('A bailout from the IMF','Um resgate do FMI'),112:('Faster productivity in a state','Produtividade mais rápida num estado'),113:('Less open trade law','Lei de comércio mais fechada'),0:('Nothing yet','Nada ainda')}
+109:('No foreign reserve currency','Nenhuma moeda de reserva estrangeira'),111:('A bailout from the IMF','Um resgate do FMI'),112:('Faster productivity in a state','Produtividade mais rápida num estado'),113:('Less open trade law','Lei de comércio mais fechada'),114:('Reactor fuel for the nuclear plants','Combustível nuclear para as usinas'),0:('Nothing yet','Nada ainda')}
 BNAMES={1:('Civilian factory','Fábrica civil'),2:('Offices','Escritórios'),3:('Agriculture district','Distrito agrícola'),4:('Microchip plant','Fábrica de microchips'),5:('Composite plant','Fábrica de compósitos'),
 6:('Synthetic refinery','Refinaria sintética'),7:('Military factory','Fábrica militar'),8:('Internet station','Estação de internet'),9:('Rail terminal','Terminal ferroviário'),10:('Infrastructure','Infraestrutura'),11:('Fossil power plant','Usina a combustível fóssil'),12:('Strategic resource reserve','Reserva de recursos estratégicos'),0:('Nothing yet','Nada ainda')}
 # ---------------------------------------------------------------- live texts
@@ -94,6 +94,7 @@ ADVICE=[('bankrupt','has_active_mission = bankruptcy_incoming_collapse'),
 ('bailout','has_country_flag = MDAE_x_bailout'),
 ('protest','has_active_mission = MD_incoming_protest_movement'),
 ('fuel','has_country_flag = MDAE_dry'),
+('reactor',var('MDAE_reactor_lost > 0')+' '+var('MDAE_reactor_left < 26')),
 ('locked','NOT = { MDAE_cycle_can_climb = yes } NOT = { has_idea = economic_boom }'),
 ('cycle','MDAE_cycle_can_climb = yes '+UNREACH),
 ('stability','has_stability < 0.25'),
@@ -131,6 +132,7 @@ EN={'MDAE_category':'Auto Economy','MDAE_category_desc':'[MDAE_GetStatus]',
 'MDAE_advice_slots':'Almost every building slot is used. Research the railway technologies, each one adds 5% more slots, and pick national focuses that add building slots.',
 'MDAE_advice_protest':'People are protesting. The mod raises budgets and makes promises to calm them. Avoid wars and focuses that cost stability.',
 'MDAE_advice_fuel':'Fuel is short and no country sells more oil. Research the electrification technologies first, because they lower how much fuel your people burn, and then fuel refining.',
+'MDAE_advice_reactor':'Your nuclear plants have reactor fuel for [?MDAE_reactor_left|0] more weeks and no country sells you any. Improve relations with a country that makes it, for example Russia, China, India, Germany, the Netherlands or the United Kingdom.',
 'MDAE_advice_locked':'Your economic cycle is locked by a national problem. Do the national focus that solves it as early as you can.',
 'MDAE_advice_cycle':'The next step of the economic cycle costs [?MDAE_cycle_price|0] Political Power, more than anyone can save. A national focus of your country makes it cheaper.',
 'MDAE_advice_stability':'Stability is very low. Pick national focuses and advisors that add stability.',
@@ -157,6 +159,7 @@ PT={'MDAE_category':'Economia Automática','MDAE_category_desc':'[MDAE_GetStatus
 'MDAE_advice_slots':'Quase todos os espaços para construir estão ocupados. Pesquise as tecnologias de ferrovias, cada uma dá 5% mais espaços, e escolha focos nacionais que dão espaços para construir.',
 'MDAE_advice_protest':'O povo está protestando. O mod aumenta orçamentos e faz promessas para acalmar. Evite guerras e focos que custam estabilidade.',
 'MDAE_advice_fuel':'Falta combustível e nenhum país vende mais petróleo. Pesquise primeiro as tecnologias de eletrificação, porque elas diminuem o combustível que o povo gasta, e depois a refinação de combustível.',
+'MDAE_advice_reactor':'Suas usinas nucleares têm combustível para mais [?MDAE_reactor_left|0] semanas e nenhum país vende para você. Melhore as relações com um país que produz, por exemplo Rússia, China, Índia, Alemanha, Holanda ou Reino Unido.',
 'MDAE_advice_locked':'Seu ciclo econômico está travado por um problema nacional. Faça o quanto antes o foco nacional que resolve isso.',
 'MDAE_advice_cycle':'A próxima fase do ciclo econômico custa [?MDAE_cycle_price|0] de poder político, mais do que é possível juntar. Um foco nacional do seu país deixa mais barato.',
 'MDAE_advice_stability':'A estabilidade está muito baixa. Escolha focos nacionais e conselheiros que dão estabilidade.',
@@ -194,6 +197,7 @@ WHAT IT DOES, FOR ANY COUNTRY
 - Watches the protests and calms them before they become a civil war.
 - Buys building slots, research slots, fuel and oil when you need them, and speeds up productivity
   in your biggest state when Political Power is left over.
+- Buys reactor fuel from other countries, so your nuclear plants keep running.
 - When no country sells more oil, it keeps more of your own oil at home, builds bigger fuel
   reserves and stops leasing more factories until the shortage is over.
 Every action pays its normal price. Nothing is free and nothing is instant.

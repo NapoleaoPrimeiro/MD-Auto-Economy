@@ -6,7 +6,7 @@ from multiprocessing import Pool
 def one(a):
     tag,yrs,name,mod=a;import run10,world;sys.modules['__main__'].Data=world.Data
     try:
-        W=run10.World(run10.SP+'md203',tag);W.AUTOIMPORT=False;W.HANDOIL=False
+        W=run10.World(run10.SP+__import__('os').environ.get('MDROOT','md203'),tag);W.AUTOIMPORT=False;W.HANDOIL=False
         run10.loadmod(W,mod);m=W.main;W.run('MDAE_enable',m);lm=[W.G.v['month']];g0=m.v['gdp_total'];dark=0
         def h(W):
             if W.G.v['month']!=lm[0]:lm[0]=W.G.v['month'];W.tmp.clear();W.run('MDAE_monthly_report',m)

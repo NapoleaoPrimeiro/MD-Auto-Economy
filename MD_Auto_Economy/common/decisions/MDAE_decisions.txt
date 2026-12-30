@@ -251,7 +251,7 @@ MDAE_category = {
 		cost = 0
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
-		available = { check_variable = { MDAE_open > 0 } }
+		available = { OR = { check_variable = { MDAE_open > 0 } check_variable = { MDAE_open_power > 0 } } }
 		complete_effect = {
 			set_variable = { MDAE_forget = 1 }
 		}

@@ -12,7 +12,7 @@ python3 gen10e.py out
 | --- | --- |
 | `dsl.py` | turns my short notation into Hearts of Iron IV script; the tuning numbers are in `P` |
 | `gen10a.py` | what money, Political Power and factories are worth, and the value of every possible move |
-| `gen10b.py` | carrying out a move, leasing, treasury, fuel |
+| `gen10b.py` | carrying out a move, leasing, treasury, fuel, reactor fuel |
 | `gen10c.py` | the builder and keeping count of the orders |
 | `gen10d.py` | switching on and off, updates, the weekly plan, foreign deals |
 | `gen10e.py` | buttons, panel, texts, readme |
@@ -49,3 +49,5 @@ git -C md worktree add ../md203 d8398dbf1ee12bea46ab07259643fe9dcac04cc3
 | `python3 scopelint.py FILE` | finds variables that are read but never written |
 
 `world.py` is the simulator itself, `pdx.py` reads and runs the script language, `gdp0.json` lists the countries.
+
+Two settings go in front of a command. `MDDIFF=4` sets the difficulty, 0 is the easiest and 4 the hardest: with 4 hardly any country sells reactor fuel. `MDROOT=md` makes `curve.py` use the newer Millennium Dawn.

@@ -17,10 +17,10 @@ def one(a):
             if n<52:continue
             k+=1;civ=W.E['num_of_civilian_factories'](m) if callable(W.E.get('num_of_civilian_factories')) else 0
             free=v.get('MDAE_civs_free',0);q=v.get('MDAE_open',0)+v.get('MDAE_open_power',0)
-            add('cash',100*max(v['treasury'],0)/g);add('debt',100*v['debt']/g);add('int',v['interest_rate']);add('unemp',100*v.get('total_unemployed_percentage_display',0));add('jobs_open',100*(1-min(v.get('offices_manpower_fulfillment',1),v.get('civilian_factories_manpower_fulfillment',1),v.get('microchip_plant_manpower_fulfillment',1),v.get('internet_stations_manpower_fulfillment',1))))
+            add('cash',100*max(v['treasury'],0)/g);add('debt',100*v.get('debt',0)/g);add('int',v['interest_rate']);add('unemp',100*v.get('total_unemployed_percentage_display',0));add('jobs_open',100*(1-min(v.get('offices_manpower_fulfillment',1),v.get('civilian_factories_manpower_fulfillment',1),v.get('microchip_plant_manpower_fulfillment',1),v.get('internet_stations_manpower_fulfillment',1))))
             add('pp',m.ex['pp']);add('free',free);add('lost',free if q<1 else 0);add('nofac',free<1);add('dark',v.get('energy_difference_variable',0)<0);add('stab',100*W.stab(m));add('slots',v.get('MDAE_free',0));add('ctax',v['corporate_tax_rate']);add('ptax',v['population_tax_rate']);add('leased',v.get('leased_factories',0));add('goods',v.get('MDAE_goods',0))
         p=dict(getattr(W,'prot',{}));r={n:round(x/max(k,1),2) for n,x in S.items()}
-        return dict(tag=tag,x=round(m.v['gdp_total']/g0,3),g0=round(g0,1),pc=round(m.v['gdp_per_capita'],1),yr=yr,wars=p.get('civil wars',0),rev=p.get('revolts',0),dry=m.ex.get('ndry',0),end=dict(cash=round(100*m.v['treasury']/m.v['gdp_total']),debt=round(100*m.v['debt']/m.v['gdp_total']),pp=round(m.ex['pp']),leased=m.v.get('leased_factories',0)),**r)
+        return dict(tag=tag,x=round(m.v['gdp_total']/g0,3),g0=round(g0,1),pc=round(m.v['gdp_per_capita'],1),yr=yr,wars=p.get('civil wars',0),rev=p.get('revolts',0),dry=m.ex.get('ndry',0),end=dict(cash=round(100*m.v['treasury']/m.v['gdp_total']),debt=round(100*m.v.get('debt',0)/m.v['gdp_total']),pp=round(m.ex['pp']),leased=m.v.get('leased_factories',0)),**r)
     except Exception:
         import traceback;return dict(tag=tag,err=traceback.format_exc()[-300:])
 if __name__=='__main__':

@@ -329,7 +329,7 @@ MDAE_policy:
         else:
             if t.loops == 1:
                 v.pp_worth := min(t.best*0.2 + v.pp_worth*0.8, §ppcap§)
-            t.need := t.best_cost + v.keep_pp
+            t.need := t.best_cost + v.keep_pp + t.hold
             if political_power >= t.need:
                 MDAE_buy!
             else:
@@ -455,6 +455,44 @@ MDAE_treasury:
             temp repay_debt_max := 0
             temp repay_debt_amount := t.spare
             repay_manual_debt_effect!
+'''
+REACTOR=f'''
+# Nuclear plants stand still once their reactor fuel is used up, and most countries can't make it themselves.
+# Millennium Dawn sells it with the diplomatic action purchase_reactor_grade_material: 5000 kg for 4 billion and
+# 25 Political Power, once every 90 days from each seller.
+MDAE_reactor_fuel:
+    t.hold := 0
+    v.reactor_lost := 0
+    v.reactor_left := 999
+    if nuclear_reactors > 0 & nuclear_fuel_consumption > 0.01 & !flag(disable_nuclear_power_plant_flag) & !idea(non_nuclear_power):
+        t.use := nuclear_fuel_consumption - total_nuclear_reactor_fuel_production
+        # own enrichment plants that are switched off
+        if t.use > 0 & undamaged_enrichment_facilities > 0 & !flag(enabled_nuclear_reactor_fuel_production):
+            set_country_flag = enabled_nuclear_reactor_fuel_production
+        if t.use > 0.01:
+            v.reactor_left := min(var_reactor_material_stockpile/t.use, 999)
+            if v.reactor_left < §nplan§ & !flag(MDAE_no_trade):
+                t.found := 0
+                # 4 billion is too much for a tiny economy
+                if gdp_total > 16 & !mission(bankruptcy_incoming_collapse) & no(MD_special_countries):
+                    MDAE_find_seller!
+                t.need := v.keep_pp + 25
+                if t.found == 0:
+                    # nobody sells: other plants have to be ready when the reactors stop
+                    v.reactor_lost := 0.01
+                    if var_reactor_material_stockpile > 0:
+                        v.reactor_lost := nuclear_energy_generation*t.use/nuclear_fuel_consumption
+                elif v.reactor_left < §nbuy§:
+                    if political_power < t.need:
+                        # save for it
+                        t.hold := 25
+                    else:
+                        t.loan := v.reserve*0.5 + 4 - treasury
+                        if t.loan > 0 & v.reactor_left < §nloan§ & interest_rate < 20 & !mission(cheap_loan_from_the_imf_mission):
+                            MDAE_borrow!
+                        if treasury > 4:
+                            MDAE_reactor_deal!
+                            v.last_action := 114
 '''
 FUEL=f'''
 # Fossil power plants burn fuel. The market sells 100k fuel for 0.1b every four weeks, which is far cheaper

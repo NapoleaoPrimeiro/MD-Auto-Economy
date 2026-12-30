@@ -53,6 +53,10 @@ defined_text = {
 		localization_key = MDAE_advice_fuel
 	}
 	text = {
+		trigger = { check_variable = { MDAE_reactor_lost > 0 } check_variable = { MDAE_reactor_left < 26 } }
+		localization_key = MDAE_advice_reactor
+	}
+	text = {
 		trigger = { NOT = { MDAE_cycle_can_climb = yes } NOT = { has_idea = economic_boom } }
 		localization_key = MDAE_advice_locked
 	}
@@ -311,6 +315,10 @@ defined_text = {
 		localization_key = MDAE_m_113
 	}
 	text = {
+		trigger = { check_variable = { MDAE_last_action = 114 } }
+		localization_key = MDAE_m_114
+	}
+	text = {
 		localization_key = MDAE_m_0
 	}
 }
@@ -499,6 +507,10 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { MDAE_goal = 113 } }
 		localization_key = MDAE_m_113
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 114 } }
+		localization_key = MDAE_m_114
 	}
 	text = {
 		localization_key = MDAE_m_0

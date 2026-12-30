@@ -167,7 +167,7 @@ def pretty(txt,width=110):
         emit(it,0,True)
     return '\n'.join(out)+'\n'
 import os,json
-P=dict(print_w=0,infra_w=1,chips=1,rich=3,civ_years=6,thr=0.1,sig=1,lam0=0.15,lamk=1,lams=0.2,unrest=1,prev=1,ppcap=40,cbmax=8,bail=-6,burx=-99,prodm=60,lbar=1.15,lback=0.7,lciv=5,lfl=-25,lnorm=0.2,lone=0.35,oilmin=1,tfew=6,fbuy=30,fimp=45,plan=0,cfirst=0,cforce=0,cuntil=2008,dryl=1,silo=1,tdn=9,wk0=1,disc=0.2,lfl2=-40,save=2,runciv=2,runciv1=3,runbar=0.2,runbar1=0.12)   # numbers to tune
+P=dict(print_w=0,infra_w=1,chips=1,rich=3,civ_years=6,thr=0.1,sig=1,lam0=0.15,lamk=1,lams=0.2,unrest=1,prev=1,ppcap=40,cbmax=8,bail=-6,burx=-99,prodm=60,lbar=1.15,lback=0.7,lciv=5,lfl=-25,lnorm=0.2,lone=0.35,oilmin=1,tfew=6,fbuy=30,fimp=45,plan=0,cfirst=0,cforce=0,cuntil=2008,dryl=1,silo=1,tdn=9,wk0=1,disc=0.2,lfl2=-40,save=2,runciv=2,runciv1=3,runbar=0.2,runbar1=0.12,nplan=52,nbuy=20,nloan=13)   # numbers to tune
 P.update(json.loads(os.environ.get('MDP','{}')))
 def build(src):return pretty(compile_(re.sub(r'§(\w+)§',lambda m:str(P[m[1]]),src)))
 if __name__=='__main__':

@@ -39,7 +39,7 @@
  MDAE_settings_hide:0 "Hide settings"
  MDAE_settings_hide_desc:0 ""
  MDAE_mode_auto:0 "Mode: Automatic"
- MDAE_mode_auto_desc:0 "Only economy in peace. In war, every second new building is a military factory."
+ MDAE_mode_auto_desc:0 "Only economy in peace and in small wars. When your enemies have at least half your strength or you are losing land, every second new building is a military factory."
  MDAE_mode_civ:0 "Mode: Civilian"
  MDAE_mode_civ_desc:0 "Never builds military factories."
  MDAE_mode_mil:0 "Mode: Military"

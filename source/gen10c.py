@@ -202,7 +202,8 @@ MDAE_build:
         t.half := mod_(v.turn, 2)
         t.want_arms := 0
         if t.half == 1:
-            if any(MDAE_mode == 2 | MDAE_mode == 0 & {has_war = yes}):
+            # a small far-off war can last for years and must not take half of all construction
+            if any(MDAE_mode == 2 | MDAE_mode == 0 & {has_war = yes} & any({enemies_strength_ratio > 0.5} | {surrender_progress > 0.1})):
                 t.want_arms := 1
         MDAE_look!
         if t.ref > 0:

@@ -36,6 +36,8 @@ Research, national focuses, politics, war, and defaulting on your debt. The pane
 
 "Show settings" in the panel: civilian or military mode, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports and foreign deals.
 
+In automatic mode every second new building is a military factory during a serious war: your enemies have at least half your strength, or you are losing land. In small wars nothing changes.
+
 The texts are in English and Portuguese. Other game languages show the English text.
 
 If you turn the mod off, leased factories stay leased and keep costing money until you give them back in the Economy window.

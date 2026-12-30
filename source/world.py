@@ -141,6 +141,7 @@ class World(Lang):
     EXPORTERS=('SAU','SOV','VEN','CHI','USA','CAN','SAF','KAZ','TUR','THA','IND')
     # reactor fuel: enrichment plants, made per week, used per week, stock at the start. Other buyers take half of what is left over
     ENRICH={'USA':(2,700,1066,82500),'SOV':(4,1400,246,15000),'FRA':(2,700,738,45000),'GER':(1,350,264,20000),'ENG':(1,350,164,300),'HOL':(1,350,33,2500),'CHI':(2,700,70,300),'JAP':(2,700,462,300),'RAJ':(1,350,35,2500)};SELLSHARE=0.5
+    ENEMY=0.0  # strength of all enemies compared with the own country
     def sellers(W):
         W.sell=[];a=W.G.arr.setdefault('enrichment_countries',[])
         for k,(t,(n,made,used,stock)) in enumerate(W.ENRICH.items()):
@@ -296,6 +297,7 @@ class World(Lang):
         for n in('has_war','is_subject','is_in_faction','has_capitulated','is_faction_leader','has_civil_war','is_staging_coup','is_major','has_intelligence_agency','is_puppet','is_guaranteed_by_others','has_volunteers','is_lend_leasing','is_justifying_wargoal_against','has_manpower_for_recruit_change_to'):
             T(n,lambda o,v,c:(lambda f:v=='no'))
         T('has_war_with',lambda o,v,c:(lambda f:False));T('is_in_faction_with',lambda o,v,c:(lambda f:False));T('is_subject_of',lambda o,v,c:(lambda f:False));T('is_puppet_of',lambda o,v,c:(lambda f:False));T('has_opinion',lambda o,v,c:(lambda f:True))
+        T('enemies_strength_ratio',cmp(lambda s:W.ENEMY));T('surrender_progress',cmp(lambda s:0.0))
         T('has_subject',lambda o,v,c:(lambda f:False));T('has_trait',lambda o,v,c:(lambda f:False));T('has_character',lambda o,v,c:(lambda f:False));T('is_special_project_completed',lambda o,v,c:(lambda f:v.replace('sp:','') in f.s.ex.get('sp',())))
         def exists(o,v,c):
             if v in('yes','no'):return lambda f:(f.s is not None)==(v=='yes')

@@ -39,7 +39,7 @@
  MDAE_settings_hide:0 "Esconder configurações"
  MDAE_settings_hide_desc:0 ""
  MDAE_mode_auto:0 "Modo: Automático"
- MDAE_mode_auto_desc:0 "Só economia em tempos de paz. Em guerra, uma em cada duas novas construções é uma fábrica militar."
+ MDAE_mode_auto_desc:0 "Só economia em tempos de paz e em guerras pequenas. Quando os inimigos têm pelo menos metade da sua força ou você está perdendo território, uma em cada duas novas construções é uma fábrica militar."
  MDAE_mode_civ:0 "Modo: Civil"
  MDAE_mode_civ_desc:0 "Nunca constrói fábricas militares."
  MDAE_mode_mil:0 "Modo: Militar"

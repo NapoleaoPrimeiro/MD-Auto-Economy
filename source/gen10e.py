@@ -25,7 +25,7 @@ dec('MDAE_settings_show','decision',ON+' '+no('MDAE_settings'),'set_country_flag
  'Show settings','Goal of the economy, end of the plan, Political Power kept for you, and switches for each part of the mod.','Mostrar configurações','Objetivo da economia, fim do plano, poder político guardado para você e botões para cada parte do mod.')
 dec('MDAE_settings_hide','decision',SET,'clr_country_flag = MDAE_settings','',
  'Hide settings','','Esconder configurações','')
-MODES=[('auto',0,'industry','Mode: Automatic','Only economy in peace. In war, every second new building is a military factory.','Modo: Automático','Só economia em tempos de paz. Em guerra, uma em cada duas novas construções é uma fábrica militar.'),
+MODES=[('auto',0,'industry','Mode: Automatic','Only economy in peace and in small wars. When your enemies have at least half your strength or you are losing land, every second new building is a military factory.','Modo: Automático','Só economia em tempos de paz e em guerras pequenas. Quando os inimigos têm pelo menos metade da sua força ou você está perdendo território, uma em cada duas novas construções é uma fábrica militar.'),
 ('civ',1,'factory','Mode: Civilian','Never builds military factories.','Modo: Civil','Nunca constrói fábricas militares.'),
 ('mil',2,'military','Mode: Military','Every second new building is a military factory. GDP grows more slowly.','Modo: Militar','Uma em cada duas novas construções é uma fábrica militar. O PIB cresce mais devagar.')]
 for k,n,ic,*t in MODES:
@@ -209,6 +209,8 @@ SETTINGS
 "Show settings" in the panel: civilian or military mode, the year your plan ends, Political Power
 to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools,
 fuel imports and foreign deals.
+In automatic mode every second new building is a military factory during a serious war: your
+enemies have at least half your strength, or you are losing land. In small wars nothing changes.
 The texts are in English and Portuguese. Other game languages show the English text.
 If you turn the mod off, leased factories stay leased and keep costing money until you give them
 back in the Economy window.

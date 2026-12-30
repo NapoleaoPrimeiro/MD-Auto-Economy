@@ -7,7 +7,7 @@ OLDSET=['automation_population_tax','automation_corporate_tax','automation_budge
 START='''
 MDAE_enable:
     set_country_flag = MDAE_enabled
-    v.version := 110
+    v.version := 120
     if !hasvar(automation_pp_reserve):
         automation_pp_reserve := 0
     v.saved_reinvest := int_reinvest_mode
@@ -109,7 +109,7 @@ MDAE_upgrade:
         clr_country_flag = {x}
         clr_country_flag = MDAE_set_{x}
 ''' for x in OLDSET)+'''    MDAE_enable!
-    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.1"
+    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.2"
 '''
 EXTRAS=f'''
 # Research slots that a big or rich economy earns. Millennium Dawn makes you click for them.
@@ -252,7 +252,8 @@ MDAE_foreign_invest = {
 		set_country_flag = { flag = MDAE_foreign_wait value = 1 days = 30 }
 		if = {
 			limit = { check_variable = { mdt_found = 1 } }
-			# Same steps as the Invest button
+			# Same steps as the Invest button. Place -1 of these lists is where Millennium Dawn keeps the offer
+			# that is being prepared; places 0 to 14 belong to running projects
 			set_variable = { project_building_type^-1 = mdt_type }
 			set_variable = { project_build_amount^-1 = 1 }
 			var:mdt_state = { ROOT = { update_gui = yes } }
@@ -393,7 +394,7 @@ TRIG_OLD=open(HERE+'base_triggers.txt').read()
 def trig_text():
     a=TRIG_OLD.index('MDAE_cycle_allowed');a=TRIG_OLD.rindex('# A crisis blocks',0,a);t=TRIG_OLD[:a].rstrip()+'\n'
     return t
-HEAD='''# Auto Economy for Millennium Dawn, version 1.1
+HEAD='''# Auto Economy for Millennium Dawn, version 1.2
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.

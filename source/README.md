@@ -41,6 +41,10 @@ git -C md worktree add ../md203 d8398dbf1ee12bea46ab07259643fe9dcac04cc3
 | `python3 same.py OLD NEW 4 60` | do two builds do exactly the same in 60 countries |
 | `python3 late.py out/MD_Auto_Economy 10 GER,POL,EST` | what happens if the game refreshes its numbers only the next day |
 | `python3 bk.py out/MD_Auto_Economy 5 all` | countries that go bankrupt, and what the mod does meanwhile |
+| `python3 prices.py out/MD_Auto_Economy 6 60` | every law the mod buys in 60 countries: what it paid and what Millennium Dawn asks (add `md` at the end for the newer version) |
+| `python3 curve.py 10 countries.txt result.json A=out1/MD_Auto_Economy B=out2/MD_Auto_Economy` | the growth of several builds over the years; `countries.txt` holds tags with commas between them |
+| `python3 curveshow.py result.json A` | compares the whole curves of that result with build A |
+| `python3 waste.py 10 all result.json out/MD_Auto_Economy` | what every country leaves unused: money, factories, slots, workers |
 | `python3 check10.py out` | checks that every name exists in Millennium Dawn, both in `md203` and in `md` |
 | `python3 scopelint.py FILE` | finds variables that are read but never written |
 

@@ -2,7 +2,7 @@
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10d import *
 import os,sys
-VER='1.1'
+VER='1.2'
 ON='has_country_flag = MDAE_enabled'
 SET=ON+' has_country_flag = MDAE_settings'
 G='GFX_decision_generic_'
@@ -41,7 +41,7 @@ dec('MDAE_pp_down','political_discourse',SET,'add_to_variable = { MDAE_keep_pp =
 for k,f,ic,en,ent,pt,ptt in TOGGLES:
     dec(f'MDAE_{k}_stop',ic,SET+' '+no(f),f'set_country_flag = {f}','',f'Pause {en}',ent+' Pause it to do this yourself.',f'Pausar {pt}',ptt+' Pause para fazer isso você mesmo.')
     dec(f'MDAE_{k}_go',ic,SET+' '+yes(f),f'clr_country_flag = {f}','',f'§RPaused§! - resume {en}',ent,f'§RPausado§! - retomar {pt}',ptt)
-dec('MDAE_forget_orders','construction',SET,'set_variable = { MDAE_forget = 1 }',var('MDAE_open > 0'),
+dec('MDAE_forget_orders','construction',SET,'set_variable = { MDAE_forget = 1 }',f"OR = {{ {var('MDAE_open > 0')} {var('MDAE_open_power > 0')} }}",
  'I emptied my construction queue','Press this after deleting buildings from the queue yourself. The mod then orders new ones next week.','Esvaziei minha fila de construção','Use depois de apagar construções da fila. O mod encomenda novas na semana seguinte.')
 dec('MDAE_turn_off','construction',ON,'custom_effect_tooltip = MDAE_turn_off_tt\n\t\t\thidden_effect = { MDAE_disable = yes }','',
  'Turn Auto Economy OFF','Stops all automatic actions. Buildings already ordered stay in your queue. Leased factories keep costing money until you give them back in the Economy window.','DESLIGAR a Economia Automática','Para todas as ações automáticas. As construções já encomendadas ficam na fila. As fábricas alugadas continuam custando dinheiro até você devolvê-las na janela de Economia.')

@@ -135,6 +135,7 @@ BUY+=f'''    elif v.goal == 81:
         t.done := 1
         {LOG("made healthcare one step more private")}
     elif v.goal == 90:
+        # the real price is 75, times the cost factor; the other 40 only counted in the comparison
         t.pay += 40
         add_political_power = mdt_pay
 {step(CARE)}        {W('MDAE_x_care',900)}
@@ -347,9 +348,17 @@ MDAE_lease:
         MDAE_read!
         # one more factory must not change what money is worth, or the mod leases it and gives it back again and again
         t.lam0 := t.lamavg
+        t.lsave := -999
         t.step := (mod.inflation_cost_multiplier_modifier + 1)*0.1 + gdp_per_capita*0.001
         # it only builds: factories outside your states are not part of the GDP and bring no taxes
         t.gain := (1 - t.cg)*t.cw
+        # the game takes whole factories for consumer goods: with only a few of them, count what is really left
+        t.more := t.gain
+        if t.fac < §tfew§ & t.civs < §runciv§:
+            t.x := max(round((t.fac + 1)*t.cg - 0.499), 0)
+            t.more := (t.goods + 1 - t.x)*t.cw
+            t.x := max(round((t.fac - 1)*t.cg - 0.499), 0)
+            t.gain := (t.x + 1 - t.goods)*t.cw
         t.next := (leased_factories + 1)*t.step*t.k
         t.last := leased_factories*t.step*t.k
         t.x := t.soft - t.next*0.5
@@ -362,7 +371,15 @@ MDAE_lease:
             t.deep := §lfl§
         if t.civs < 1:
             t.bar := t.next*§lone§
-        if leased_factories < 20 & rented_civilian_factories < 1 & t.gain > t.bar & t.left > t.deep & t.years > 2.5 & treasury > v.reserve & !flag(MDAE_lease_wait){' & !flag(MDAE_dry)' if P.get('dryl') else ''}:
+        # savings are there to be used: while they can pay for it long enough, only the worth of the factory counts
+        t.can := 0
+        if t.left > t.deep:
+            t.can := 1
+        t.burn := t.next - t.bal
+        if t.civs < §runciv§ & t.cash > 0 & t.cash > t.burn:
+            t.can := 1
+            t.bar := min(t.bar, t.next*§runbar§)
+        if leased_factories < 20 & rented_civilian_factories < 1 & t.more > t.bar & t.can == 1 & t.years > 2.5 & treasury > v.reserve & !flag(MDAE_lease_wait){' & !flag(MDAE_dry)' if P.get('dryl') else ''}:
             if !flag(lease_civilian_factories_flag):
                 set_country_flag = lease_civilian_factories_flag
             add_offsite_building = {{ type = industrial_complex level = 1 }}
@@ -379,8 +396,11 @@ MDAE_lease:
             t.x := t.last*0.5 + t.soft
             MDAE_money_worth!
             t.bar := t.last*t.lam*§lback§
-            if t.civs < 2:
+            if t.civs < 2 & t.soft > §lfl2§:
                 t.bar := min(t.bar, t.last*§lone§*0.6)
+            t.burn := t.bal*-0.4
+            if t.civs < §runciv1§ & t.cash > 0 & t.cash > t.burn:
+                t.bar := min(t.bar, t.last*§runbar1§)
             if any(t.gain < t.bar | t.years < 1):
                 MDAE_unlease!
                 t.moved -= 1

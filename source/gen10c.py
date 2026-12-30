@@ -34,7 +34,7 @@ TRACK+='''        # too long without any news: the orders were deleted
         t.all := v.open
         t.roads := v.p_inf
         t.chips := v.p_chp
-        t.work := v.p_civ*ROOT.workers_per_civ_fac_display + v.p_off*ROOT.workers_per_office_display + v.p_agr*ROOT.workers_per_agriculture_district_display + v.p_ref*ROOT.workers_per_synthetic_refinery_display + v.p_chp*40 + v.p_cmp*40 + v.p_arm*20
+        t.work := v.p_civ*ROOT.workers_per_civ_fac_display + v.p_off*ROOT.workers_per_office_display + v.p_agr*ROOT.workers_per_agriculture_district_display + v.p_ref*ROOT.workers_per_synthetic_refinery_display + v.p_chp*ROOT.workers_per_microchip_plant_display + v.p_cmp*ROOT.workers_per_composite_plant_display + v.p_arm*ROOT.workers_per_mil_fac_display
         ROOT:
             v.open += t.all
             v.open -= t.power
@@ -103,9 +103,13 @@ MDAE_values:
     t.a_ref := 0
     if t.w > workers_per_synthetic_refinery_display:
         t.a_ref := 1
+    # chip and composite plants may use the whole reserve: they bring the most per worker
     t.a_chp := 0
-    if t.idle > 60:
+    if t.idle > workers_per_microchip_plant_display:
         t.a_chp := 1
+    t.a_cmp := 0
+    if t.idle > workers_per_composite_plant_display:
+        t.a_cmp := 1
     # how much a new civilian factory still builds before the plan ends or the work runs out
     t.t := clamp(t.years - 1, 0, v.civ_years)
     t.output := t.civs*t.speed*2.92
@@ -152,7 +156,7 @@ MDAE_scan:
 +best('off','t.sq*t.v_off/40','            ','t.a_off == 1')\
 +best('agr','t.sq*t.v_agr/(15 + (bl.agriculture_district + v.p_agr)*1.25)','            ','t.a_agr == 1 & '+fits('agriculture_district','v.p_agr',5))\
 +best('chp','t.sq*t.v_chp/(45 + (bl.microchip_plant + v.p_chp)*4)','            ','t.a_chp == 1 & '+fits('microchip_plant','v.p_chp',5))\
-+best('cmp','t.sq*t.v_cmp/(45 + (bl.composite_plant + v.p_cmp)*4)','            ','t.a_chp == 1 & '+fits('composite_plant','v.p_cmp',5))\
++best('cmp','t.sq*t.v_cmp/(45 + (bl.composite_plant + v.p_cmp)*4)','            ','t.a_cmp == 1 & '+fits('composite_plant','v.p_cmp',5))\
 +best('ref','t.sq*t.v_ref/32','            ','t.a_ref == 1 & '+fits('synthetic_refinery','v.p_ref',2))\
 +best('arm','t.sq','            ','t.want_arms == 1 & '+fits('arms_factory','v.p_arm',5))+'''        # share of the people living here, for growth effects of roads, rails and internet
         t.shr := state_population_k/max(ROOT.population_total_m, 0.01)/1000
@@ -206,28 +210,50 @@ MDAE_build:
         else:
             v.worth *= 0.9
         v.worth_now := t.top*0.3 + v.worth_now*0.7
+        # a slow building pays late and holds up everything behind it: with few factories the quick ones come first,
+        # but never before a new civilian factory that is worth more, because factories build more factories
+        t.slow := §disc§/max(min(t.civs, 15)*t.speed*2.92, 1)
+        t.x := t.slow*40
+        t.b_off := t.b_off/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*17
+        t.b_agr := t.b_agr/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*50
+        t.b_chp := t.b_chp/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*50
+        t.b_cmp := t.b_cmp/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*32
+        t.b_ref := t.b_ref/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*7
+        t.b_net := t.b_net/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*6.5
+        t.b_ral := t.b_ral/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.x := t.slow*12
+        t.b_inf := t.b_inf/(t.x*t.x*0.167 + t.x*0.5 + 1)
+        t.pick := max(t.b_off, t.b_agr, t.b_chp, t.b_cmp, t.b_ref, t.b_net, t.b_ral, t.b_inf)
         t.done := 0
         if t.want_arms == 1 & t.b_arm > 0:
             MDAE_order_arm!
         else:
             if t.top > 0:
-                if t.b_inf == t.top:
-                    MDAE_order_inf!
-                elif t.b_civ == t.top:
+                if t.b_civ == t.top:
                     MDAE_order_civ!
-                elif t.b_off == t.top:
+                elif t.pick == 0:
+                    t.done := 0
+                elif t.b_inf == t.pick:
+                    MDAE_order_inf!
+                elif t.b_off == t.pick:
                     MDAE_order_off!
-                elif t.b_agr == t.top:
+                elif t.b_agr == t.pick:
                     MDAE_order_agr!
-                elif t.b_chp == t.top:
+                elif t.b_chp == t.pick:
                     MDAE_order_chp!
-                elif t.b_cmp == t.top:
+                elif t.b_cmp == t.pick:
                     MDAE_order_cmp!
-                elif t.b_ref == t.top:
+                elif t.b_ref == t.pick:
                     MDAE_order_ref!
-                elif t.b_net == t.top:
+                elif t.b_net == t.pick:
                     MDAE_order_net!
-                elif t.b_ral == t.top:
+                elif t.b_ral == t.pick:
                     MDAE_order_ral!
         if t.done == 0:
             t.stop := 1

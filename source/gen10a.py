@@ -68,15 +68,21 @@ MDAE_read:
     t.cdown := t.cgain
     t.cavg := t.cgain
     # few factories: consumer goods only take whole ones, so most points cost nothing and a few cost a whole factory
+    # while it saves for the next factory, that one is counted too: a tax that eats it up at once makes no sense
+    t.saving := 0
+    if t.civs < §save§ & leased_factories < 20 & rented_civilian_factories < 1 & t.years > 2.5 & !flag(MDAE_no_tricks) & !flag(MDAE_dry):
+        t.saving := 1
+    t.factor := t.fac + t.saving
+    t.goodsx := max(round(t.factor*t.cg - 0.499), 0)
     if t.fac < §tfew§:
-        t.point := max(t.fac*t.cgf, 0.001)
-        t.over := t.fac*t.cg - t.goods
+        t.point := max(t.factor*t.cgf, 0.001)
+        t.over := t.factor*t.cg - t.goodsx
         t.cgain := t.pg*0.002
         t.cdown := t.cgain
         t.nextup := t.over + t.point
         if t.nextup >= 1:
             t.cgain += t.cw
-        if t.goods >= 1:
+        if t.goodsx >= 1:
             t.togo := t.over/t.point + 1
             t.cdown += t.cw/t.togo
     t.lam0 := §lam0§
@@ -90,6 +96,13 @@ MDAE_read:
         t.a := t.a/max(v.ctax_share, 0.1)*§lamk§
         t.lamavg := clamp(t.a, §lam0§, 1.5)
         t.sink := 1
+    # with few factories the best use of money is leasing the next one: until that can be paid, money is worth what it would bring
+    t.lsave := -999
+    t.llam := 0
+    if t.saving == 1:
+        t.x := (mod.inflation_cost_multiplier_modifier + 1)*0.1 + gdp_per_capita*0.001
+        t.lsave := (leased_factories + 1)*t.x*t.k
+        t.llam := clamp((1 - t.cg)*t.cw/t.lsave, 0, 1.5)
     # one more Political Power per day for a year, and one more % of stability
     t.ppd := v.pp_worth*0.547
     t.sig := political_power_daily*t.ppd*0.006
@@ -160,6 +173,8 @@ MDAE_money_worth:
             t.lam := 0.02
     else:
         t.lam := min(t.x*-0.25 + t.lam0, 2.5)
+    if t.x < t.lsave & t.lam < t.llam:
+        t.lam := t.llam
     t.lam *= t.risk
 
 # Gives one possible move a score per Political Power and remembers the best one.
@@ -168,7 +183,7 @@ MDAE_judge:
     t.x := t.dm*t.k*0.5 + t.soft
     MDAE_money_worth!
     # with a comfortable surplus nobody needs higher taxes, budget cuts or printed money
-    if t.soft > §rich§ & t.dm >= 0 & t.lump <= 0:
+    if t.soft > §rich§ & t.soft > t.lsave & t.dm >= 0 & t.lump <= 0:
         t.lam := 0
     t.dmp := t.dm*t.k
     t.val := t.dmp*t.lam + t.gv + t.ds*100*t.sig + t.dp*t.ppd - t.lump/t.gdp*15*t.lam
@@ -393,9 +408,12 @@ MDAE_try_other_laws:
     if t.lv < 5 & total_unemployed_percentage_display < 0.04 & !flag(MDAE_x_regs):
         MDAE_zero!
         t.id := 84
-        t.cost := max(mod.employment_pressure_cost_factor + 1, 0)*75
+        t.price := 75
         if t.lv == 4:
-            t.cost *= 1.33333
+            t.price := 100
+        elif t.lv == 2:
+            t.price := 50
+        t.cost := max(mod.employment_pressure_cost_factor + 1, 0)*t.price
         t.gv := t.one*6 + t.bg/t.speed*0.02
         t.dm := tax_gain*0.04
         t.ds := -0.02
@@ -403,9 +421,12 @@ MDAE_try_other_laws:
     if t.lv > 1 & high_unemployment_modifier_var < -0.02 & total_unemployed_percentage_display > 0.16 & !flag(MDAE_x_regs):
         MDAE_zero!
         t.id := 85
-        t.cost := max(mod.employment_pressure_cost_factor + 1, 0)*75
+        t.price := 75
         if t.lv == 2:
-            t.cost *= 1.33333
+            t.price := 100
+        elif t.lv == 4:
+            t.price := 50
+        t.cost := max(mod.employment_pressure_cost_factor + 1, 0)*t.price
         # what the malus would be without its limit of 30%
         t.raw := (total_unemployed_percentage_display - unemployment_threshold_display_var)*gdp_per_capita*0.025
         t.rel := t.emp*0.1*gdp_per_capita*0.025 + 0.02
@@ -481,10 +502,14 @@ MDAE_try_other_laws:
         if t.go == 1:
             MDAE_zero!
             t.id := 89
-            t.cost := max(mod.healthcare_privatization_cost_factor + 1, 0)*80
+            t.price := 75
+            if t.lv == 2:
+                t.price := 100
+            t.cost := max(mod.healthcare_privatization_cost_factor + 1, 0)*t.price
             t.dm := (1 - t.f2/t.f1)*health_gain - (1 - t.i2/t.i1)*healthcare_tax_gain
             MDAE_judge!
     # level 4 reached and money left: open the way to levels 5 and 6
+    # (40 of the cost is not the price: it only stops the mod from switching for a small gain, and it is not paid)
     if t.lv == 2 & health_law == 4 & !flag(MDAE_x_care):
         MDAE_zero!
         t.id := 90
@@ -584,7 +609,7 @@ def back(k):
     return f'''        if !idea({n}):
             MDAE_zero!
             t.id := {i}
-            t.cost := max(mod.currency_backing_cost_factor + 1, 0)*100
+            t.cost := max(mod.currency_backing_cost_factor + 1, 0)*100*t.dear
             # money may be printed only once in {days} days then
             t.lost := max(v.print_inc - display_income*{14/days:.4f}, 0)
             t.dm := (t.o_inf + {-inf})*t.infb - t.lost - t.o_roi*int_investments*0.019
@@ -609,6 +634,10 @@ TRY_CURRENCY='''
 # and the first two change the price of all budget laws together.
 MDAE_try_currency:
     t.pps := max(political_power_daily, 0.5)
+    # newer Millennium Dawn versions ask four times as much for these two kinds of laws
+    t.dear := 1
+    if {has_variable = treasury_rate_with_interest}:
+        t.dear := 4
     if !idea(euro) & !flag(MDAE_x_backing):
         # the law of today
         t.o_inf := 0.1
@@ -644,7 +673,7 @@ MDAE_try_currency:
         if !idea(japanese_yen):
             MDAE_zero!
             t.id := 107
-            t.cost := max(mod.reserve_currency_cost_factor + 1, 0)*75
+            t.cost := max(mod.reserve_currency_cost_factor + 1, 0)*75*t.dear
             t.rate2 := max(interest_rate - 1.75 - t.o_int, 0.8)
             t.dm := debt_rate - debt*0.00019*t.rate2*t.fx + (t.o_inf + 0.1)*t.infb - t.o_inc - (t.o_roi + 0.02)*t.capital
             t.dp := t.o_pg*-1
@@ -652,7 +681,7 @@ MDAE_try_currency:
         if !idea(bitcoin) & {date > 2009.1.2}:
             MDAE_zero!
             t.id := 108
-            t.cost := max(mod.reserve_currency_cost_factor + 1, 0)*75
+            t.cost := max(mod.reserve_currency_cost_factor + 1, 0)*75*t.dear
             t.rate2 := max(interest_rate - t.o_int, 0.8)
             # the bitcoin law pays 0.15 to 0.65 billion a week to anyone, big or small
             t.dm := debt_rate - debt*0.00019*t.rate2*t.fx + (t.o_inf - 0.15)*t.infb + 0.4 - t.o_inc - t.o_roi*t.capital
@@ -661,7 +690,7 @@ MDAE_try_currency:
         if !idea(no_foreign_reserve):
             MDAE_zero!
             t.id := 109
-            t.cost := max(mod.reserve_currency_cost_factor + 1, 0)*50
+            t.cost := max(mod.reserve_currency_cost_factor + 1, 0)*50*t.dear
             t.rate2 := max(interest_rate - t.o_int, 0.8)
             t.dm := debt_rate - debt*0.00019*t.rate2 + t.o_inf*t.infb - t.o_inc - t.o_roi*t.capital
             t.dp := 0.05 - t.o_pg

@@ -1,0 +1,25 @@
+on_actions = {
+	on_weekly = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_country_flag = MDAE_enabled
+					has_capitulated = no
+				}
+				MDAE_weekly = yes
+			}
+		}
+	}
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_country_flag = MDAE_enabled
+				}
+				MDAE_monthly_report = yes
+			}
+		}
+	}
+}

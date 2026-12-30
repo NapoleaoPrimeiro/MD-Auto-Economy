@@ -1,0 +1,73 @@
+# Same conditions Millennium Dawn puts on the economic cycle laws
+MDAE_cycle_can_climb = {
+	OR = {
+		has_idea = depression
+		has_idea = recession
+		has_idea = stagnation
+		has_idea = stable_growth
+		has_idea = fast_growth
+	}
+	NOT = {
+		AND = {
+			original_tag = TUR
+			has_idea = TUR_no_economic_plan
+			NOT = { has_idea = depression }
+		}
+	}
+	NOT = {
+		AND = {
+			original_tag = USA
+			OR = {
+				has_idea = recession
+				has_idea = stagnation
+			}
+			OR = {
+				has_idea = USA_economic_crisis_light_idea
+				has_idea = USA_economic_crisis_medium_idea
+				has_idea = USA_economic_crisis_severe_idea
+			}
+		}
+	}
+	NOT = {
+		AND = {
+			original_tag = BRA
+			OR = {
+				has_idea = BRA_idea_crippled_currency_one
+				has_idea = BRA_idea_crippled_currency_two
+			}
+		}
+	}
+}
+
+# Corruption goes all the way down to level 1
+MDAE_corruption_can_drop = {
+	OR = {
+		has_idea = corruption_level_10
+		has_idea = corruption_level_09
+		has_idea = corruption_level_08
+		has_idea = corruption_level_07
+		has_idea = corruption_level_06
+		has_idea = corruption_level_05
+		has_idea = corruption_level_04
+		has_idea = corruption_level_03
+		has_idea = corruption_level_02
+	}
+	NOT = {
+		AND = {
+			original_tag = PHI
+			has_country_flag = PHI_locked_corruption
+		}
+	}
+	NOT = {
+		AND = {
+			original_tag = TAJ
+			OR = {
+				has_idea = corruption_level_05
+				has_idea = corruption_level_04
+				has_idea = corruption_level_03
+				has_idea = corruption_level_02
+			}
+			has_idea = TAJ_rahmons_rotten_fruit
+		}
+	}
+}

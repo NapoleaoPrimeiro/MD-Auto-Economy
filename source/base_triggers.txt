@@ -1,0 +1,115 @@
+# Same conditions Millennium Dawn puts on the economic cycle laws
+MDAE_cycle_can_climb = {
+	OR = {
+		has_idea = depression
+		has_idea = recession
+		has_idea = stagnation
+		has_idea = stable_growth
+		has_idea = fast_growth
+	}
+	NOT = {
+		AND = {
+			original_tag = TUR
+			has_idea = TUR_no_economic_plan
+			NOT = { has_idea = depression }
+		}
+	}
+	NOT = {
+		AND = {
+			original_tag = USA
+			OR = {
+				has_idea = recession
+				has_idea = stagnation
+			}
+			OR = {
+				has_idea = USA_economic_crisis_light_idea
+				has_idea = USA_economic_crisis_medium_idea
+				has_idea = USA_economic_crisis_severe_idea
+			}
+		}
+	}
+	NOT = {
+		AND = {
+			original_tag = BRA
+			OR = {
+				has_idea = BRA_idea_crippled_currency_one
+				has_idea = BRA_idea_crippled_currency_two
+			}
+		}
+	}
+}
+
+# Corruption goes all the way down to level 1
+MDAE_corruption_can_drop = {
+	OR = {
+		has_idea = corruption_level_10
+		has_idea = corruption_level_09
+		has_idea = corruption_level_08
+		has_idea = corruption_level_07
+		has_idea = corruption_level_06
+		has_idea = corruption_level_05
+		has_idea = corruption_level_04
+		has_idea = corruption_level_03
+		has_idea = corruption_level_02
+	}
+	NOT = {
+		AND = {
+			original_tag = PHI
+			has_country_flag = PHI_locked_corruption
+		}
+	}
+	NOT = {
+		AND = {
+			original_tag = TAJ
+			OR = {
+				has_idea = corruption_level_05
+				has_idea = corruption_level_04
+				has_idea = corruption_level_03
+				has_idea = corruption_level_02
+			}
+			has_idea = TAJ_rahmons_rotten_fruit
+		}
+	}
+}
+
+# A crisis blocks spending, but escaping a bad cycle is what fixes the crisis
+MDAE_cycle_allowed = {
+	MDAE_cycle_can_climb = yes
+	NOT = { has_active_mission = bankruptcy_incoming_collapse }
+	OR = {
+		MDAE_money_crisis = no
+		AND = {
+			OR = {
+				has_idea = depression
+				has_idea = recession
+				has_idea = stagnation
+			}
+			check_variable = { interest_rate < 20 }
+			NOT = { check_variable = { treasury < 0 } }
+		}
+	}
+}
+
+# Boom reached and corruption at 4 or lower: time to spend on slots, foreign projects and deals
+MDAE_growth_phase = {
+	MDAE_cycle_can_climb = no
+	MDAE_money_crisis = no
+	NOT = { has_active_mission = cheap_loan_from_the_imf_mission }
+	NOT = { has_idea = corruption_level_10 }
+	NOT = { has_idea = corruption_level_09 }
+	NOT = { has_idea = corruption_level_08 }
+	NOT = { has_idea = corruption_level_07 }
+	NOT = { has_idea = corruption_level_06 }
+	NOT = { has_idea = corruption_level_05 }
+}
+
+MDAE_money_crisis = {
+	OR = {
+		has_active_mission = bankruptcy_incoming_collapse
+		check_variable = { interest_rate > 8.5 }
+		AND = {
+			check_variable = { treasury < 0 }
+			check_variable = { treasury_rate < 0 }
+		}
+	}
+}

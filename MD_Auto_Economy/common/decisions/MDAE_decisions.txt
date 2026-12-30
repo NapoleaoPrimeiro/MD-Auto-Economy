@@ -1,0 +1,272 @@
+MDAE_category = {
+	MDAE_turn_on = {
+		icon = GFX_decision_generic_construction
+		cost = 0
+		fire_only_once = no
+		visible = { NOT = { has_country_flag = MDAE_enabled } }
+		complete_effect = {
+			custom_effect_tooltip = MDAE_turn_on_tt
+			hidden_effect = { MDAE_enable = yes }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_settings_show = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled NOT = { has_country_flag = MDAE_settings } }
+		complete_effect = {
+			set_country_flag = MDAE_settings
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_settings_hide = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
+		complete_effect = {
+			clr_country_flag = MDAE_settings
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_mode_auto = {
+		icon = GFX_decision_generic_industry
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { check_variable = { MDAE_mode = 0 } } }
+		complete_effect = {
+			set_variable = { MDAE_mode = 0 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_mode_civ = {
+		icon = GFX_decision_generic_factory
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { check_variable = { MDAE_mode = 1 } } }
+		complete_effect = {
+			set_variable = { MDAE_mode = 1 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_mode_mil = {
+		icon = GFX_decision_generic_military
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { check_variable = { MDAE_mode = 2 } } }
+		complete_effect = {
+			set_variable = { MDAE_mode = 2 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_year_up = {
+		icon = GFX_decision_generic_industry
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
+		available = { check_variable = { MDAE_end_year < 2100 } }
+		complete_effect = {
+			add_to_variable = { MDAE_end_year = 5 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_year_down = {
+		icon = GFX_decision_generic_industry
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
+		available = { check_variable = { MDAE_end_year > MDAE_year_floor } }
+		complete_effect = {
+			add_to_variable = { MDAE_end_year = -5 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_pp_up = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
+		available = { check_variable = { MDAE_keep_pp < 1000 } }
+		complete_effect = {
+			add_to_variable = { MDAE_keep_pp = 50 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_pp_down = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
+		available = { check_variable = { MDAE_keep_pp > 0 } }
+		complete_effect = {
+			add_to_variable = { MDAE_keep_pp = -50 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_build_stop = {
+		icon = GFX_decision_generic_construction
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_build } }
+		complete_effect = {
+			set_country_flag = MDAE_no_build
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_build_go = {
+		icon = GFX_decision_generic_construction
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_build }
+		complete_effect = {
+			clr_country_flag = MDAE_no_build
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_taxes_stop = {
+		icon = GFX_decision_generic_fundraising
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_taxes } }
+		complete_effect = {
+			set_country_flag = MDAE_no_taxes
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_taxes_go = {
+		icon = GFX_decision_generic_fundraising
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_taxes }
+		complete_effect = {
+			clr_country_flag = MDAE_no_taxes
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_laws_stop = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_laws } }
+		complete_effect = {
+			set_country_flag = MDAE_no_laws
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_laws_go = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_laws }
+		complete_effect = {
+			clr_country_flag = MDAE_no_laws
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_tricks_stop = {
+		icon = GFX_decision_generic_fundraising
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_tricks } }
+		complete_effect = {
+			set_country_flag = MDAE_no_tricks
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_tricks_go = {
+		icon = GFX_decision_generic_fundraising
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_tricks }
+		complete_effect = {
+			clr_country_flag = MDAE_no_tricks
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_trade_stop = {
+		icon = GFX_decision_generic_operation
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_trade } }
+		complete_effect = {
+			set_country_flag = MDAE_no_trade
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_trade_go = {
+		icon = GFX_decision_generic_operation
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_trade }
+		complete_effect = {
+			clr_country_flag = MDAE_no_trade
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_foreign_stop = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_foreign } }
+		complete_effect = {
+			set_country_flag = MDAE_no_foreign
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_foreign_go = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_foreign }
+		complete_effect = {
+			clr_country_flag = MDAE_no_foreign
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_forget_orders = {
+		icon = GFX_decision_generic_construction
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
+		available = { OR = { check_variable = { MDAE_open > 0 } check_variable = { MDAE_open_power > 0 } } }
+		complete_effect = {
+			set_variable = { MDAE_forget = 1 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_turn_off = {
+		icon = GFX_decision_generic_construction
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled }
+		complete_effect = {
+			custom_effect_tooltip = MDAE_turn_off_tt
+			hidden_effect = { MDAE_disable = yes }
+		}
+		ai_will_do = { factor = 0 }
+	}
+}

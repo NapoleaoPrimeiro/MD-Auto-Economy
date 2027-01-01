@@ -87,3 +87,1129 @@ MDAE_can_default = {
 	NOT = { has_active_mission = debt_default_main_mission }
 	NOT = { has_country_flag = MDAE_x_default }
 }
+
+# Millennium Dawn 2.1 and newer: these variables do not exist in 2.0.3
+MDAE_new_version = {
+	OR = {
+		has_variable = global.world_trade_factor
+		has_variable = treasury_rate_with_interest
+	}
+}
+# Technologies with a new name in 2.1: does the country have it, does it research it now
+MDAE_tech_advanced_modern_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "advanced_modern_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_07"
+			}
+		}
+	}
+}
+MDAE_lab_advanced_modern_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "advanced_modern_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_07"
+			}
+		}
+	}
+}
+MDAE_tech_advanced_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "advanced_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_04"
+			}
+		}
+	}
+}
+MDAE_lab_advanced_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "advanced_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_04"
+			}
+		}
+	}
+}
+MDAE_tech_early_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "early_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_01"
+			}
+		}
+	}
+}
+MDAE_lab_early_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "early_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_01"
+			}
+		}
+	}
+}
+MDAE_tech_early_renewables_9 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "early_renewables_9"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_08"
+			}
+		}
+	}
+}
+MDAE_lab_early_renewables_9 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "early_renewables_9"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_08"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_01"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_01"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency2 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency2"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_02"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency2 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency2"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_02"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency3 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency3"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_03"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency3 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency3"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_03"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency4 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency4"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_04"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency4 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency4"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_04"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency5 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency5"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_05"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency5 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency5"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_05"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency6 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency6"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_06"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency6 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency6"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_06"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency_7 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_7"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_07"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency_7 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_7"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_07"
+			}
+		}
+	}
+}
+MDAE_tech_fuel_efficiency_8 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_8"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "fuel_efficiency_08"
+			}
+		}
+	}
+}
+MDAE_lab_fuel_efficiency_8 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_8"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "fuel_efficiency_08"
+			}
+		}
+	}
+}
+MDAE_tech_improved_modern_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "improved_modern_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_06"
+			}
+		}
+	}
+}
+MDAE_lab_improved_modern_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "improved_modern_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_06"
+			}
+		}
+	}
+}
+MDAE_tech_improved_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "improved_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_03"
+			}
+		}
+	}
+}
+MDAE_lab_improved_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "improved_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_03"
+			}
+		}
+	}
+}
+MDAE_tech_modern_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "modern_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_05"
+			}
+		}
+	}
+}
+MDAE_lab_modern_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "modern_renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_05"
+			}
+		}
+	}
+}
+MDAE_tech_reactor1 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor1"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_01"
+			}
+		}
+	}
+}
+MDAE_lab_reactor1 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor1"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_01"
+			}
+		}
+	}
+}
+MDAE_tech_reactor10 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor10"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_10"
+			}
+		}
+	}
+}
+MDAE_lab_reactor10 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor10"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_10"
+			}
+		}
+	}
+}
+MDAE_tech_reactor2 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor2"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_02"
+			}
+		}
+	}
+}
+MDAE_lab_reactor2 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor2"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_02"
+			}
+		}
+	}
+}
+MDAE_tech_reactor3 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor3"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_03"
+			}
+		}
+	}
+}
+MDAE_lab_reactor3 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor3"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_03"
+			}
+		}
+	}
+}
+MDAE_tech_reactor4 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor4"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_04"
+			}
+		}
+	}
+}
+MDAE_lab_reactor4 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor4"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_04"
+			}
+		}
+	}
+}
+MDAE_tech_reactor5 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor5"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_05"
+			}
+		}
+	}
+}
+MDAE_lab_reactor5 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor5"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_05"
+			}
+		}
+	}
+}
+MDAE_tech_reactor6 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor6"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_06"
+			}
+		}
+	}
+}
+MDAE_lab_reactor6 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor6"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_06"
+			}
+		}
+	}
+}
+MDAE_tech_reactor7 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor7"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_07"
+			}
+		}
+	}
+}
+MDAE_lab_reactor7 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor7"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_07"
+			}
+		}
+	}
+}
+MDAE_tech_reactor8 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor8"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_08"
+			}
+		}
+	}
+}
+MDAE_lab_reactor8 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor8"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_08"
+			}
+		}
+	}
+}
+MDAE_tech_reactor9 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor9"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "reactor_09"
+			}
+		}
+	}
+}
+MDAE_lab_reactor9 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor9"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "reactor_09"
+			}
+		}
+	}
+}
+MDAE_tech_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_02"
+			}
+		}
+	}
+}
+MDAE_lab_renewables = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewables"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_02"
+			}
+		}
+	}
+}
+MDAE_tech_renewables_10 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewables_10"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_10"
+			}
+		}
+	}
+}
+MDAE_lab_renewables_10 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewables_10"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_10"
+			}
+		}
+	}
+}
+MDAE_tech_renewables_11 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewables_11"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_11"
+			}
+		}
+	}
+}
+MDAE_lab_renewables_11 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewables_11"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_11"
+			}
+		}
+	}
+}
+MDAE_tech_renewables_9 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewables_9"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_tech = [N] }
+				N = "renewable_09"
+			}
+		}
+	}
+}
+MDAE_lab_renewables_9 = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewables_9"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { is_researching_technology = [N] }
+				N = "renewable_09"
+			}
+		}
+	}
+}
+# Weapons with a new name in 2.1: are there more than this many to spare
+MDAE_has_H_AT_Equipment = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "H_AT_Equipment"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "heavy_anti_tank_type"
+			}
+		}
+	}
+}
+MDAE_has_AA_Equipment = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "AA_Equipment"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "anti_air_type"
+			}
+		}
+	}
+}
+MDAE_has_L_AT_Equipment = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "L_AT_Equipment"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "anti_tank_type"
+			}
+		}
+	}
+}
+MDAE_has_artillery_equipment = {
+	OR = {
+		AND = {
+			NOT = { MDAE_new_version = yes }
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "artillery_equipment"
+			}
+		}
+		AND = {
+			MDAE_new_version = yes
+			meta_trigger = {
+				text = { has_equipment = { [N] > 50 } }
+				N = "artillery_type"
+			}
+		}
+	}
+}

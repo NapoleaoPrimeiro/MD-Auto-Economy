@@ -52,6 +52,58 @@ TRACK+='''        # too long without any news: the orders were deleted
             v.forget := 1
             v.quiet := 0
 '''
+# Millennium Dawn's paid building projects: number, idea, buildings
+PROJ=[(1,'industrial_projects_idea',('civ',)),(2,'service_constructions_idea',('off',)),(3,'agro_industrial_expansion_idea',('agr',)),(4,'advanced_manufacturing_idea',('chp','cmp','ref')),
+(5,'infrastructure_investiture_idea',('inf','net','ral')),(6,'energy_grid_modernization_idea',('fos',)),(7,'arms_industry_stipends_idea',('arm',))]
+if P['proj']:
+    _k={c:cost for c,b,cost,*_ in B}
+    def _r(s,a,b):
+        assert s.count(a)==1,(s.count(a),a);return s.replace(a,b)
+    TRACK=_r(TRACK,'    v.open_chips := 0\n    t.finished := 0\n','    v.open_chips := 0\n'+''.join(f'    v.q_{n} := 0\n' for n,*_ in PROJ)+'    t.finished := 0\n')
+    TRACK=_r(TRACK,'        t.power := v.p_fos\n',''.join(f'        t.q_{n} := '+' + '.join(f'v.p_{c}*{_k[c]}' for c in L)+'\n' for n,i,L in PROJ)+'        t.power := v.p_fos\n')
+    TRACK=_r(TRACK,'            v.open_chips += t.chips\n','            v.open_chips += t.chips\n'+''.join(f'            v.q_{n} += t.q_{n}\n' for n,*_ in PROJ))
+PROJECT='''
+# Millennium Dawn's paid building projects: one kind of building goes up 20% faster for 0.1% of the GDP per week.
+# Switching is free, so the project follows what the mod is building at the moment
+MDAE_project:
+    # switched off or changed by hand: the player decides for the next half year
+    if v.proj > 0 & !flag(active_economic_project):
+        v.proj := 0
+        '''+W('MDAE_proj_wait',180)+'''
+    if !flag(MDAE_proj_wait) & any(v.proj > 0 | !flag(active_economic_project)):
+        MDAE_read!
+        t.lam0 := t.lamavg
+        t.all := '''+' + '.join(f'v.q_{n}' for n,*_ in PROJ)+'''
+        t.most := max('''+', '.join(f'v.q_{n}' for n,*_ in PROJ)+''')
+        t.want := 0
+        t.price := (mod.projects_cost_modifier + 1)*5.2
+        t.base := t.soft
+        if v.proj > 0:
+            t.base += t.price
+        t.x := t.base - t.price*0.5
+        MDAE_money_worth!
+        t.gain := t.most/max(t.all, 1)*t.bg/t.speed*0.2
+        t.bar := t.price*t.lam*§prjm§
+        # no going back and forth every week
+        if v.proj > 0:
+            t.bar *= 0.7
+        t.left := t.base - t.price
+        if t.most > 0 & t.gain > t.bar & t.left > §prjf§ & t.years > 1:
+'''+''.join(f'''            {"if" if n==1 else "elif"} v.q_{n} == t.most:
+                t.want := {n}
+''' for n,*_ in PROJ)+'''        if t.want != v.proj:
+            if v.proj > 0:
+                clr_country_flag = active_economic_project
+'''+''.join(f'''            if v.proj == {n}:
+                remove_ideas = {i}
+''' for n,i,_ in PROJ)+'''            v.proj := t.want
+            if v.proj > 0:
+                set_country_flag = active_economic_project
+'''+''.join(f'''            if v.proj == {n}:
+                add_ideas = {i}
+''' for n,i,_ in PROJ)+'''            ingame_update_setup!
+            '''+LOG('paid building project is now number [?MDAE_proj|0]')+'''
+'''
 # ------- one order
 ORDER=''
 for c,b,cost,ex,sh,n in B:
@@ -96,7 +148,9 @@ MDAE_values:
     t.w_civ := t.v_civ/max(workers_per_civ_fac_display, 1)
     if hasvar(civilian_factory_employment_var) & !hasvar(treasury_rate_with_interest) & !flag(MDAE_up_staff):
         t.spare := industrial_complex_total*workers_per_civ_fac_display*civilian_factory_employment_var*0.8
-    t.idles := t.idle + t.spare
+'''+('''    elif hasvar(office_priority):
+        t.spare := workers_in_civ_facs*800
+''' if P['labor'] else '')+'''    t.idles := t.idle + t.spare
     t.ws := t.w + t.spare
 ''' if P['staff'] and P['swork'] else '')+'''    t.a_civ := 0
     if t.w > workers_per_civ_fac_display:
@@ -127,9 +181,12 @@ MDAE_values:
         t.a_cmp := 1
         t.v_cmp -= workers_per_composite_plant_display*t.w_civ
 ''' if P['staff'] and P['swork'] else '')+'''    # how much a new civilian factory still builds before the plan ends or the work runs out
-    t.t := clamp(t.years - 1, 0, v.civ_years)
-    t.output := t.civs*t.speed*§py§
-    t.sat := clamp(1 - t.output*t.t/max(v.work_left, 1)*0.8, 0, 1)
+'''+('''    # the longer the plan, the more years count: after ten years a short view wins, after twenty a long one
+    t.hz := clamp(t.years*§civa§ + §civb§, 0, v.civ_years)
+    t.t := clamp(t.years - 1, 0, t.hz)
+''' if P['civa'] else '''    t.t := clamp(t.years - 1, 0, v.civ_years)
+''')+'''    t.output := t.civs*t.speed*§py§
+    t.sat := clamp(1 - t.output*t.t/max(v.work_left, 1)*§satk§, 0, 1)
     t.civ_total := (1 - t.cg)*t.speed*§py§*t.t*v.worth*t.sat + t.v_civ
     # people want microchips: every plant adds about 1.5% stability until the demand is covered (at most +15%)
     t.chips := country_base_microchip_civ_consumption_stab_var + v.open_chips*0.015
@@ -143,8 +200,101 @@ MDAE_values:
     t.roads := v.open_roads
     t.topsp := 1
 '''
+for _l,_n in(('t.v_civ := ','kciv'),('t.v_off := ','koff'),('t.v_agr := ','kagr'),('t.v_chp := ','kchp'),('t.v_cmp := ','kcmp'),('t.civ_total := ','kciv')):PREP=knob(PREP,_l,_n)
+# when nobody is without a job, offices and farms can also give workers away (their buttons: see MDAE_try_staff)
+if P['labor']:
+    def _one(x,y):
+        global PREP
+        assert PREP.count(x)==1,(PREP.count(x),x);PREP=PREP.replace(x,y)
+    # what a civilian factory still builds is part of what its workers are worth: work that out first
+    _i=PREP.index('    # how much a new civilian factory still builds before the plan ends');_j=PREP.index('    # people want microchips: every plant');_blk=PREP[_i:_j]
+    PREP=PREP[:_i]+PREP[_j:];_one('    # thousands of people without a job, minus the ones waiting for a building to open\n',_blk+'    # thousands of people without a job, minus the ones waiting for a building to open\n')
+    _sb=P['stafp'] if P['stafb']<0 else P['stafb']
+    if P['stafp'] or _sb:_one("    t.w_civ := t.v_civ/max(workers_per_civ_fac_display, 1)\n","    t.w_civ := ((t.civ_total - t.v_civ)*"+f'{_sb:g}'+" + t.v_civ)/max(workers_per_civ_fac_display, 1)\n    # the same for a million workers, without what the factory itself brings and without productivity\n    t.w_build := (t.civ_total - t.v_civ)*§stafp§*1000/max(workers_per_civ_fac_display, 1)/t.pr\n")
+    _one("""    t.ws := t.w + t.spare
+""","""    t.ws := t.w + t.spare
+    # what a thousand workers bring in the offices and on the farms, and how many could leave
+    t.r_off := t.v_off/max(workers_per_office_display, 1)
+    t.r_agr := t.v_agr/max(workers_per_agriculture_district_display, 1)
+    t.s_off := 0
+    t.s_agr := 0
+    if hasvar(office_priority):
+        # Millennium Dawn 2.1: priorities instead of buttons
+        t.s_off := workers_in_offices*1000*§labs§
+        t.s_agr := workers_in_agriculture_district*1000*§labs§
+    elif hasvar(civilian_factory_employment_var) & !hasvar(treasury_rate_with_interest):
+        if !flag(MDAE_up_off):
+            t.s_off := office_park_total*workers_per_office_display*office_employment_var*§labs§
+        if !flag(MDAE_up_agr):
+            t.s_agr := agriculture_district_total*workers_per_agriculture_district_display*agriculture_district_employment_var*§labs§
+    # first the ones who bring the least
+    t.r_lo := t.r_off
+    t.i_lo := t.idles + t.s_off
+    t.r_hi := t.r_agr
+    if t.r_agr < t.r_off:
+        t.r_lo := t.r_agr
+        t.i_lo := t.idles + t.s_agr
+        t.r_hi := t.r_off
+    t.i_hi := t.idles + t.s_off + t.s_agr
+    t.x_off := t.ws + t.s_agr
+    t.x_agr := t.ws + t.s_off
+    t.f_off := t.r_off*§labf§
+    t.f_agr := t.r_agr*§labf§
+""")
+    for _n,_v in(('microchip_plant','chp'),('composite_plant','cmp')):
+        _q=f"        t.v_{_v} -= workers_per_{_n}_display*t.w_civ\n"
+        _one(_q,_q+f"""    elif t.i_lo > workers_per_{_n}_display:
+        t.a_{_v} := 1
+        t.v_{_v} -= workers_per_{_n}_display*t.r_lo
+    elif t.i_hi > workers_per_{_n}_display:
+        t.a_{_v} := 1
+        t.v_{_v} -= workers_per_{_n}_display*t.r_hi
+""")
+    _q="        t.v_agr -= workers_per_agriculture_district_display*t.w_civ\n"
+    _one(_q,_q+"""    elif t.x_agr > workers_per_agriculture_district_display & t.r_off < t.f_agr:
+        t.a_agr := 1
+        t.v_agr -= workers_per_agriculture_district_display*t.r_off
+""")
+    if P['labo']:
+        _q="    if t.w > workers_per_office_display:\n        t.a_off := 1\n"
+        _one(_q,_q+"""    elif t.ws > workers_per_office_display & t.w_civ < t.f_off:
+        t.a_off := 1
+        t.v_off -= workers_per_office_display*t.w_civ
+    elif t.x_off > workers_per_office_display & t.r_agr < t.f_off:
+        t.a_off := 1
+        t.v_off -= workers_per_office_display*t.r_agr
+""")
+# growth first: own weights for the building types
+if P['dual']:
+    _g=''.join(f'        t.{v} *= {P[k]}\n' for v,k in(('v_civ','g_kciv'),('civ_total','g_kciv'),('v_off','g_koff'),('v_agr','g_kagr'),('v_chp','g_kchp'),('v_cmp','g_kcmp')) if P[k]!=1)
+    if _g:
+        _a='    t.roads := v.open_roads\n';assert PREP.count(_a)==1
+        PREP=PREP.replace(_a,'    if t.grw == 1:\n'+_g+_a)
+# a worker who leaves a civilian factory also takes building speed away
+if P['stafp'] and P['staff'] and P['swork'] and not P['labor']:
+    _a="    t.w_civ := t.v_civ/max(workers_per_civ_fac_display, 1)\n";assert PREP.count(_a)==1
+    PREP=PREP.replace(_a,'')
+    _x='''        t.v_agr -= workers_per_agriculture_district_display*t.w_civ
+''';_b=[('agriculture_district','agr'),('microchip_plant','chp'),('composite_plant','cmp')]
+    for _n,_v in _b:
+        _q=f"        t.v_{_v} -= workers_per_{_n}_display*t.w_civ\n";assert PREP.count(_q)==1;PREP=PREP.replace(_q,f"        t.m_{_v} := 1\n")
+        _q=f"    t.a_{_v} := 0\n";assert PREP.count(_q)==1;PREP=PREP.replace(_q,_q+f"    t.m_{_v} := 0\n")
+    _i=PREP.index('    t.civ_total := ');_j=PREP.index('\n',_i)+1
+    PREP=PREP[:_j]+'''    # what a worker brings in a civilian factory: its own GDP and what it builds
+    t.w_civ := ((t.civ_total - t.v_civ)*§stafp§ + t.v_civ)/max(workers_per_civ_fac_display, 1)
+'''+''.join(f'''    if t.m_{v} == 1:
+        t.v_{v} -= workers_per_{n}_display*t.w_civ
+''' for n,v in _b)+PREP[_j:]
+# the same for the first four years only
+for _l,_n in(('t.civ_total := ','kciv_e'),('t.v_off := ','koff_e'),('t.v_agr := ','kagr_e')):
+    if P[_n]!=1:
+        _i=PREP.index('    '+_l);_j=PREP.index('\n',_i)+1;_v=_l.split(' :=')[0]
+        if _n=='kciv_e' and P['kciv']!=1:_j=PREP.index('\n',_j)+1
+        PREP=PREP[:_j]+f"    if g.year < 2004:\n        {_v} *= {P[_n]}\n"+PREP[_j:]
+if P['kkeep']!=1:PREP=PREP.replace('t.keep_w := workforce_total_display*10',f"t.keep_w := workforce_total_display*{10*P['kkeep']:.4g}")
 def best(c,score,ind,cond=None):
     s=''
+    if P.get('k'+c,1)!=1 and c in('net','ral'):score=f"({score})*{P['k'+c]}"
     if cond:s+=f'{ind}if {cond}:\n';ind+='    '
     return s+f'''{ind}t.s := {score}
 {ind}if t.s > t.b_{c}:
@@ -203,10 +353,18 @@ MDAE_build:
     MDAE_track!
     MDAE_values!
     # share of civilian factories that really build; about 15 of them work on one project
-    t.goal := t.civs/15 + 2.5
+    t.goal := t.civs/§gdiv§ + §gpar§
     v.open_goal := round(clamp(t.goal, 2, 30))
     MDAE_power!
     v.civs_free := t.civs
+    # the panel advises a civilian research facility for special projects (chips, composites, maglev trains, water). It costs as much as 1.4 civilian factories
+    # and brings about 11% more GDP after 15 years, so only when enough factories build and the plan is long enough
+    t.x := 10
+    if t.years > 15:
+        t.x := 7
+    v.lab_ok := 0
+    if t.civs >= t.x & t.years > 9:
+        v.lab_ok := 1
     t.fewslots := 0
     if v.free < 12:
         t.fewslots := 1
@@ -221,7 +379,10 @@ MDAE_build:
             # a small far-off war can last for years and must not take half of all construction
             if any(MDAE_mode == 2 | MDAE_mode == 0 & {has_war = yes} & any({enemies_strength_ratio > 0.5} | {surrender_progress > 0.1})):
                 t.want_arms := 1
-        MDAE_look!
+'''+('' if not P['armd'] else '''            # in peace weapons wait while the country spends far more than it earns: idle arms factories cost money every week
+            if MDAE_mode == 2 & {has_war = no} & any(t.soft < -§armd§ | t.brake > §armb§):
+                t.want_arms := 0
+''')+'''        MDAE_look!
         if t.ref > 0:
             v.worth := t.ref*0.3 + v.worth*0.7
         else:
@@ -326,6 +487,31 @@ MDAE_power:
             if t.b_sil > 0:
                 MDAE_order_sil!
 ''' if P.get('silo') else '')+''''''
+if P['armlook']:
+    # high inflation can stop all weapon production: then military factories wait until they will soon work again
+    _a='any({enemies_strength_ratio > 0.5} | {surrender_progress > 0.1})):\n                t.want_arms := 1\n';assert BUILD.count(_a)==1
+    BUILD=BUILD.replace(_a,_a.replace('                t.want_arms := 1\n','                if mod.industrial_capacity_factory > §armlook§:\n                    t.want_arms := 1\n'))
+if P['epol']:
+    # demand of the coldest and hottest months under the normal energy policy: the season and the extra use, which Millennium Dawn's automation switches on when there is power to spare, are no reason to build plants
+    BUILD=BUILD.replace('    v.peak := max(v.peak*0.996, energy_consumption)\n','    MDAE_power_need!\n    v.peak := t.use\n')+'''
+MDAE_power_need:
+    t.sea := energy_seasonal_population_demand_factor + 1
+    t.use := population_energy_use_display_var/t.sea
+    t.use := t.use*1.2 + energy_consumption - population_energy_use_display_var
+    t.pol := 0
+    if {has_idea = heavy_additional_consumption_spirit}:
+        t.pol := 0.2
+    elif {has_idea = some_additional_consumption_spirit}:
+        t.pol := 0.1
+    elif {has_idea = some_power_restrictions_spirit}:
+        t.pol := -0.1
+    elif {has_idea = heavy_power_restrictions_spirit}:
+        t.pol := -0.2
+    t.m := max(mod.energy_use_multiplier + 1, 0.1)
+    t.use *= (t.m - t.pol)/t.m
+'''
+if P['kopen']!=1:BUILD=BUILD.replace('t.goal := t.civs/15 + 2.5',f"t.goal := t.civs/{15/P['kopen']:.4g} + 2.5")
+if P['kpow']!=1:BUILD=BUILD.replace('t.lack := v.peak*1.04',f"t.lack := v.peak*{P['kpow']}")
 MONTH='''
 # Once a month: how much room is left, and how fast power demand grows
 MDAE_count_room:
@@ -341,12 +527,20 @@ MDAE_count_room:
         ROOT:
             v.free += t.f
     # work left: buildings that need many workers, as many as there are people for, then chip and composite plants
-    t.many := min(v.free, max(total_unemployed*4, 0))
+    t.many := min(v.free, max(total_unemployed*§satj§, 0))
     t.few := min(max(v.free - t.many, 0), t.plants)
     v.work_left := t.many*36 + t.few*55 + 100
     v.power_growth := clamp((energy_consumption - v.power_last)*5, 0, energy_consumption*0.12)
     v.power_last := energy_consumption
 '''
+if P['epol']:
+    a='''    v.power_growth := clamp((energy_consumption - v.power_last)*5, 0, energy_consumption*0.12)
+    v.power_last := energy_consumption
+''';assert MONTH.count(a)==1
+    MONTH=MONTH.replace(a,'''    MDAE_power_need!
+    v.power_growth := clamp((t.use - v.power_last)*§plead§, 0, t.use*0.12)
+    v.power_last := t.use
+''')
 # test only: own civilian factories first, up to a number and a year
 if P.get('cfirst'):
     a='        t.full := bl.industrial_complex + v.p_civ\n';assert SCAN.count(a)==1

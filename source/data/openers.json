@@ -1,0 +1,88 @@
+{
+"burma_focus": [
+"BRM_address_the_democracy_question",
+"!BRM_pave_the_way_for_civilian_rule",
+"!BRM_reject_the_way_for_civilian_rule",
+"BRM_loan_refactoring"
+],
+"fiji_focus": [
+"FIJ_focus_the_2000_debacle",
+"FIJ_focus_post_coup_cleanup",
+"FIJ_focus_early_community_programs",
+"FIJ_focus_head_start_cooperatives",
+"FIJ_focus_the_universal_retirement_program",
+"FIJ_focus_softer_situational_training_programs",
+"FIJ_focus_service_guarantee_citizenship",
+"FIJ_focus_the_national_care_initiative",
+"FIJ_focus_soup_kitchens_act",
+"FIJ_focus_police_fairness_act",
+"FIJ_focus_fijian_corps_of_engineers"
+],
+"hez_focus": [
+"HEZ_Industry"
+],
+"spanish_focus": [
+"SPR_minifundios",
+"SPR_latifundios",
+"SPR_eivissa_diu_si",
+"SPR_increase_refining_capacity"
+],
+"indonesia_focus": [
+"IND_rural_fortification",
+"IND_fund_industries",
+"IND_satisfied_nation",
+"IND_fix_rupiah",
+"IND_japanese_aid",
+"IND_japanese_aid_ev",
+"!IND_united_development",
+"!IND_democrat_party",
+"IND_strug_brace_for_change",
+"!IND_party_of_struggle",
+"!IND_dem_greater_future"
+],
+"switzerland_focus": [
+"SWI_mil_industry_expansion",
+"SWI_the_mountain_fortress",
+"!SWI_fdp",
+"SWI_market_liberalization",
+"!SWI_sp",
+"!SWI_partei_der_arbeit",
+"SWI_social_equality",
+"SWI_higher_wages",
+"SWI_national_health_service",
+"SWI_industrial_development"
+],
+"south_ossetia_focus": [
+"SOO_nyhaz_start",
+"!SOO_The_Regal_Relinquishment"
+],
+"iraq_focus": [
+"IRQ_the_national_recovery",
+"!IRQ_the_national_accord",
+"IRQ_reopening_trade_relations",
+"IRQ_negotiations_with_the_GCC"
+],
+"norway_focus": [
+"NRY_norwegian_armed_forces",
+"NRY_norwegian_navy_forces",
+"!NRY_party_of_labour"
+],
+"turkey_focus": [
+"TUR_economic_crisis_over",
+"TUR_centeral_development",
+"TUR_eastern_development",
+"TUR_western_development",
+"TUR_southern_attention",
+"TUR_land_reform",
+"!TUR_return_of_socialism",
+"!TUR_strong_state_for_people",
+"!TUR_peoples_power"
+],
+"EST_focus_tree": [
+"EST_re",
+"!EST_liberal_values",
+"!EST_what_if",
+"!EST_center_party",
+"EST_pure_center"
+]
+}

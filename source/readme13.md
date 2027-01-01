@@ -1,0 +1,103 @@
+# Auto Economy for Millennium Dawn
+
+A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any country: construction, taxes, budgets, laws, debt, the economic cycle, power and protests.
+
+**Version 1.2**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
+
+> Not tested in the real game yet. It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts. Try it in a new game or on a copy of your save first.
+
+## Install
+
+1. On this page, click **Code > Download ZIP** and unzip it.<!--web-->
+2. Delete the old `MD_Auto_Economy` folder and `MD_Auto_Economy.mod` if you have them.
+3. Copy **both** `MD_Auto_Economy.mod` and the folder `MD_Auto_Economy` into `Documents\Paradox Interactive\Hearts of Iron IV\mod`.
+4. In the launcher, add "Auto Economy for Millennium Dawn" to your Millennium Dawn playset, placed **below** Millennium Dawn.
+5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself and starts with the goal "balanced".
+
+## Choose a goal
+
+| Goal | What you get | What it costs |
+|---|---|---|
+| **Fastest growth** | §TABLE_GROW§ | It lives on debt (usually 50 to 120% of the GDP) and very high inflation (up to 200%), because Millennium Dawn's scripts make construction and productivity faster when prices rise. After about two years military factories and dockyards make almost nothing. A financial collapse is rare but possible (in the simulator §COLL_GROW§): then your debt is cut, but another party may come to power and your subjects go free. |
+| **Balanced** | §TABLE_BAL§ | Little debt, low inflation, and military factories work normally. In a serious war (enemies with at least half your strength, or you are losing land) every second new building is a military factory. |
+| **Army** | Like balanced, but every second new building is a military factory, in peace too. While the country is running out of money in peace it waits with new military factories, and lowers a military budget that eats up the economy. | The economy grows more slowly: §TABLE_ARMY§ |
+
+**If you plan a war that is ten or more years away, start with fastest growth and change the goal to army about six years before the war.** Inflation needs years to come down (40 points a year at most), and military factories stand still until then. In a test with an earlier draft of this version, five years of growth followed by army gave about twice the GDP of army from the start after 15 years, and the same weapons per week from the tenth year on. In the years between, such a country makes almost no weapons, so do not do this next to an enemy who may attack early.
+
+## What it does
+
+- Builds civilian factories, offices, farms, chip and composite plants, internet, railways, roads and power plants, in the state where each one pays most.
+- Sets both taxes, five budgets, and the trade, employment, mining, healthcare and border laws.
+- Picks what backs your currency and which reserve currency you hold. Nearly every country starts with bad ones that make the whole budget more expensive.
+- Moves up the economic cycle, lowers corruption, pays debt back, sets the central bank rate, prints money and leases factories when that pays. A country with only a few factories may go into debt for its first leased ones, because they pay for themselves quickly.
+- It looks ahead: when the interest would soon eat up most of the income, it stops spending, raises taxes and cuts budgets in time (one year ahead with "fastest growth", two years with the other goals).
+- When interest rises above 10% and money runs out, it asks the IMF for a bailout, or a country with influence over you to take over part of the debt. With the goal "fastest growth" even big countries can get one, because they first pay debt back with the cash they have left. If a window then opens where the IMF wants something in return, choose the first answer (agree).
+- When the debt is hopeless (interest above 15%, empty treasury) it declares bankruptcy and settles it the same day. That removes three quarters of the debt, but causes a depression and gives the IMF and two other countries more influence over you. Pause "money tools" if you do not want this. Bankruptcy sets your subjects free, and so does the financial collapse, so with subjects it waits until the last two weeks before a collapse. With the goal "fastest growth" it waits until a few weeks before the financial collapse, because most countries recover without it.
+- Watches the protests and calms them before they become a civil war. If a revolt starts anyway, it runs campaigns in the rebel states until they give up.
+- Uses the internal factions of your country (small businesses, unions, farmers, bankers and so on).
+- Sends workers where they bring the most. Rich countries run out of people after six to eight years, so from then on this matters as much as new buildings. It also keeps both taxes low when the goal is "fastest growth", because low taxes and a lasting deficit keep productivity rising.
+- Asks the United Nations for aid and leaves its programs when they cost more than they bring.
+- For Japan: uses the decisions that end the "lost decade", as soon as your national focuses unlock them.
+- For Germany: funds the three departments that watch extremists. If one of them collapses, Germany falls into a depression around 2003. If you change one of these budgets yourself, the mod leaves that one to you.
+- Under a socialist or green government: picks a more peaceful foreign intervention law, which brings Political Power. It makes it harder to start wars and join factions, so pause "foreign policy law" if you plan a war.
+- Buys building slots, research slots, fuel and oil when you need them, and speeds up productivity in your biggest state when Political Power is left over.
+- Buys reactor fuel from other countries, so your nuclear plants keep running.
+- Accepts foreign companies that want to build in your country: they pay 90% and you keep the building. It stops the strongest investor before that country gains control over you. With friendly countries it signs trade agreements and investment treaties that bring more companies.
+- When no country sells more oil, it keeps more of your own oil at home, builds bigger fuel reserves and stops leasing more factories until the shortage is over.
+
+Every action pays its normal price. Nothing is free and nothing is instant.
+
+## Your part
+
+The game does not let a mod start national focuses, research, special projects or weapon sales. So the panel tells you what to pick, and it changes as your country changes:
+
+- **National focus:** the best focus for your economy shines in the focus tree, and the panel shows its name. It never picks a focus that starts a war, gives land away, changes your government, alliances or army, or is about religion, rights or repression. If a focus is also a political choice, the panel says so. In some countries, for example Burma, Fiji and Indonesia, the economic focuses wait behind others. When nothing else is left, the panel names the ones that open them. If you don't want it, press "Suggest another national focus" and the mod leaves it out for two years. A few focuses look good but make the economy smaller in the long run, for example Estonia's Fighting Unemployment: afterwards every building needs more workers. The panel leaves those out. Many focuses cost a fixed number of billions: in a small economy they wait until you can carry the price. Only when a financial collapse is announced and Political Power is short, the panel asks you to leave the slot empty for a while, because every focus costs one point a day. When no focus of the list can start, the panel says so. Then choose one yourself and do not leave the slot empty: your political path opens more focuses for the economy, and the panel names them. In long games with the goal "balanced" this matters a lot in countries like Turkey, Spain, Nigeria and Indonesia: in tests with an earlier draft their economy was 30% to 120% bigger after 20 years. Do not use the continuous focuses: they cost far more than they bring.
+- **Research:** the next technologies for your economy, the best one first. If you also need weapons, the first name on the list counts most.
+- **Special projects** (needs the DLC Gotterdammerung): the few that make the economy grow faster. Chips and composites come first, then better maglev trains. If your country has no facility for them, the panel tells you when it is big enough to build one.
+- **Weapon sales** (needs the DLC Arms Against Tyranny): Millennium Dawn pays the seller a fixed sum every week for each running sale contract, however few weapons it holds. The panel names the spare weapons that pay best in your country and shows what your contracts bring in. Many small contracts with many countries pay best. For the same reason, buy weapons in one big contract instead of many small ones.
+- **Army:** a few countries start with an army that eats a quarter of the economy or more every year, for example Serbia, Iraq and Cuba. The panel says so. Delete the divisions you don't need, if you don't plan a war. When the debt grows too fast, the panel tells you how many divisions to send home. That helps from the first day and costs no Political Power, so it is the best rescue for a poor country.
+
+You can ignore all of it. The mod works without it, but the economy grows more slowly.
+
+## What it does not do
+
+Politics and war.
+
+When an economic event opens a window, you choose the answer yourself. While the mod is on, the answer that is best for the economy has a green mark. Follow the marks above all when the debt is high: with a debt above 125% of the GDP companies threaten to leave, and each one that goes takes a civilian factory with it.
+
+Some countries start with a national problem that locks their economic cycle or makes it very expensive. Only national focuses solve that, so do them first:
+
+- Brazil: Reevaluate Our Crippled Currency, Nossa Economia, then Pay Back the IMF.
+- Japan: Toward a Decade of Brilliance, Declare a Price Target, Direct Household Support, then Aggressive Public Investment.
+
+## Settings
+
+**Say how long you will play.** When you turn the mod on, four buttons in the decision list ask how many years you plan to play: about 5 to 7, about 10, about 15, or 20 and more. The mod builds factories first and switches to offices, farms and other buildings that raise the GDP itself when the end comes near. In tests with an earlier draft the right answer made the economy about 10% bigger in games of 5 to 7 years and about 6% bigger after 10 years. If you don't answer, the mod plans for 25 years. You can change the year at any time with "Plan until" in the settings (plus 5 or minus 5 years per click). When the year is reached, the question comes back, and the plan goes on for 10 more years until you answer.
+
+"Show settings" in the panel: the goal, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals and the foreign policy law.
+
+The texts are in English and Portuguese. Other game languages show the English text.
+
+Millennium Dawn has its own automation for taxes and budgets (Automation Settings, page Economy). Leave it off while this mod is on, or pause that part of this mod: otherwise the two undo each other's changes, and every change costs Political Power. The panel warns you when both are on.
+
+If you turn the mod off, leased factories stay leased and keep costing money until you give them back in the Economy window.
+
+## Known problems
+
+- China and India can still run out of fuel now and then from about 2014, because the world does not sell enough oil for them. When it happens, the research list in the panel puts the technologies that save fuel first.
+§BROKE§
+- Growth differs a lot between countries and between two games with the same country, because events, protests and foreign investors differ.
+- In some countries, for example Spain, Turkey and Indonesia, most economic focuses wait behind a political choice or an election. There the panel soon has no focus to name until you choose your political path.
+- In very rich small countries like Luxembourg or Qatar almost everybody already has a job, so new buildings bring little there.
+
+## If something is wrong
+
+Send these two files from `Documents\Paradox Interactive\Hearts of Iron IV\logs`: `error.log` and `game.log`. Search for "AUTO ECONOMY" in `game.log` to see everything the mod did.
+
+## How it is made
+
+The script files are written by the programs in [`source`](source), which also hold the simulator used for the tests. You don't need that folder to play.
+
+## Licence
+
+Uses scripted effects from [Millennium Dawn](https://github.com/MillenniumDawn/Millennium-Dawn), by the Millennium Dawn team, CC BY-SA 4.0. This submod is shared under the same licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Not affiliated with or endorsed by the Millennium Dawn team.

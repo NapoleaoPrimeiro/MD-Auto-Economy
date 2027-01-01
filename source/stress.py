@@ -1,15 +1,15 @@
-"""stress.py KIND OUT [N] : checks on the finished mod folder v10/full, written to OUT
+"""stress.py KIND OUT [N] : checks on the finished mod folder build/full, written to OUT
  all     every country of the map, N years: script errors, unknown commands, wrong counts, taxes or laws outside their range
  off     switch on, play a while, switch off: Millennium Dawn's own settings must be exactly as before
  pause   every pause button: the paused part must do nothing
  up      a game with version 0.6 running gets upgraded
  long    35 years: numbers must stay inside what the game can store"""
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
-import sys,json,time,random,re,collections,traceback
+import sys,json,time,random,re,collections,traceback,os
 sys.path.insert(0,HERE)
 from multiprocessing import Pool
 SP=HERE
-NEW=SP+'out/MD_Auto_Economy';OLD=os.environ.get('MDAE_OLD',SP+'old/MD_Auto_Economy')
+NEW=SP+'build/full/MD_Auto_Economy';OLD=SP+os.environ.get('OLDB','v06')+'/MD_Auto_Economy'   # OLDB=build/N2 : the released 1.1
 def prep():
     import run10,world;sys.modules['__main__'].Data=world.Data;return run10
 def drive(R,W,weeks,extra=None,on='MDAE_enabled'):

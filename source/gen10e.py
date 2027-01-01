@@ -1,8 +1,9 @@
 """Part E: buttons, live panel, texts and the small files.  gen10e.py OUTDIR writes the complete mod into OUTDIR/MD_Auto_Economy"""
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10d import *
+import gen10h,gen10i,gen10k,vers
 import os,sys
-VER='1.1'
+VER='1.2'
 ON='has_country_flag = MDAE_enabled'
 SET=ON+' has_country_flag = MDAE_settings'
 G='GFX_decision_generic_'
@@ -16,30 +17,50 @@ TOGGLES=[ # key, flag, icon, English name, English text, Portuguese name, Portug
 ('laws','MDAE_no_laws','political_discourse','budgets and laws','Budgets, currency, economic cycle, corruption, and the trade, employment, mining, healthcare, border and upkeep laws.','orçamentos e leis','Orçamentos, moeda, ciclo econômico, corrupção e as leis de comércio, emprego, mineração, saúde, fronteiras e manutenção.'),
 ('tricks','MDAE_no_tricks','fundraising','money tools','Prints money, sets the central bank rate, leases factories, and asks the IMF for a bailout in a deep crisis.','ferramentas de dinheiro','Imprime dinheiro, define os juros do banco central, aluga fábricas e pede um resgate ao FMI em uma crise grave.'),
 ('trade','MDAE_no_trade','operation','fuel imports','Buys fuel, oil and reactor fuel when you are running out.','importação de combustível','Compra combustível, petróleo e combustível nuclear quando está acabando.'),
-('foreign','MDAE_no_foreign','decision','foreign deals','Accepts foreign investors, sends offers to friends, sells spare energy, asks the United Nations for aid and leaves their programs that only cost money.','negócios no exterior','Aceita investidores estrangeiros, envia ofertas a países amigos, vende energia que sobra, pede ajuda à ONU e sai dos programas dela que só custam dinheiro.')]
+('foreign','MDAE_no_foreign','decision','foreign deals','Signs treaties with rich countries so that their companies build in yours, accepts foreign investors, sends offers to friends, sells spare energy, asks the United Nations for aid and leaves their programs that only cost money.','negócios no exterior','Assina tratados com países ricos para que as empresas deles construam no seu, aceita investidores estrangeiros, envia ofertas a países amigos, vende energia que sobra, pede ajuda à ONU e sai dos programas dela que só custam dinheiro.'),
+('sats','MDAE_no_sats','operation','satellites','Launches satellites one at a time for faster construction and more Political Power. Only for countries with a finished space program.','satélites','Lança satélites, um de cada vez, para construir mais rápido e ganhar mais poder político. Só para países com o programa espacial pronto.'),
+('peace','MDAE_no_peace','decision','foreign policy law','Socialist and green governments earn more Political Power when they stay out of the affairs of others. This law makes it harder to start wars and to join factions, so switch it off if you plan a war.','lei de política externa','Governos socialistas e verdes ganham mais poder político quando não se metem nos assuntos dos outros. Essa lei dificulta começar guerras e entrar em facções: desligue se você planeja uma guerra.')]
+TOGGLES=[x for x in TOGGLES if x[0]!='sats' or P['sats']]
 D=[] # name, icon, visible, effect, available, en, en_desc, pt, pt_desc
 def dec(n,icon,vis,eff,avail,*t):D.append((n,icon,vis,eff,avail,*t))
-dec('MDAE_turn_on','construction',no('MDAE_enabled'),'custom_effect_tooltip = MDAE_turn_on_tt\n\t\t\thidden_effect = { MDAE_enable = yes }','',
+if not P['dual']:dec('MDAE_turn_on','construction',no('MDAE_enabled'),'custom_effect_tooltip = MDAE_turn_on_tt\n\t\t\thidden_effect = { MDAE_enable = yes }','',
  'Turn Auto Economy ON','Works for any country. Every action pays its normal price.','LIGAR a Economia Automática','Funciona com qualquer país. Cada ação paga o preço normal.')
 dec('MDAE_settings_show','decision',ON+' '+no('MDAE_settings'),'set_country_flag = MDAE_settings','',
  'Show settings','Goal of the economy, end of the plan, Political Power kept for you, and switches for each part of the mod.','Mostrar configurações','Objetivo da economia, fim do plano, poder político guardado para você e botões para cada parte do mod.')
 dec('MDAE_settings_hide','decision',SET,'clr_country_flag = MDAE_settings','',
  'Hide settings','','Esconder configurações','')
+dec('MDAE_focus_other','decision',ON+' has_variable = MDAE_focus NOT = { check_variable = { MDAE_focus = 0 } }','hidden_effect = { MDAE_focus_skip = yes }','',
+ 'Suggest another national focus','Press this when you do not want the focus that shines now. The mod leaves it out for two years.','Sugerir outro foco nacional','Use quando você não quiser o foco que está brilhando agora. O mod deixa ele de fora por dois anos.')
 MODES=[('auto',0,'industry','Mode: Automatic','Only economy in peace and in small wars. When your enemies have at least half your strength or you are losing land, every second new building is a military factory.','Modo: Automático','Só economia em tempos de paz e em guerras pequenas. Quando os inimigos têm pelo menos metade da sua força ou você está perdendo território, uma em cada duas novas construções é uma fábrica militar.'),
 ('civ',1,'factory','Mode: Civilian','Never builds military factories.','Modo: Civil','Nunca constrói fábricas militares.'),
 ('mil',2,'military','Mode: Military','Every second new building is a military factory. GDP grows more slowly.','Modo: Militar','Uma em cada duas novas construções é uma fábrica militar. O PIB cresce mais devagar.')]
+if P['dual']:
+    # the goal changes the whole way of running the country, so it is asked at the start, with its price
+    MODES=[('civ',1,'factory','Goal: fastest growth','The biggest economy. It lives on debt and very high inflation, so after about two years military factories and dockyards make almost nothing. Good for long years of peace, and also the best start for a war that is ten or more years away: change the goal to army about six years before it. A financial collapse can happen on the way: then another party may come to power and your subjects go free.','Objetivo: crescimento máximo','A maior economia. Vive de dívida e de inflação muito alta, por isso depois de uns dois anos as fábricas militares e os estaleiros quase param. Serve para muitos anos de paz e também é o melhor começo para uma guerra daqui a dez anos ou mais: mude o objetivo para exército uns seis anos antes dela. No caminho pode haver um colapso financeiro: aí outro partido pode chegar ao poder e os seus países subordinados ficam livres.'),
+    ('auto',0,'industry','Goal: balanced','Good growth with little debt and low inflation, and military factories work normally. In a serious war (enemies with at least half your strength, or you are losing land) every second new building is a military factory.','Objetivo: equilíbrio','Bom crescimento com pouca dívida e inflação baixa, e as fábricas militares funcionam normalmente. Numa guerra séria (inimigos com pelo menos metade da sua força, ou você perdendo território) uma em cada duas novas construções é uma fábrica militar.'),
+    ('mil',2,'military','Goal: army','For a war in the next ten years: every second new building is a military factory, with little debt and low inflation. After years of fastest growth it first brings inflation down, and builds military factories as soon as they can work again.','Objetivo: exército','Para uma guerra nos próximos dez anos: uma em cada duas novas construções é uma fábrica militar, com pouca dívida e inflação baixa. Depois de anos de crescimento máximo, primeiro baixa a inflação e constrói fábricas militares assim que elas puderem voltar a produzir.')]
+if P['dual']:
+    for k,n,ic,en,ent,pt,ptt in reversed(MODES):   # shown first in the list
+        D.insert(0,('MDAE_turn_on_'+k,ic,no('MDAE_enabled'),'custom_effect_tooltip = MDAE_turn_on_tt\n\t\t\thidden_effect = {\n\t\t\t\tset_variable = { MDAE_mode = '+str(n)+' }\n\t\t\t\tMDAE_enable = yes\n\t\t\t}','',
+          en.replace('Goal: ','Turn Auto Economy ON: '),ent+' Works for any country, and every action pays its normal price.',pt.replace('Objetivo: ','LIGAR a Economia Automática: '),ptt+' Funciona com qualquer país, e cada ação paga o preço normal.'))
+# the second question at the start: how long will the game last? The buttons stay until one is pressed, and come back when the plan is over
+PLAN_EN='Factories pay off after years, offices and farms raise the GDP at once, and the mod picks the moment to change from one to the other. So your answer matters: in tests the right one made the economy about 10% bigger in games of 5 to 7 years. You can change the year later in the settings.'
+PLAN_PT='Fábricas só compensam depois de anos, escritórios e fazendas aumentam o PIB na hora, e o mod escolhe o momento de passar de um para o outro. Por isso sua resposta importa: nos testes, a resposta certa deixou a economia uns 10% maior em partidas de 5 a 7 anos. Dá para mudar o ano depois, nas configurações.'
+_i=len([x for x in D if x[0].startswith('MDAE_turn_on')])
+for j,(n,en,pt) in enumerate(((P['plan5'],'I will play about 5 to 7 years','Vou jogar uns 5 a 7 anos'),(P['plan10'],'I will play about 10 years','Vou jogar uns 10 anos'),(15,'I will play about 15 years','Vou jogar uns 15 anos'),(25,'I will play 20 years or more','Vou jogar 20 anos ou mais'))):
+    D.insert(_i+j,(f'MDAE_plan_{j+1}','industry',ON+' '+no('MDAE_plan_set'),f'hidden_effect = {{\n\t\t\t\tset_variable = {{ MDAE_end_year = global.year }}\n\t\t\t\tadd_to_variable = {{ MDAE_end_year = {n} }}\n\t\t\t\tset_country_flag = MDAE_plan_set\n\t\t\t}}','',en,PLAN_EN,pt,PLAN_PT))
 for k,n,ic,*t in MODES:
     dec('MDAE_mode_'+k,ic,SET+f' NOT = {{ {var(f"MDAE_mode = {n}")} }}',f'set_variable = {{ MDAE_mode = {n} }}','',*t)
-dec('MDAE_year_up','industry',SET,'add_to_variable = { MDAE_end_year = 5 }',var('MDAE_end_year < 2100'),
+dec('MDAE_year_up','industry',SET,'add_to_variable = { MDAE_end_year = 5 } set_country_flag = MDAE_plan_set',var('MDAE_end_year < 2100'),
  'Plan 5 years longer','Set this to the year you expect to stop playing. A later year means more civilian factories first.','Planejar 5 anos a mais','Escolha o ano em que você pretende parar de jogar. Um ano mais distante significa mais fábricas civis primeiro.')
-dec('MDAE_year_down','industry',SET,'add_to_variable = { MDAE_end_year = -5 }',var('MDAE_end_year > MDAE_year_floor'),
+dec('MDAE_year_down','industry',SET,'add_to_variable = { MDAE_end_year = -5 } set_country_flag = MDAE_plan_set',var('MDAE_end_year > MDAE_year_floor'),
  'Plan 5 years shorter','Set this to the year you expect to stop playing. An earlier year means offices and farms sooner.','Planejar 5 anos a menos','Escolha o ano em que você pretende parar de jogar. Um ano mais próximo significa escritórios e fazendas antes.')
 dec('MDAE_pp_up','political_discourse',SET,'add_to_variable = { MDAE_keep_pp = 50 }',var('MDAE_keep_pp < 1000'),
  'Keep 50 more Political Power for me','The mod only spends Political Power above this amount.','Guardar mais 50 de poder político para mim','O mod só gasta o poder político acima desse valor.')
 dec('MDAE_pp_down','political_discourse',SET,'add_to_variable = { MDAE_keep_pp = -50 }',var('MDAE_keep_pp > 0'),
  'Keep 50 less Political Power for me','The mod only spends Political Power above this amount.','Guardar menos 50 de poder político para mim','O mod só gasta o poder político acima desse valor.')
 for k,f,ic,en,ent,pt,ptt in TOGGLES:
-    dec(f'MDAE_{k}_stop',ic,SET+' '+no(f),f'set_country_flag = {f}','',f'Pause {en}',ent+' Pause it to do this yourself.',f'Pausar {pt}',ptt+' Pause para fazer isso você mesmo.')
+    dec(f'MDAE_{k}_stop',ic,SET+' '+no(f),f'set_country_flag = {f}'+(' hidden_effect = { MDAE_end_fuel_order = yes }' if k=='trade' and P['stopf'] else ''),'',f'Pause {en}',ent+' Pause it to do this yourself.',f'Pausar {pt}',ptt+' Pause para fazer isso você mesmo.')
     dec(f'MDAE_{k}_go',ic,SET+' '+yes(f),f'clr_country_flag = {f}','',f'§RPaused§! - resume {en}',ent,f'§RPausado§! - retomar {pt}',ptt)
 dec('MDAE_forget_orders','construction',SET,'set_variable = { MDAE_forget = 1 }',f"OR = {{ {var('MDAE_open > 0')} {var('MDAE_open_power > 0')} }}",
  'I emptied my construction queue','Press this after deleting buildings from the queue yourself. The mod then orders new ones next week.','Esvaziei minha fila de construção','Use depois de apagar construções da fila. O mod encomenda novas na semana seguinte.')
@@ -60,6 +81,32 @@ CATEGORY='''MDAE_category = {
 }
 '''
 ONACT=open(HERE+'base_on_actions.txt').read()
+# the research list follows every finished technology, so it is made anew each day
+ONACT=ONACT.replace('on_actions = {\n','''on_actions = {
+	on_daily = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_country_flag = MDAE_enabled
+					has_capitulated = no
+				}
+				MDAE_research = yes
+				MDAE_focus_advice = yes
+			}
+		}
+	}
+''',1);assert 'MDAE_research' in ONACT
+if P['crs']:
+    _a='''				MDAE_weekly = yes
+			}
+''';assert ONACT.count(_a)==1
+    ONACT=ONACT.replace(_a,_a+'''			# the weeks until a financial collapse also count while the automation is off
+			else_if = {
+				limit = { is_ai = no }
+				MDAE_watch = yes
+			}
+''')
 # ---------------------------------------------------------------- names of moves and buildings
 MOVES={11:('More money for bureaucracy','Mais dinheiro para a burocracia'),12:('Less money for bureaucracy','Menos dinheiro para a burocracia'),
 21:('More money for the police','Mais dinheiro para a polícia'),22:('Less money for the police','Menos dinheiro para a polícia'),
@@ -76,22 +123,47 @@ MOVES={11:('More money for bureaucracy','Mais dinheiro para a burocracia'),12:('
 89:('More private healthcare','Saúde mais privada'),90:('More public healthcare','Saúde mais pública'),91:('Printing money','Imprimir dinheiro'),
 92:('Lower central bank rate','Juros do banco central mais baixos'),93:('Higher central bank rate','Juros do banco central mais altos'),94:('A new building slot','Um novo espaço para construir'),
 95:('A new research slot','Um novo espaço de pesquisa'),96:('An investment offer to a friendly country','Uma oferta de investimento a um país amigo'),97:('Selling spare energy to a neighbor','Venda de energia a um vizinho'),
-98:('A reform to calm the protests','Uma reforma para acalmar os protestos'),99:('Appeasing the rebels','Acalmar os rebeldes'),101:('Tax relief to calm the protests','Alívio de impostos para acalmar os protestos'),
+98:('A reform to calm the protests','Uma reforma para acalmar os protestos'),99:('Appeasing the rebels','Acalmar os rebeldes'),163:('Money for the leaders of the protests','Dinheiro para os líderes dos protestos'),164:('Promises to calm the protests','Promessas para acalmar os protestos'),165:('A demand of the protesters','Uma exigência dos manifestantes'),101:('Tax relief to calm the protests','Alívio de impostos para acalmar os protestos'),
 102:('A jobs program to calm the protests','Um programa de empregos para acalmar os protestos'),
-103:('Looser border law','Lei de fronteiras mais flexível'),104:('Currency backed by gold','Moeda com lastro em ouro'),105:('Currency backed by silver','Moeda com lastro em prata'),
+103:('Looser border law','Lei de fronteiras mais flexível'),151:('No women in the military','Sem mulheres nas forças armadas'),152:('Foreign policy: local security only','Política externa: só segurança local'),153:('Foreign policy: isolation','Política externa: isolamento'),154:('Cheaper officer training','Treinamento de oficiais mais barato'),155:('Partial draft instead of volunteers','Alistamento parcial em vez de voluntários'),156:('Draft army','Serviço militar obrigatório'),157:('Defensive nuclear doctrine','Doutrina nuclear defensiva'),104:('Currency backed by gold','Moeda com lastro em ouro'),105:('Currency backed by silver','Moeda com lastro em prata'),
 106:('Currency backed by gold and silver','Moeda com lastro em ouro e prata'),107:('Japanese yen as reserve currency','Iene japonês como moeda de reserva'),108:('Bitcoin as reserve currency','Bitcoin como moeda de reserva'),
-109:('No foreign reserve currency','Nenhuma moeda de reserva estrangeira'),111:('A bailout from the IMF','Um resgate do FMI'),112:('Faster productivity in a state','Produtividade mais rápida num estado'),113:('Less open trade law','Lei de comércio mais fechada'),114:('Reactor fuel for the nuclear plants','Combustível nuclear para as usinas'),115:('Aid from the United Nations','Ajuda da ONU'),140:('Bankruptcy','Falência'),0:('Nothing yet','Nada ainda')}
+109:('No foreign reserve currency','Nenhuma moeda de reserva estrangeira'),111:('A bailout from the IMF','Um resgate do FMI'),**({162:('A cheap loan from the IMF','Um empréstimo barato do FMI')} if P['imfl'] else {}),**({191:('A request to the most influential country to take over debt','Um pedido ao país mais influente para assumir dívida'),192:('A request to the second most influential country to take over debt','Um pedido ao segundo país mais influente para assumir dívida')} if P['ask'] else {}),**({193:('Bankruptcy by choice, before the financial collapse','Calote por conta própria, antes do colapso financeiro')} if P['fleew'] else {}),112:('Faster productivity in a state','Produtividade mais rápida num estado'),160:('An investment treaty with a rich country','Um tratado de investimento com um país rico'),161:('A trade agreement with a rich country','Um acordo comercial com um país rico'),113:('Less open trade law','Lei de comércio mais fechada'),114:('Reactor fuel for the nuclear plants','Combustível nuclear para as usinas'),115:('Aid from the United Nations','Ajuda da ONU'),140:('Bankruptcy','Falência'),0:('Nothing yet','Nada ainda')}
 MOVES.update(FNAMES)
+for _k,_n in(('wom',(151,)),('offl',(154,)),('cons',(155,156)),('nukl',(157,))):
+    if not P[_k]:
+        for _i in _n:MOVES.pop(_i)
 BNAMES={1:('Civilian factory','Fábrica civil'),2:('Offices','Escritórios'),3:('Agriculture district','Distrito agrícola'),4:('Microchip plant','Fábrica de microchips'),5:('Composite plant','Fábrica de compósitos'),
 6:('Synthetic refinery','Refinaria sintética'),7:('Military factory','Fábrica militar'),8:('Internet station','Estação de internet'),9:('Rail terminal','Terminal ferroviário'),10:('Infrastructure','Infraestrutura'),11:('Fossil power plant','Usina a combustível fóssil'),12:('Strategic resource reserve','Reserva de recursos estratégicos'),0:('Nothing yet','Nada ainda')}
 # ---------------------------------------------------------------- live texts
 def text(cond,key):
     return '\ttext = {\n'+(f'\t\ttrigger = {{ {cond} }}\n' if cond else '')+f'\t\tlocalization_key = {key}\n\t}}\n'
+NAMED={'railway_system_03':('Railways, step 3 (after Post Conventional Railways)','Ferrovias, etapa 3 (depois de Post Conventional Railways)')}
+def mdkeys(c={}):
+    """every text name of Millennium Dawn 2.0.3 and 2.1 in English"""
+    if not c:
+        import glob,re,pickle
+        L=glob.glob(vers.SP+'md203/localisation/**/*_l_english.yml',recursive=True)+glob.glob(vers.SP+'md/localisation/**/*_l_english.yml',recursive=True);sig=(len(L),sum(os.path.getsize(f) for f in L));p=vers.SP+'data/cache_mdkeys.pkl'
+        if os.path.exists(p):
+            s,k=pickle.load(open(p,'rb'))
+            if s==sig:c.update(k);return c
+        for f in L:
+            for k in re.findall(r'^\s*([\w.\-]+):\d*\s*"',open(f,encoding='utf-8-sig',errors='ignore').read(),re.M):c[k]=1
+        pickle.dump((sig,dict(c)),open(p+str(os.getpid()),'wb'));os.replace(p+str(os.getpid()),p)
+    return c
+def named(k):
+    """the text name of a technology or focus of Millennium Dawn; the few that have no text there get one here"""
+    if k in mdkeys():return k
+    import re
+    n='MDAE_name_'+re.sub(r'\W','_',k);a,b=NAMED.get(k,(k.replace('_',' '),)*2);EN[n]=a;PT[n]=b;return n
+def both_names(cond,t):
+    """a technology that has another name in Millennium Dawn 2.1 gets two rows"""
+    return ([(var(cond)+' MDAE_new_version = yes',vers.TECH[t])] if t in vers.TECH else [])+[(var(cond),named(t))]
 def defined(name,rows):return f'defined_text = {{\n\tname = {name}\n'+''.join(text(c,k) for c,k in rows)+'}\n'
 UNREACH=var('MDAE_cycle_price > 1000')
 # in a slump that a national problem causes, solving that problem is also what ends the protests
 SLUMP='OR = { has_idea = depression has_idea = recession }'
 ADVICE=[('bankrupt','has_active_mission = bankruptcy_incoming_collapse'),
+('army',var('MDAE_army_pct > 25')+' has_war = no'),
 ('debt','OR = { AND = { '+var('MDAE_debt_pct > 250')+' '+var('interest_rate > 14')+' } '+var('MDAE_debt_year > 15')+' }'),
 ('japan','OR = { has_idea = JAP_entrenched_demand_shortfall_idea_1 has_idea = JAP_entrenched_demand_shortfall_idea_2 has_idea = JAP_entrenched_demand_shortfall_idea_3 } NOT = { has_completed_focus = JAP_cash_transfers_households }'),
 ('brazil','OR = { has_idea = BRA_idea_crippled_currency_one has_idea = BRA_idea_crippled_currency_two }'),
@@ -106,10 +178,39 @@ ADVICE=[('bankrupt','has_active_mission = bankruptcy_incoming_collapse'),
 ('locked','NOT = { MDAE_cycle_can_climb = yes } NOT = { has_idea = economic_boom }'),
 ('cycle','MDAE_cycle_can_climb = yes '+UNREACH),
 ('stability','has_stability < 0.25'),
+('buying',var('MDAE_buy_pct > 0.5')),
 ('corrupt','NOT = { MDAE_corruption_can_drop = yes } NOT = { has_idea = corruption_level_01 }'),
 ('slots','has_country_flag = MDAE_enabled '+var('MDAE_free < 3')),
+('friend','NOT = { has_country_flag = MDAE_no_foreign } '+var('MDAE_almost > 0')),
 ('pp','has_political_power > 1200'),
 ('',None)]
+if P['dual']:
+    GROW=var('MDAE_mode = 1')
+    ADVICE=[('war',GROW+' has_war = yes OR = { enemies_strength_ratio > 0.5 surrender_progress > 0.1 }'),('collapse',GROW+' has_active_mission = bankruptcy_incoming_collapse')]+ADVICE
+    if P['homeh']:
+        # the one thing the mod cannot do itself: sending divisions home. It helps at once and needs no Political Power
+        ADVICE.insert([k for k,_ in ADVICE].index('collapse'),('home','has_war = no '+var(f"MDAE_army_pct > {P['homeh']}")+' OR = { has_active_mission = bankruptcy_incoming_collapse '+var('MDAE_tight > 0.25')+' }'))
+    # with this goal a big debt is no reason to worry
+    ADVICE=[(k,c+' NOT = { '+GROW+' }') if k=='debt' else (k,c) for k,c in ADVICE]
+    ADVICE.insert(len(ADVICE)-1,('plan',GROW));ADVICE.insert([k for k,_ in ADVICE].index('protest'),('calm',var('MDAE_mode = 2')+' '+var('inflation_rate_var > 0.6')))
+if P['twice']:
+    # Millennium Dawn has its own automation of taxes and budgets (Automation Settings): two automations would undo each other's work and pay for every change
+    _f=lambda l:'OR = { '+' '.join(f'has_country_flag = automation_{x}' for x in l)+' }'
+    ADVICE.insert(1 if P['dual'] else 0,('twice','has_country_flag = MDAE_enabled OR = { AND = { NOT = { has_country_flag = MDAE_no_taxes } '+_f(('population_tax','corporate_tax'))+' } AND = { NOT = { has_country_flag = MDAE_no_laws } '+_f([f'budget_{x}' for x in('bureaucracy','crime_fighting','education_budget','health_budget','social_budget','military_spending')])+' } }'))
+# special projects that help the economy; they need the expansion Gotterdammerung and a click
+def project(p,more=''):return f'has_dlc = "Gotterdammerung" {more} NOT = {{ is_special_project_completed = sp:{p} }} NOT = {{ is_special_project_being_researched = sp:{p} }}'
+LAB='any_owned_state = { nuclear_facility > 0 }'
+MAGLEV=project('sp_improved_maglev_trains','OR = { has_tech = railway_system_05 original_tag = CHI }')
+WATER=project('sp_atmospheric_water_recycling')
+DRONE=project('sp_agriculture_drone','has_tech = agriculture_5')
+# a country without chip or composite plants gets them from a special project: about 10% and 5% more GDP after ten to fifteen years. The higher steps of the composites need the project too
+CHIPS=project('sp_microchip_production','has_tech = microprocessors NOT = { has_tech = microchip_production_1 }')
+COMPOS=project('sp_composite_production')
+SPS=(('chip','sp_microchip_production',CHIPS),('compos','sp_composite_production',COMPOS),('maglev','sp_improved_maglev_trains',MAGLEV),('water','sp_atmospheric_water_recycling',WATER),('drone','sp_agriculture_drone',DRONE))
+# one facility works on one project at a time: nothing to do while one of them runs
+BUSY='has_dlc = "Gotterdammerung" OR = { '+' '.join(f'is_special_project_being_researched = sp:{p}' for _,p,_c in SPS)+' }'
+PROJECTS=[('none',BUSY),('lab',f'{var("MDAE_lab_ok = 1")} NOT = {{ {LAB} }} OR = {{ '+' '.join(f'AND = {{ {c} }}' for k,_,c in SPS if k!='drone')+' }')]+[(k,f'{LAB} {c}') for k,_,c in SPS]+[('none',None)]
+TECHS=[(3,var('MDAE_tech4 > 0')),(2,var('MDAE_tech3 > 0')),(1,var('MDAE_tech2 > 0')),(0,var('MDAE_tech1 > 0')),('none',None)]
 def sloc():
     s=defined('MDAE_GetStatus',[(no('MDAE_enabled'),'MDAE_status_off'),(None,'MDAE_status_on')])
     s+=defined('MDAE_GetMode',[(var('MDAE_mode = 1'),'MDAE_mode_name_civ'),(var('MDAE_mode = 2'),'MDAE_mode_name_mil'),(None,'MDAE_mode_name_auto')])
@@ -117,29 +218,49 @@ def sloc():
     s+=defined('MDAE_GetGrowth',[(var('MDAE_year_growth = 0'),'MDAE_growth_wait'),(var('MDAE_year_growth < 0'),'MDAE_growth_bad'),(None,'MDAE_growth_good')])
     s+=defined('MDAE_GetSaving',[(var('MDAE_goal = 0'),'MDAE_saving_none'),(None,'MDAE_saving')])
     s+=defined('MDAE_GetKeep',[(var('MDAE_keep_pp > 0'),'MDAE_keep_some'),(None,'MDAE_keep_none')])
+    s+=defined('MDAE_GetFocus',[*([('has_country_flag = MDAE_pp_first','MDAE_focus_wait')] if P['fpause'] else []),(var('MDAE_focus_party = 1'),'MDAE_focus_party'),('NOT = { '+var('MDAE_focus = 0')+' }','MDAE_focus_some'),(None,'MDAE_focus_none')])
+    FN=gen10h.names();s+=defined('MDAE_GetFocusName',[(var(f'MDAE_focus < {b+1}'),f'MDAE_fn_{t}') for t,a,b,l in FN]+[(None,'MDAE_b_0')])
+    for t,a,b,l in FN:s+=defined(f'MDAE_GetFocus_{t}',[(var(f'MDAE_focus = {n}'),named(i)) for n,i in l]+[(None,'MDAE_b_0')])
+    s+=defined('MDAE_GetTechs',[(c,f'MDAE_techs_{k}') for k,c in TECHS])
+    for i in range(1,5):s+=defined(f'MDAE_GetTech{i}',[z for n,t in gen10g.names() for z in both_names(f'MDAE_tech{i} = {n}',t)]+[(None,'MDAE_techs_none')])
+    s+=defined('MDAE_GetProject',[(c,'MDAE_project_'+k) for k,c in PROJECTS])
+    if P['evans']:s+=''.join(defined(*z) for z in gen10k.rows())
+    s+=defined('MDAE_GetSales',gen10i.rows())+defined('MDAE_GetSell',[(var('MDAE_sell2 > 0'),'MDAE_sell_two'),(None,'MDAE_sell_one')])
+    for k,q in((1,''),(2,'2')):s+=defined(f'MDAE_GetSell{k}',[(var(f'MDAE_sell{q} = {n}'),f'MDAE_sell_{n}') for n,*_ in gen10i.TYPES]+[(None,'MDAE_b_0')])
     paused=' '.join(yes(f) for _,f,*_ in TOGGLES)
     s+=defined('MDAE_GetPaused',[(f'OR = {{ {paused} }}','MDAE_paused'),(None,'MDAE_paused_none')])
     for n,v_,T,k in(('MDAE_GetAction','MDAE_last_action',MOVES,'MDAE_m_'),('MDAE_GetGoal','MDAE_goal',MOVES,'MDAE_m_'),('MDAE_GetBuilding','MDAE_last_building',BNAMES,'MDAE_b_')):
         s+=defined(n,[(var(f'{v_} = {i}'),f'{k}{i}') for i in T if i]+[(None,k+'0')])
     return s
 EN={'MDAE_category':'Auto Economy','MDAE_category_desc':'[MDAE_GetStatus]',
-'MDAE_status_off':'Auto Economy is §ROFF§!.\\n\\nTurn it on and it runs your economy: construction, taxes, budgets, laws, debt, economic cycle, corruption, power and protests. You still choose research, focuses, politics and war.',
+'MDAE_status_off':'Auto Economy is §ROFF§!.\\n\\nTurn it on and it runs your economy: construction, taxes, budgets, laws, debt, economic cycle, corruption, power and protests. It also shows which national focus and which research help your economy most. Politics and war stay yours.',
 'MDAE_status_on':'Auto Economy is §GON§!   ·   Mode: §Y[MDAE_GetMode]§!   ·   Plan until: §Y[?MDAE_end_year|0]§![MDAE_GetPaused][MDAE_GetKeep]\\n\\n'
  '§HEconomy§!\\nGDP: §Y[?gdp_total|1]B§! (when switched on: [?MDAE_start_gdp|1]B)\\nGrowth last year: [MDAE_GetGrowth]\\nWeekly balance: §Y[?treasury_rate|+2]B§!   ·   Treasury: §Y[?treasury|1]B§!\\nDebt: §Y[?debt|1]B§! ([?MDAE_debt_pct|0]% of GDP) at §Y[?interest_rate|1]%§! interest\\nStability: §Y[?stability|%0]§!   ·   Inflation: §Y[?inflation_rate_var|%1]§!   ·   Unemployment: §Y[?total_unemployed_percentage_display|%0]§!\\n\\n'
  '§HConstruction§!\\nCivilian factories free to build: §Y[?MDAE_civs_free|0]§! of [?num_of_civilian_factories|0]\\nOrdered and not finished: §Y[?MDAE_open|0]§! buildings and §Y[?MDAE_open_power|0]§! power plants\\nLast order: §Y[MDAE_GetBuilding]§!\\n\\n'
- '§HDecisions§!\\nLast one: §Y[MDAE_GetAction]§!\\nSaving for: [MDAE_GetSaving]\\n\\n§YAdvice:§! [MDAE_GetAdvice]',
+ '§HDecisions§!\\nLast one: §Y[MDAE_GetAction]§!\\nSaving for: [MDAE_GetSaving]\\n\\n'
+ '§HYour part§!\\nNational focus: [MDAE_GetFocus]\\nResearch next: [MDAE_GetTechs][MDAE_GetProject][MDAE_GetSales]\\n§YAdvice:§! [MDAE_GetAdvice]',
+'MDAE_focus_some':'§Y[MDAE_GetFocusName]§! (it shines in your focus tree)','MDAE_focus_party':'§Y[MDAE_GetFocusName]§! (it shines in your focus tree). It is also a political choice: if you do not want it, the button below gives you another one',**({'MDAE_focus_wait':'§Ynone for now, leave the slot empty.§! Every focus costs 1 Political Power a day, and your country needs it now to avoid the financial collapse'} if P['fpause'] else {}),'MDAE_focus_none':'none of my list can start now, or the ones left cost too much for your economy. §YChoose one yourself and do not leave the slot empty.§! A political path, a party or a law opens more focuses for the economy, and they then show up here',
+'MDAE_techs_none':'§Ynothing left that helps the economy§!','MDAE_techs_0':'§Y[MDAE_GetTech1]§!','MDAE_techs_1':'§Y[MDAE_GetTech1]§!, then §Y[MDAE_GetTech2]§!','MDAE_techs_2':'§Y[MDAE_GetTech1]§!, then §Y[MDAE_GetTech2]§! and §Y[MDAE_GetTech3]§!',
+'MDAE_techs_3':'§Y[MDAE_GetTech1]§!, then §Y[MDAE_GetTech2]§!, §Y[MDAE_GetTech3]§! and §Y[MDAE_GetTech4]§!',
+'MDAE_project_none':'','MDAE_project_lab':'\\nSpecial project: build a §Y$nuclear_facility$§! and put a scientist in it. Projects that make your economy grow faster start there. It costs as much as one and a half civilian factories and pays off after about ten years.',
+'MDAE_project_chip':'\\nSpecial project: start §Y$sp_microchip_production$§! in your $nuclear_facility$. Then your country can build microchip plants, which raise your GDP a lot. It needs one breakthrough from a scientist there, takes about three years more, and uses 6 chromium and 12 tungsten while it runs.',
+'MDAE_project_compos':'\\nSpecial project: start §Y$sp_composite_production$§! in your $nuclear_facility$. Then your country can build composite plants, which raise your GDP a lot. It needs one breakthrough from a scientist there, takes about three years more, and uses 9 chromium and 9 rubber while it runs.',
+'MDAE_project_maglev':'\\nSpecial project: start §Y$sp_improved_maglev_trains$§! in your $nuclear_facility$. Productivity then grows 30% faster.',
+'MDAE_project_water':'\\nSpecial project: start §Y$sp_atmospheric_water_recycling$§! in your $nuclear_facility$. Farms then make 15% more. It needs one breakthrough, which a scientist there earns with time.',
+'MDAE_project_drone':'\\nSpecial project: start §Y$sp_agriculture_drone$§! in your $nuclear_facility$. Farms then make 15% more with fewer workers.',
 'MDAE_growth_wait':'§Yknown after 12 months§!','MDAE_growth_good':'§G[?MDAE_year_growth|1]%§!','MDAE_growth_bad':'§R[?MDAE_year_growth|1]%§!',
 'MDAE_saving_none':'§Ynothing, all good moves are done§!','MDAE_saving':'§Y[MDAE_GetGoal]§! ([?political_power|0] of [?MDAE_goal_cost|0] Political Power)',
 'MDAE_keep_none':'','MDAE_keep_some':'\\nPolitical Power kept for you: §Y[?MDAE_keep_pp|0]§!','MDAE_paused_none':'','MDAE_paused':'\\n§RSome parts are paused. See the settings.§!',
 'MDAE_mode_name_auto':'Automatic','MDAE_mode_name_civ':'Civilian','MDAE_mode_name_mil':'Military',
 'MDAE_advice_bankrupt':'Bankruptcy is close. Avoid every new expense. In the bankruptcy decisions, IMF concessions and selling factories lower what you owe.',
+'MDAE_advice_army':'Your land army costs [?MDAE_army_pct|0]% of your GDP every year, too much for this economy. Delete the divisions you do not need: an army half as big can mean a much bigger economy in ten years.',
 'MDAE_advice_debt':'This debt cannot be paid back any more. When Millennium Dawn allows it, the mod declares bankruptcy: that cuts three quarters of it, but causes a depression and gives two other countries more influence over you. Pause the money tools if you do not want that.',
 'MDAE_advice_revolt':'A revolt is coming. It goes away when protest strength reaches 0 (now [?protest_strength|0]). Avoid wars and focuses that cost stability.',
 'MDAE_advice_imf':'You pay no interest while the IMF loan runs. The budget has to be balanced within a year or you lose a factory, so avoid new expenses.',
 'MDAE_advice_bailout':'The mod asked the IMF for a bailout. When the IMF wants something in return, agree: refusing makes building slower and debt dearer.',
-'MDAE_advice_slots':'Almost every building slot is used. Research the railway technologies, each one adds 5% more slots, and pick national focuses that add building slots.',
+'MDAE_advice_slots':'Almost every building slot is used. Pick national focuses that add building slots.',
 'MDAE_advice_protest':'People are protesting. The mod raises budgets and makes promises to calm them. Avoid wars and focuses that cost stability.',
-'MDAE_advice_fuel':'Fuel is short and no country sells more oil. Research the electrification technologies first, because they lower how much fuel your people burn, and then fuel refining.',
+'MDAE_advice_fuel':'Fuel is short and no country sells more oil. The research list above now puts the technologies that save fuel first.',
 'MDAE_advice_reactor':'Your nuclear plants have reactor fuel for [?MDAE_reactor_left|0] more weeks and no country sells you any. Improve relations with a country that makes it, for example Russia, China, India, Germany, the Netherlands or the United Kingdom.',
 'MDAE_advice_japan':'Japan is stuck in a lost decade. Do these focuses first: Toward a Decade of Brilliance, Declare a Price Target, Direct Household Support, Aggressive Public Investment. The mod then does the decisions they unlock.',
 'MDAE_advice_brazil':'A weak currency locks your economic cycle. Do these focuses first: Reevaluate Our Crippled Currency, Nossa Economia, Pay Back the IMF.',
@@ -147,28 +268,49 @@ EN={'MDAE_category':'Auto Economy','MDAE_category_desc':'[MDAE_GetStatus]',
 'MDAE_advice_cycle':'The next step of the economic cycle costs [?MDAE_cycle_price|0] Political Power, far more than normal, because of a national problem. Do the national focus that solves it as early as you can: a recession also feeds protests.',
 'MDAE_advice_stability':'Stability is very low. Pick national focuses and advisors that add stability.',
 'MDAE_advice_corrupt':'A national problem keeps your corruption high. Do the national focus that solves it.',
+'MDAE_advice_friend':'Companies from [?MDAE_almost.GetNameWithFlag] may invest in your country this year. Improve relations until it likes you [?MDAE_almost_need|0] points more: the mod can then sign treaties that bring far more of them.',
 'MDAE_advice_pp':'The mod has more Political Power than it needs. Spend some on advisors, politics or diplomacy.',
-'MDAE_advice_none':'Research construction, computing and internet first. Pick national focuses that add productivity or building slots.',
+'MDAE_advice_none':'Nothing special. Follow the list above, the mod does the rest.',
 'MDAE_turn_on_tt':'Starts to build and to run the economy by itself. Millennium Dawn\'s own tax and budget automation is paused while this is on.',
 'MDAE_turn_off_tt':'Gives your old Millennium Dawn automation settings back.'}
+if P['dual']:
+    EN['MDAE_status_on']=EN['MDAE_status_on'].replace('Mode: §Y','Goal: §Y');EN.update({'MDAE_mode_name_auto':'Balanced','MDAE_mode_name_civ':'Fastest growth','MDAE_mode_name_mil':'Army',
+    'MDAE_status_off':EN['MDAE_status_off']+'\\n\\n§YChoose a goal below.§! You can change it later in the settings.',
+    'MDAE_advice_plan':'Nothing special. Debt and high inflation are part of this goal: they make everything grow faster, except weapons. Follow the list above, the mod does the rest.',
+    'MDAE_advice_calm':'Inflation is still so high that military factories make little or nothing. The mod brings it down by up to 40 points a year. Until then, buy weapons from other countries if you need them.',
+    'MDAE_advice_war':'You are in a serious war, and with the goal §Yfastest growth§! military factories make almost nothing. Choose §Yarmy§! in the settings. It takes years until they work normally again, so buy weapons from other countries meanwhile.',
+    'MDAE_advice_twice':'Millennium Dawn is changing your taxes or budgets by itself too, and this mod then changes them back. That wastes Political Power. Open the $AUTOMATION_SETTINGS_TITLE$ of Millennium Dawn, page $AUTOMATION_SETTINGS_ECONOMY_PAGE$, and switch off taxes and budgets there.',
+    'MDAE_advice_home':'Your debt grows too fast, and your land army costs [?MDAE_army_pct|0]% of your GDP every year. The fastest help: send about half of your divisions home (§Y[?MDAE_army_half|0]§! of [?num_armies|0]). Select them and press Delete. That saves money from the first day, costs no Political Power, and the weapons go back to your stockpile.',
+    'MDAE_advice_collapse':'Interest is higher than your income. If that lasts until the financial collapse, your debt is cut, but another party may come to power and your subjects go free. The mod asks the IMF for help when it can. You can still avoid it with IMF concessions or by selling factories in the bankruptcy decisions.'})
 PT={'MDAE_category':'Economia Automática','MDAE_category_desc':'[MDAE_GetStatus]',
-'MDAE_status_off':'A Economia Automática está §RDESLIGADA§!.\\n\\nLigue e ela cuida da sua economia: construções, impostos, orçamentos, leis, dívida, ciclo econômico, corrupção, energia e protestos. Você continua escolhendo pesquisa, focos, política e guerra.',
+'MDAE_status_off':'A Economia Automática está §RDESLIGADA§!.\\n\\nLigue e ela cuida da sua economia: construções, impostos, orçamentos, leis, dívida, ciclo econômico, corrupção, energia e protestos. Ela também mostra qual foco nacional e qual pesquisa ajudam mais a sua economia. Política e guerra continuam com você.',
 'MDAE_status_on':'A Economia Automática está §GLIGADA§!   ·   Modo: §Y[MDAE_GetMode]§!   ·   Plano até: §Y[?MDAE_end_year|0]§![MDAE_GetPaused][MDAE_GetKeep]\\n\\n'
  '§HEconomia§!\\nPIB: §Y[?gdp_total|1]B§! (ao ligar: [?MDAE_start_gdp|1]B)\\nCrescimento no último ano: [MDAE_GetGrowth]\\nSaldo semanal: §Y[?treasury_rate|+2]B§!   ·   Tesouro: §Y[?treasury|1]B§!\\nDívida: §Y[?debt|1]B§! ([?MDAE_debt_pct|0]% do PIB) com juros de §Y[?interest_rate|1]%§!\\nEstabilidade: §Y[?stability|%0]§!   ·   Inflação: §Y[?inflation_rate_var|%1]§!   ·   Desemprego: §Y[?total_unemployed_percentage_display|%0]§!\\n\\n'
  '§HConstrução§!\\nFábricas civis livres para construir: §Y[?MDAE_civs_free|0]§! de [?num_of_civilian_factories|0]\\nEncomendadas e não prontas: §Y[?MDAE_open|0]§! construções e §Y[?MDAE_open_power|0]§! usinas\\nÚltima encomenda: §Y[MDAE_GetBuilding]§!\\n\\n'
- '§HDecisões§!\\nÚltima: §Y[MDAE_GetAction]§!\\nJuntando para: [MDAE_GetSaving]\\n\\n§YConselho:§! [MDAE_GetAdvice]',
+ '§HDecisões§!\\nÚltima: §Y[MDAE_GetAction]§!\\nJuntando para: [MDAE_GetSaving]\\n\\n'
+ '§HSua parte§!\\nFoco nacional: [MDAE_GetFocus]\\nPesquise a seguir: [MDAE_GetTechs][MDAE_GetProject][MDAE_GetSales]\\n§YConselho:§! [MDAE_GetAdvice]',
+'MDAE_focus_some':'§Y[MDAE_GetFocusName]§! (ele brilha na sua árvore de focos)','MDAE_focus_party':'§Y[MDAE_GetFocusName]§! (ele brilha na sua árvore de focos). Ele também é uma escolha política: se não quiser, o botão abaixo mostra outro',**({'MDAE_focus_wait':'§Ynenhum por enquanto, deixe vazio.§! Cada foco custa 1 de Poder Político por dia, e o seu país precisa dele agora para evitar o colapso financeiro'} if P['fpause'] else {}),'MDAE_focus_none':'nenhum da minha lista pode começar agora, ou os que faltam custam caro demais para a sua economia. §YEscolha um você mesmo e não deixe vazio.§! Um caminho político, um partido ou uma lei abre mais focos para a economia, e depois eles aparecem aqui',
+'MDAE_techs_none':'§Ynão falta nada que ajude a economia§!','MDAE_techs_0':'§Y[MDAE_GetTech1]§!','MDAE_techs_1':'§Y[MDAE_GetTech1]§!, depois §Y[MDAE_GetTech2]§!','MDAE_techs_2':'§Y[MDAE_GetTech1]§!, depois §Y[MDAE_GetTech2]§! e §Y[MDAE_GetTech3]§!',
+'MDAE_techs_3':'§Y[MDAE_GetTech1]§!, depois §Y[MDAE_GetTech2]§!, §Y[MDAE_GetTech3]§! e §Y[MDAE_GetTech4]§!',
+'MDAE_project_none':'','MDAE_project_lab':'\\nProjeto especial: construa uma §Y$nuclear_facility$§! e coloque um cientista nela. É lá que começam projetos que fazem a economia crescer mais rápido. Ela custa tanto quanto uma fábrica civil e meia e compensa depois de uns dez anos.',
+'MDAE_project_chip':'\\nProjeto especial: comece §Y$sp_microchip_production$§! na sua $nuclear_facility$. Depois o seu país pode construir fábricas de microchips, que aumentam muito o PIB. Precisa de um avanço científico, que um cientista lá consegue com o tempo, leva mais uns três anos e usa 6 de cromo e 12 de tungstênio enquanto está em andamento.',
+'MDAE_project_compos':'\\nProjeto especial: comece §Y$sp_composite_production$§! na sua $nuclear_facility$. Depois o seu país pode construir fábricas de compósitos, que aumentam muito o PIB. Precisa de um avanço científico, que um cientista lá consegue com o tempo, leva mais uns três anos e usa 9 de cromo e 9 de borracha enquanto está em andamento.',
+'MDAE_project_maglev':'\\nProjeto especial: comece §Y$sp_improved_maglev_trains$§! na sua $nuclear_facility$. A produtividade passa a crescer 30% mais rápido.',
+'MDAE_project_water':'\\nProjeto especial: comece §Y$sp_atmospheric_water_recycling$§! na sua $nuclear_facility$. As fazendas passam a produzir 15% mais. Precisa de um avanço científico, que um cientista lá consegue com o tempo.',
+'MDAE_project_drone':'\\nProjeto especial: comece §Y$sp_agriculture_drone$§! na sua $nuclear_facility$. As fazendas passam a produzir 15% mais com menos trabalhadores.',
 'MDAE_growth_wait':'§Yaparece depois de 12 meses§!','MDAE_growth_good':'§G[?MDAE_year_growth|1]%§!','MDAE_growth_bad':'§R[?MDAE_year_growth|1]%§!',
 'MDAE_saving_none':'§Ynada, todas as boas jogadas já foram feitas§!','MDAE_saving':'§Y[MDAE_GetGoal]§! ([?political_power|0] de [?MDAE_goal_cost|0] de poder político)',
 'MDAE_keep_none':'','MDAE_keep_some':'\\nPoder político guardado para você: §Y[?MDAE_keep_pp|0]§!','MDAE_paused_none':'','MDAE_paused':'\\n§RAlgumas partes estão pausadas. Veja as configurações.§!',
 'MDAE_mode_name_auto':'Automático','MDAE_mode_name_civ':'Civil','MDAE_mode_name_mil':'Militar',
 'MDAE_advice_bankrupt':'A falência está perto. Evite qualquer gasto novo. Nas decisões de falência, concessões ao FMI e a venda de fábricas diminuem o que você deve.',
+'MDAE_advice_army':'Seu exército terrestre custa [?MDAE_army_pct|0]% do seu PIB por ano, demais para esta economia. Apague as divisões de que você não precisa: metade do exército pode significar uma economia muito maior em dez anos.',
 'MDAE_advice_debt':'Essa dívida não pode mais ser paga. Quando o Millennium Dawn permite, o mod declara falência: isso corta três quartos dela, mas causa uma depressão e dá a dois outros países mais influência sobre você. Pause as ferramentas de dinheiro se não quiser isso.',
 'MDAE_advice_revolt':'Uma revolta está a caminho. Ela acaba quando a força dos protestos chega a 0 (agora [?protest_strength|0]). Evite guerras e focos que custam estabilidade.',
 'MDAE_advice_imf':'Você não paga juros enquanto o empréstimo do FMI está ativo. O orçamento precisa ser equilibrado em um ano, senão você perde uma fábrica. Evite gastos novos.',
 'MDAE_advice_bailout':'O mod pediu um resgate ao FMI. Quando o FMI quiser algo em troca, aceite: recusar deixa a construção mais lenta e a dívida mais cara.',
-'MDAE_advice_slots':'Quase todos os espaços para construir estão ocupados. Pesquise as tecnologias de ferrovias, cada uma dá 5% mais espaços, e escolha focos nacionais que dão espaços para construir.',
+'MDAE_advice_slots':'Quase todos os espaços para construir estão ocupados. Escolha focos nacionais que dão espaços para construir.',
 'MDAE_advice_protest':'O povo está protestando. O mod aumenta orçamentos e faz promessas para acalmar. Evite guerras e focos que custam estabilidade.',
-'MDAE_advice_fuel':'Falta combustível e nenhum país vende mais petróleo. Pesquise primeiro as tecnologias de eletrificação, porque elas diminuem o combustível que o povo gasta, e depois a refinação de combustível.',
+'MDAE_advice_fuel':'Falta combustível e nenhum país vende mais petróleo. A lista de pesquisa acima agora coloca primeiro as tecnologias que economizam combustível.',
 'MDAE_advice_reactor':'Suas usinas nucleares têm combustível para mais [?MDAE_reactor_left|0] semanas e nenhum país vende para você. Melhore as relações com um país que produz, por exemplo Rússia, China, Índia, Alemanha, Holanda ou Reino Unido.',
 'MDAE_advice_japan':'O Japão está preso numa década perdida. Faça primeiro estes focos: Toward a Decade of Brilliance, Declare a Price Target, Direct Household Support, Aggressive Public Investment. Depois o mod faz as decisões que eles liberam.',
 'MDAE_advice_brazil':'A moeda fraca trava seu ciclo econômico. Faça primeiro estes focos: Reevaluate Our Crippled Currency, Nossa Economia, Pay Back the IMF.',
@@ -176,91 +318,25 @@ PT={'MDAE_category':'Economia Automática','MDAE_category_desc':'[MDAE_GetStatus
 'MDAE_advice_cycle':'A próxima fase do ciclo econômico custa [?MDAE_cycle_price|0] de poder político, muito mais que o normal, por causa de um problema nacional. Faça o quanto antes o foco nacional que resolve isso: a recessão também alimenta os protestos.',
 'MDAE_advice_stability':'A estabilidade está muito baixa. Escolha focos nacionais e conselheiros que dão estabilidade.',
 'MDAE_advice_corrupt':'Um problema nacional mantém sua corrupção alta. Faça o foco nacional que resolve isso.',
+'MDAE_advice_friend':'Empresas de [?MDAE_almost.GetNameWithFlag] podem investir no seu país este ano. Melhore as relações até esse país gostar de você [?MDAE_almost_need|0] pontos a mais: aí o mod pode assinar tratados que trazem muito mais delas.',
 'MDAE_advice_pp':'O mod tem mais poder político do que precisa. Gaste um pouco com conselheiros, política ou diplomacia.',
-'MDAE_advice_none':'Pesquise primeiro construção, computação e internet. Escolha focos nacionais que dão produtividade ou espaços para construir.',
+'MDAE_advice_none':'Nada de especial. Siga a lista acima, o mod faz o resto.',
 'MDAE_turn_on_tt':'Começa a construir e a cuidar da economia sozinha. A automação de impostos e orçamento do próprio Millennium Dawn fica pausada enquanto isto está ligado.',
 'MDAE_turn_off_tt':'Devolve suas configurações antigas de automação do Millennium Dawn.'}
+if P['dual']:
+    PT['MDAE_status_on']=PT['MDAE_status_on'].replace('Modo: §Y','Objetivo: §Y');PT.update({'MDAE_mode_name_auto':'Equilíbrio','MDAE_mode_name_civ':'Crescimento máximo','MDAE_mode_name_mil':'Exército',
+    'MDAE_status_off':PT['MDAE_status_off']+'\\n\\n§YEscolha um objetivo abaixo.§! Dá para mudar depois nas configurações.',
+    'MDAE_advice_plan':'Nada de especial. Dívida e inflação alta fazem parte deste objetivo: elas fazem tudo crescer mais rápido, menos as armas. Siga a lista acima, o mod faz o resto.',
+    'MDAE_advice_calm':'A inflação ainda está tão alta que as fábricas militares produzem pouco ou nada. O mod baixa a inflação em até 40 pontos por ano. Até lá, compre armas de outros países se precisar.',
+    'MDAE_advice_war':'Você está numa guerra séria, e com o objetivo §Ycrescimento máximo§! as fábricas militares quase não produzem. Escolha §Yexército§! nas configurações. Elas levam anos para voltar ao normal, então compre armas de outros países enquanto isso.',
+    'MDAE_advice_twice':'O Millennium Dawn também está mudando seus impostos ou orçamentos sozinho, e este mod depois muda de volta. Isso desperdiça poder político. Abra $AUTOMATION_SETTINGS_TITLE$ do Millennium Dawn, página $AUTOMATION_SETTINGS_ECONOMY_PAGE$, e desligue ali os impostos e os orçamentos.',
+    'MDAE_advice_home':'Sua dívida cresce rápido demais, e o seu exército terrestre custa [?MDAE_army_pct|0]% do seu PIB por ano. A ajuda mais rápida: mande cerca de metade das divisões para casa (§Y[?MDAE_army_half|0]§! de [?num_armies|0]). Selecione-as e aperte Delete. Isso poupa dinheiro desde o primeiro dia, não custa poder político, e as armas voltam para o seu estoque.',
+    'MDAE_advice_collapse':'Os juros estão maiores que a sua renda. Se isso durar até o colapso financeiro, sua dívida é cortada, mas outro partido pode chegar ao poder e os seus países subordinados ficam livres. O mod pede ajuda ao FMI quando pode. Você ainda pode evitar isso com concessões ao FMI ou vendendo fábricas nas decisões de falência.'})
 for n,ic,vis,eff,av,en,end,pt,ptd in D:
     EN[n]=en;EN[n+'_desc']=end;PT[n]=pt;PT[n+'_desc']=ptd
 for T,k in((MOVES,'MDAE_m_'),(BNAMES,'MDAE_b_')):
     for i,(a,b) in T.items():EN[f'{k}{i}']=a;PT[f'{k}{i}']=b
-README=f'''AUTO ECONOMY FOR MILLENNIUM DAWN - version {VER}
-
-INSTALL
-1. Delete the old "MD_Auto_Economy" folder and "MD_Auto_Economy.mod" if you have them.
-2. Copy BOTH "MD_Auto_Economy.mod" and the folder "MD_Auto_Economy" into:
-   Documents\\Paradox Interactive\\Hearts of Iron IV\\mod
-3. In the launcher, add "Auto Economy for Millennium Dawn" to your Millennium Dawn playset,
-   placed BELOW Millennium Dawn.
-4. In game: Decisions > Auto Economy > Turn Auto Economy ON.
-   You can also update in a running game: the mod carries on with the new version by itself.
-
-WHAT IT DOES, FOR ANY COUNTRY
-- Builds civilian factories, offices, farms, chip and composite plants, internet, railways,
-  roads and power plants, in the state where each one pays most.
-- Sets both taxes, five budgets, the trade, employment, mining, healthcare and border laws.
-- Picks what backs your currency and which reserve currency you hold. Nearly every country
-  starts with bad ones that make the whole budget more expensive.
-- Moves up the economic cycle, lowers corruption, pays debt back, sets the central bank rate,
-  prints money and leases factories when that pays. A country with only a few factories may go
-  into debt for its first leased ones, because they pay for themselves quickly.
-- In a deep crisis it asks the IMF for a bailout. If a window then opens where the IMF wants
-  something in return, choose the first answer (agree).
-- When the debt is hopeless (interest above 15%, empty treasury) it declares bankruptcy and settles
-  it the same day. That removes three quarters of the debt, but causes a depression and gives the IMF
-  and two other countries more influence over you. Pause "money tools" if you do not want this.
-  It never does this while you have subjects, because bankruptcy would set them free.
-- Watches the protests and calms them before they become a civil war. If a revolt starts anyway,
-  it runs campaigns in the rebel states until they give up.
-- Uses the internal factions of your country (small businesses, unions, farmers, bankers and so
-  on) and moves workers between factories when that pays.
-- Asks the United Nations for aid and leaves its programs when they cost more than they bring.
-- For Japan: uses the decisions that end the "lost decade", as soon as your national focuses
-  unlock them.
-- Buys building slots, research slots, fuel and oil when you need them, and speeds up productivity
-  in your biggest state when Political Power is left over.
-- Buys reactor fuel from other countries, so your nuclear plants keep running.
-- When no country sells more oil, it keeps more of your own oil at home, builds bigger fuel
-  reserves and stops leasing more factories until the shortage is over.
-Every action pays its normal price. Nothing is free and nothing is instant.
-
-WHAT IT DOES NOT DO
-Research, national focuses, politics and war. The panel gives advice instead.
-Some countries start with a national problem that locks their economic cycle or makes it very
-expensive. Only national focuses solve that, so do them first:
-- Brazil: Reevaluate Our Crippled Currency, Nossa Economia, then Pay Back the IMF.
-- Japan: Toward a Decade of Brilliance, Declare a Price Target, Direct Household Support, then
-  Aggressive Public Investment.
-
-SETTINGS
-"Show settings" in the panel: civilian or military mode, the year your plan ends, Political Power
-to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools,
-fuel imports and foreign deals.
-In automatic mode every second new building is a military factory during a serious war: your
-enemies have at least half your strength, or you are losing land. In small wars nothing changes.
-The texts are in English and Portuguese. Other game languages show the English text.
-If you turn the mod off, leased factories stay leased and keep costing money until you give them
-back in the Economy window.
-
-KNOWN PROBLEMS
-China and India can still run out of fuel now and then from about 2014, because the world does not
-sell enough oil for them. Research the electrification technologies early: people then burn less fuel.
-A few very small or rebel countries go broke whatever the mod does (PUK, MLC, RCD, Anguilla, the
-Vatican, Nagorno-Karabakh), because Millennium Dawn starts them with costs far above their income.
-
-NOT TESTED IN THE GAME YET
-It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts.
-Try it in a new game or on a copy of your save first.
-
-IF SOMETHING IS WRONG, send these two files from
-Documents\\Paradox Interactive\\Hearts of Iron IV\\logs :  error.log and game.log
-(search for "AUTO ECONOMY" in game.log to see everything the mod did)
-
-Uses scripted effects from Millennium Dawn, by the Millennium Dawn team
-(github.com/MillenniumDawn/Millennium-Dawn, CC BY-SA 4.0).
-This submod is shared under the same licence: https://creativecommons.org/licenses/by-sa/4.0/
-Not affiliated with or endorsed by the Millennium Dawn team.
-'''
+import readme;README=readme.txt()   # the same text as on the web page (readme13.md)
 DESC=f'''version="{VER}"
 tags={{
 	"Gameplay"
@@ -275,17 +351,24 @@ dependencies={{
 '''
 LANGS=('french','german','japanese','korean','polish','russian','simp_chinese','spanish')
 def full(out):
-    M=out+'/MD_Auto_Economy';assert EN.keys()==PT.keys()
+    EN.update(gen10i.EN);PT.update(gen10i.PT)
+    if P['evans']:EN.update(gen10k.EN);PT.update(gen10k.PT)
+    M=out+'/MD_Auto_Economy';assert EN.keys()==PT.keys();assert not [k for t in(EN,PT) for k,v in t.items() if '"' in v]
+    for t,*_ in gen10h.names():EN[f'MDAE_fn_{t}']=PT[f'MDAE_fn_{t}']=f'[MDAE_GetFocus_{t}]'
     def w(p,s,bom=False,crlf=False):
         os.makedirs(os.path.dirname(p),exist_ok=True)
         open(p,'w',encoding='utf-8-sig' if bom else 'utf-8',newline='\r\n' if crlf else '\n').write(s)
     write(M)
     w(M+'/common/on_actions/MDAE_on_actions.txt',ONACT);w(M+'/common/decisions/MDAE_decisions.txt',decisions());w(M+'/common/decisions/categories/MDAE_categories.txt',CATEGORY)
     w(M+'/common/scripted_localisation/MDAE_scripted_localisation.txt',sloc())
+    w(M+'/common/scripted_effects/MDAE_focus_effects.txt',gen10h.script())
     # the other languages of the game show the English text instead of raw code names
     for lang,t in(('english',EN),('braz_por',PT),*((x,EN) for x in LANGS)):
         w(f'{M}/localisation/{lang}/MDAE_l_{lang}.yml',f'l_{lang}:\n'+''.join(f' {k}:0 "{v}"\n' for k,v in t.items()),bom=True)
+    # the best answer in the windows of economic events gets a mark
+    if P['evans']:
+        for lang,t in gen10k.texts().items():w(f'{M}/localisation/{lang}/replace/MDAE_events_l_{lang}.yml',f'l_{lang}:\n'+''.join(f' {k}:0 "{v}"\n' for k,v in t.items()),bom=True)
     w(M+'/descriptor.mod',DESC);w(out+'/MD_Auto_Economy.mod',DESC+'path="mod/MD_Auto_Economy"\n');w(out+'/README.txt',README,crlf=True)
 if __name__=='__main__':
-    o=sys.argv[1] if len(sys.argv)>1 else HERE+'out'
+    o=sys.argv[1] if len(sys.argv)>1 else HERE+'build/full'
     full(o);print('texts',len(EN),'buttons',len(D),'moves',len(MOVES))

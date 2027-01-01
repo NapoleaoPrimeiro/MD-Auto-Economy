@@ -17,21 +17,47 @@ def evindex(root):
                 i=[z for a,_,z in b if a=='id']
                 if i:E[i[0]]=([z for a,_,z in b if a=='immediate'],[z for a,_,z in b if a=='option'],[z for a,_,z in b if a=='trigger'],c,any(a=='fire_only_once' and z=='yes' for a,_,z in b))
     pickle.dump(E,open(p,'wb'));return E
+def mtth(root):
+    """event -> its mean_time_to_happen block. For events that on_actions draw from random_events the engine uses this block as a factor on the weight (so say Millennium Dawn's own checking tools, tools/validation/validate_events.py)"""
+    p=SP+'mtth_'+os.path.basename(root)+'.pkl'
+    if os.path.exists(p):return pickle.load(open(p,'rb'))   # written only by the line below
+    E={}
+    for f in glob.glob(root+'/events/*.txt'):
+        for k,_,b in parse(open(f,encoding='utf-8-sig',errors='replace').read()):
+            if k=='country_event' and isinstance(b,list):
+                i=[z for a,_,z in b if a=='id'];m=[z for a,_,z in b if a=='mean_time_to_happen' and isinstance(z,list)]
+                if i and m:E[i[0]]=[q for q in m[0] if q[0] not in('days','months','years')]
+    pickle.dump(E,open(p,'wb'));return E
 ECO=['GENERIC_'+x for x in('light_industry_investments','agricultural_district_subsidization','commercialized_agriculture_investments','ease_of_business_reforms','political_reform','cabinet_reform','attract_foreign_investors','encourage_more_commercial_agriculture','a_new_breadbasket','anti_corruption_reforms','mobilize_the_working_class','satisfy_the_middle_class','developmentalism')]
 def W0R(F):return F.W.R
+FORCE={}   # country -> focus tree it plays instead of its first one (Australia gets a new tree with every new government)
 class Focus:
+    ANS=None   # answers to events: {event: number of the option} or a function (event, number of options) -> number or None
     def __init__(F,W,policy,weekly,seed=1,H=104,every=(0,3,7,13,21),procs=1):
         F.W=W;F.me=W.main;F.policy=policy;F.weekly=weekly;F.rng=random.Random(seed);F.H=H;F.every=every;F.procs=procs
-        T,D=focusdata.load(W.root);best=(-1,None);f=Fr(F.me);F.log=[];F.V={};F.vday=-10**9;F.cur=None;F.left=0;F.idle=0;F.nev=collections.Counter();F.evs=evindex(W.root);F.depth=0;F.wait=0;F.asked=();F.names=set();F.nval=0;F.top=[];F.bad=collections.Counter();F.queue=[];F.once=set();F.CE={};F.evmoney=0.0
+        T,D=focusdata.load(W.root);best=(-1,None);f=Fr(F.me);F.log=[];F.V={};F.vday=-10**9;F.cur=None;F.left=0;F.idle=0;F.nev=collections.Counter();F.nans=collections.Counter();F.evs=evindex(W.root);F.depth=0;F.wait=0;F.asked=();F.names=set();F.nval=0;F.top=[];F.bad=collections.Counter();F.queue=[];F.once=set();F.CE={};F.evmoney=0.0
         om=W.mod
+        STAB=W.STAB
         def mod(s,name,f=None):
-            if F.names is not None:F.names.add(name)
+            q=F.names
+            if q is not None:q.add(name)
+            # the usual case, without a second call: a country whose sums are up to date
+            if s is not None and not W.mdirty and s.kind=='c':
+                e=s.ex;c=e['cache']
+                if c:
+                    t=c.get(name,0.0);D=e['dyn']
+                    if D:
+                        z=W.dynidx(D).get(name)
+                        if z:
+                            for x in z:t+=x if x.__class__ is float else W.dynval(s,x)
+                    if name in STAB:t+=W.stabmod(s,name)
+                    return t
             return om(s,name,f)
         W.mod=mod
         for t in T:
             w=F.weight(t['country'],t['c'],f)
             if w>best[0]:best=(w,t)
-        F.tree=best[1];F.X={i:D[i] for i in F.tree['ids'] if i in D};F.done=F.me.ex['focus'];F.C={}
+        F.tree=next((t for t in T if t['id']==FORCE.get(W.main.ex['origtag'])),best[1]);F.X={i:D[i] for i in F.tree['ids'] if i in D};F.done=F.me.ex['focus'];F.C={}
         F.mx=collections.defaultdict(set)
         for i,x in F.X.items():
             for j in x['mx']:F.mx[i].add(j);F.mx[j].add(i)
@@ -144,8 +170,8 @@ class Focus:
             if d and k in d:n+=F.num(d[k],W.consts,fr)*{'days':1,'months':30,'hours':1/24}[k]
         if d and 'random_days' in d:n+=F.rng.random()*F.num(d['random_days'],W.consts,fr)
         if n>=1:F.queue.append((W.day+int(n),i));return
-        F.nev[i]+=1
         if i not in F.evs or F.depth>4 or i in F.once:return
+        F.nev[i]+=1   # counts what really happens, not the attempts
         if i not in F.CE:
             im,op,tr,c,once=F.evs[i];c={**W.consts,**c}
             F.CE[i]=(W.trig(tr[0],c) if tr else None,[W.eff(b,c) for b in im],[([W.trig(z,c) for a,_,z in b if a=='trigger'],next((z for a,_,z in b if a=='ai_chance'),None),W.eff([z for z in b if z[0] not in('name','ai_chance','trigger','original_recipient_only')],c)) for b in op],c,once)
@@ -160,6 +186,9 @@ class Focus:
                 for w,b in O:
                     x-=w
                     if w>0 and x<=0:pick=b;break
+                if F.ANS and len(O)>1:   # the player knows a better answer than the computer's
+                    k=F.ANS(i,len(op)) if callable(F.ANS) else F.ANS.get(i)
+                    if k is not None and k<len(op) and all(x(fr) for x in op[k][0]):pick=op[k][2];F.nans[(i,k)]+=1
                 a=F.net();pick(fr);F.evmoney+=F.net()-a
         except Exception as e:F.bad['event '+type(e).__name__+' '+str(e)[:50]]+=1
         finally:F.depth-=1;W.tmp.clear();W.tmp.update(keep)
@@ -302,6 +331,6 @@ def play(tag,years,policy,mod,seed=1,H=104,every=(0,3,7,13,21),procs=1,root='md2
         if stop and zero and n>=521:break
     return dict(tag=tag,policy=policy,seed=seed,tree=F.tree['id'],zero=zero,debt=d,gdp=g,cuts=cuts,nf=sum(not i.startswith('(') for _,i in F.log),log=F.log,idle=F.idle,ev=F.nev.most_common(12),unk=W.unk.most_common(14),unkT=W.unkT.most_common(14),errs=getattr(F,'errs',[])[:5],bad=F.bad.most_common(9),top=F.top)
 if __name__=='__main__':
-    t=time.time();r=play(sys.argv[1],float(sys.argv[2]),sys.argv[3],SP+'out/MD_Auto_Economy',procs=int(sys.argv[4]) if len(sys.argv)>4 else 1)
+    t=time.time();r=play(sys.argv[1],float(sys.argv[2]),sys.argv[3],SP+'build/F/MD_Auto_Economy',procs=int(sys.argv[4]) if len(sys.argv)>4 else 1)
     for k,z in r.items():print(k,z if k!='log' else ' '.join(f'{a}:{b}' for a,b in z)[:3000])
     print('time',round(time.time()-t,1))

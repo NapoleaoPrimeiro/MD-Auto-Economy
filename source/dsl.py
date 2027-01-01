@@ -4,10 +4,12 @@
  if A & !B & any(C | D):   /  elif ...:  /  else:
  every state / every country / scope blocks: 'every_owned_state: cond & cond'  or raw 'xyz = {' lines pass through
 """
+import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 import ast,re
 OPS={ast.Add:'add',ast.Sub:'subtract',ast.Mult:'multiply',ast.Div:'divide'}
 def num(x):
-    x=float(x);s=f'{x:.5f}'.rstrip('0').rstrip('.');return s if s not in('-0','') else '0'
+    x=float(x);s=f'{x:.5f}'.rstrip('0').rstrip('.');s=s if s not in('-0','') else '0'
+    assert abs(float(s)-x)<=abs(x)*.03,('the game only knows five decimals',x);return s
 def atom(n):
     if isinstance(n,ast.Constant):return num(n.value)
     if isinstance(n,ast.UnaryOp) and isinstance(n.op,ast.USub) and isinstance(n.operand,ast.Constant):return num(-n.operand.value)
@@ -42,8 +44,18 @@ def ops(n):
     raise Exception('expr '+ast.dump(n))
 def opd(n):
     a=atom(n);return a if a is not None else '{ '+' '.join(ops(n))+' }'
+class Fold(ast.NodeTransformer):
+    """a setting of 0 or 1 leaves no needless step behind: x*1 = x, x*0 = 0, x + 0 = x"""
+    def visit_BinOp(self,n):
+        self.generic_visit(n);c=lambda x:x.value if isinstance(x,ast.Constant) else None;a,b=c(n.left),c(n.right);o=type(n.op)
+        if o is ast.Mult:
+            if a==0 or b==0:return ast.Constant(0)
+            return n.left if b==1 else n.right if a==1 else n
+        if o is ast.Add:return n.left if b==0 else n.right if a==0 else n
+        if o is ast.Sub and b==0 or o is ast.Div and b==1:return n.left
+        return n
 def expr(s):
-    n=ast.parse(s.strip().replace('@','__AT__'),mode='eval').body;return opd(n)
+    n=ast.parse(s.strip().replace('@','__AT__'),mode='eval').body;return opd(Fold().visit(n))
 def name(s):
     n=ast.parse(s.strip().replace('@','__AT__'),mode='eval').body;a=atom(n)
     if a is None:raise Exception('name '+s)
@@ -167,11 +179,37 @@ def pretty(txt,width=110):
         emit(it,0,True)
     return '\n'.join(out)+'\n'
 import os,json
-P=dict(slump=1,ltop=100,ltol=8,lslope=0.25,lrisk=0.0,dflt=1,dcost=75,dinf=50,print_w=0,infra_w=1,chips=1,rich=3,civ_years=6,thr=0.1,sig=1,lam0=0.15,lamk=1,lams=0.2,unrest=1,prev=1,ppcap=40,cbmax=8,bail=-6,burx=-99,prodm=60,lbar=1.15,lback=0.7,lciv=5,lfl=-25,lnorm=0.2,lone=0.35,oilmin=1,tfew=6,fbuy=30,fimp=45,plan=0,cfirst=0,cforce=0,cuntil=2008,dryl=1,silo=1,tdn=9,wk0=1,disc=0.2,lfl2=-40,save=2,runciv=2,runciv1=3,runbar=0.2,runbar1=0.12,nplan=52,nbuy=20,nloan=13,pts=4,trade=1,offer=40,un=1,boom=1,trace=0,oilmore=0.0465,oilshare=0.7,fbig=150,fac=1,facw=1,staff=1,swork=1)   # numbers to tune
+P=dict(fppc=0,revt=0,enow=0,late=0,fls=0,dtopl=0,kpc=0,lsi=0,dptn=0,lnl=0,pgt=0.002,rawb=0,crs=0,odr=0,rcost=10,subl=0,stopf=0,one1=0,armc=0,armp=15,armd=0,armb=0.3,ppst=0,calmx=0,idl=0,idlp=150,idlb=20,opn=0,gdfl=9,dtop=0,dcsh=0,lz=0,lzn=3,lzu=0.15,lzk=1.5,infl0=0,infn=0,burp=0,abrk=0,ppans=0,mil0=0,lawl=0,portev=0,fjobt=0.2,wfull=0,wback=0,backr=0,backt=0,fixev=0,fjob=0,fjobc=0.8,fjobk=1.5,fjobp=0.1,fjobo=0,twice=0,nbrk=0,nlb=0,homeh=0,farmev=0,ppg=0,ppb=0,cgrow=0,brki=0,cbf=0,cbfut=0,bigb=0,mrg=0,calmb=0,infx=0,fxf=0,fxl=0.5,endn=0,lockh=0,fsrv=0,fhor=3,fg0=20,infbr=0,slow=0,slowl=0.3,brkg=40,brkp=0,brkr=0,brkrw=5,fpause=0,fpaub=0.99,brkm=1,backp=0,burm=0,brks=1,brkc=0,warnl=1,brkf=0,brkd=0,ask=0,asklate=0.1,asktop=45,fleew=0,dinf2=25,fleev=60,sw=0,swh=2,sw1=1,sw0=0.3,swd=180,jump=0,infdq=40,infd=0,infdh=5,popw=0,stafb=-1,labor=0,labf=0.85,labo=1,labs=0.8,hopeu=0,hopem=0.2,hopef=0,lamu=0,lami=8,calmf=0,maintp=0,autofuel=0,evans=0,epol=0,plead=5,armlook=0,cbarm=0,endk=0,endq=0.88,endw=0,hopl=0,brk=0,bailr=0,bailp=0,imfl=0,imfv=0.05,imfm=1,imfp=0.15,early=0,satk=0.8,satj=4,stafp=0,dual=0,mode0=0,g_lam0=0.03,g_lcap=0.03,g_lcap2=1.0,g_lr0=0.5,g_lr1=1.0,g_flo=-50,g_lnorm=-50,g_lfl=-60,g_cyint=99,g_cyint2=99,g_lslope=0.218,g_ltol=16,g_ltop=153,g_kciv=1,g_koff=1,g_kagr=1,g_kchp=1,g_kcmp=1,cbmax2=4.31,cbinf=0.25,infcap=0,infc0=0.3,infc1=9,infc2=0.1,infs=5,khot=0.5,cbhot=20,proj=0,prjm=1,prjf=-60,ctl=0,fli=14,flt=4,flg=0.1,flk=1,li0=99,li1=20,infm=0,karm=0.25,karmw=5,kinfb=0.0765,kinfc=0.3,kprint=0.01,kcb=3,cbtop=8,minf=0.12,minf2=0.6,pinf=-4,lcap=2.5,lcap2=2.5,lr0=0.3,lr1=0.8,cyint=14,cyint2=9,hmin=0,hmax=12,onef=0.15,mila=0,milm=0,milf=2,offl=0,cons=0,nukl=0,wloss=0.25,bfv=1,bfvlow=22,wom=0,itv=1,aut=1,cycw=1,cycl=1,prodc=0,ppdcap=6,ppdsoft=-5,ppdinc=3.5,slotv=1,slotc=-2,sats=0,trt=1,trn=4,trp=1,trt0=2.5,trt1=0.7,trf=0,trv=0.5,spy=5,spc=4,lockl=400,lockt=120,slump=1,ltop=100,ltol=8,lslope=0.25,lrisk=0.0,dflt=1,dcost=75,dinf=50,print_w=0,infra_w=1,chips=1,rich=3,civ_years=6,civa=0,civb=2,endy=0,yplan=15,yext=10,thr=0.1,sig=1,lam0=0.15,lamk=1,lams=0.2,unrest=1,prev=1,ppcap=40,cbmax=8,bail=-6,burx=-99,prodm=60,lbar=1.15,lback=0.7,lciv=5,lfl=-25,lnorm=0.2,lone=0.35,oilmin=1,tfew=6,fbuy=30,fimp=45,plan=0,cfirst=0,cforce=0,cuntil=2008,dryl=1,silo=1,tdn=9,wk0=1,disc=0.2,lfl2=-40,save=2,runciv=2,runciv1=3,runbar=0.2,runbar1=0.12,nplan=52,nbuy=20,nloan=13,pts=4,trade=1,hold=38,flo=0,floc=0,flod=100,floi=99,offer=44,un=1,boom=1,trace=0,oilmore=0.0465,oilshare=0.7,fbig=150,fac=1,facw=1,staff=1,swork=1)   # numbers to tune
+# found with 2,100 random games of 10 to 20 years in 100 countries, then checked directly against the old values (24 countries, 25 years)
+P.update(cbmax=4.31,cycl=0.735,cycw=1.83,dcost=62.4,fbuy=23.4,fimp=75.5,hold=38,kcw=0.744,kkeep=2.3,kl_bur=1.16,kl_edu=0.809,kl_pol=1.48,kl_soc=1.15,kone=0.838,kpg=1.55,kpow=0.976,kpp=0.558,kres=1.41,ksig=0.785,lam0=0.0765,lamk=0.652,lams=0.405,lback=0.76,lciv=6.91,lfl=-42,lnorm=0.284,lockl=622,lockt=150,lone=0.385,lslope=0.218,ltol=16,ltop=153,ppcap=24.9,prodm=112,rich=1.79,runbar=0.151,runciv=2.93,save=1.68,sig=1.66,slotc=-4.28,slotv=0.797,thr=0.112,trt0=1.98,trt1=0.974,unrest=0.61,
+    km={'112': 1.52, '72': 0.923, '73': 1.47, '82': 0.898, '83': 0.643, '94': 0.821},yplan=25,plan5=7,plan10=10)   # plan5, plan10: years of the plan when the player says 5 or 10 years
+# version 1.2: goals fastest growth and balanced in one mod; power plants only for real demand; answers marked in event windows; standing order for fuel
+P.update(dual=1,bailp=0.5,bailr=10,armlook=-1.4,cbarm=20,epol=1,kpow=0.95,plead=3,evans=1,autofuel=1,maintp=1)
+# calm: budgets for calm may be borrowed with the growth goal, but only where they can still win; borrowed money costs calm while interest is above 8%
+P.update(calmf=200,hopeu=0.25,hopem=0.3,hopef=0.5,unrest=2,lamu=0.1)
+# workers where they bring the most, more people, and with the growth goal a lasting deficit that keeps prices (and with them building speed and productivity) going up:
+# 12% more GDP after 10 years and 22% after 15 in twelve rich countries, no change in poor ones
+P.update(labor=1,stafp=0.5,stafb=0,popw=1,infd=0.00375)
+# the smallest economies. fmax: a focus whose fixed price is more than half of the GDP waits, unless many people have no job (a first factory multiplies such an economy whatever it costs).
+# Limits between 30% and 70% are equally good for the GDP; without one 19 of 58 small and middle countries collapse in 10 years instead of 11 to 13 (growth goal), with the balanced goal 20 of 72 instead of 8.
+# wpack: workers also leave an almost empty factory, although that takes many clicks. Below 10 billion GDP this brings about a quarter more after 10 years
+P.update(fmax=0.5,wpack=1,g_fdeb=1)   # g_fdeb: growth goal, no dear focus when the debt would pass this share of the GDP. 18 instead of 32 collapses in 108 games of small countries for 2% less GDP; .75 to 1.25 are equally good
+P.update(json.load(open(HERE+'data/settings.json')))   # the numbers of the released version
 P.update(json.loads(os.environ.get('MDP','{}')))
 # construction of one factory: thousands of points a year (py), the same times 100 for shares of the GDP (pw), a week with loss (pq), slots two years of building fill (pslot)
 r=lambda x:float(f'{x:.4g}')
 P.update(py=r(P['pts']*.365),pw=r(P['pts']*36.5),pq=r(P['pts']*.007),pslot=r(P['pts']*.025),offer2=P['offer']+4)
+# tuning knobs: 1 (or nothing) = the normal mod, and then nothing is written into the script
+for _k in('kpg','kcw','kone','kpp','ksig','kciv','koff','kagr','kchp','kcmp','knet','kral','kl_bur','kl_pol','kl_edu','kl_hea','kl_soc','kkeep','kopen','kpow','kres','kciv_e','koff_e','kagr_e'):P.setdefault(_k,1)
+P.update(lis=r(1/max(P['li1']-P['li0'],0.1)),lrs=r(1/(P['lr1']-P['lr0'])),lcapd=r(P['lcap2']-P['lcap']),g_lrs=r(1/(P['g_lr1']-P['g_lr0'])),g_lcapd=r(P['g_lcap2']-P['g_lcap']),lslopm=-P['lslope'],g_lslopm=-P['g_lslope'])
+P.setdefault('gdiv',15);P.setdefault('gpar',2.5)
+P.setdefault('km',{})
+def knob(src,line,name,var=None,before=False):
+    """adds 'var *= knob' after (or before) the only line of src that starts like this"""
+    if P[name]==1:return src
+    L=src.split('\n');i=[k for k,l in enumerate(L) if l.strip().startswith(line)];assert len(i)==1,(name,line,len(i))
+    l=L[i[0]];ind=l[:len(l)-len(l.lstrip())];var=var or l.split()[0]
+    L.insert(i[0]+(0 if before else 1),f'{ind}{var} *= {P[name]}');return '\n'.join(L)
 def build(src):return pretty(compile_(re.sub(r'§(\w+)§',lambda m:str(P[m[1]]),src)))
 if __name__=='__main__':
     print(build('''

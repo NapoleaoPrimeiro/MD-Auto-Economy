@@ -4,32 +4,29 @@ W=lambda f,d:f'set_country_flag = {{ flag = {f} value = 1 days = {d} }}'
 def LOG(x):return f'log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: {x}"'
 NAMES={'bur':'bureaucracy','pol':'police','edu':'education','hea':'health','soc':'social','mil':'military'}
 BUY='''
-# Changes one budget law through Millennium Dawn's own automation, which pays the Political Power
+# Changes one budget law to the level wanted, for the price on Millennium Dawn's own list. As in the law window, levels in between can be skipped
 MDAE_buy_law:
-    temp automation_budget_changed := 0
-    temp automation_budget_transition_cost := 0
-    t.keep := automation_pp_reserve
-    automation_pp_reserve := 0
-    # it refuses to raise anything while the weekly balance is negative, even with a full treasury,
-    # so it gets to see a positive one for a moment; the real one is worked out again right after
-    t.rate := treasury_rate
-    treasury_rate := max(treasury_rate, 0.1)
-    automation_review_budget!
-    treasury_rate := t.rate
-    automation_pp_reserve := t.keep
-    if automation_budget_changed == 1:
-        t.done := 1
+    temp automation_budget_next_level := v.goal_to
+    MDAE_ask_law!
+    if t.ok == 1:
+        t.x := max(automation_law_cost_factor*t.price, 0)
+        if political_power >= t.x:
+            t.x *= -1
+            add_political_power = mdt_x
+            temp automation_budget_law := automation_budget_laws[t.j]
+            meta_effect = { text = { add_ideas = [LAW] } LAW = "[?automation_budget_law.GetTokenKey]" }
+            t.done := 1
 
 # Newer Millennium Dawn versions phase tax changes in. Older ones do not know these two effects.
 MDAE_tax_check_corporate:
     clamp_variable = { var = corporate_tax_rate min = 0 max = 50 }
     if hasvar(treasury_rate_with_interest):
-        meta_effect = { text = { corporate_tax_transition_check = yes } }
+        meta_effect = { text = { [T] = yes } T = "corporate_tax_transition_check" }
 
 MDAE_tax_check_population:
     clamp_variable = { var = population_tax_rate min = 0 max = 50 }
     if hasvar(treasury_rate_with_interest):
-        meta_effect = { text = { population_tax_transition_check = yes } }
+        meta_effect = { text = { [T] = yes } T = "population_tax_transition_check" }
 
 # Loan for mdt_loan billion, same 1% fee as the button
 MDAE_borrow:
@@ -51,12 +48,11 @@ for k,(c,var,cat,sel,arr,cf,n) in enumerate(LAWS):
         BUY+=f'''        {"if" if first else "elif"} v.goal == {ids(k,up)}:
             temp automation_budget_category := {cat}
             temp automation_budget_current_level := {var}
-            temp automation_budget_expected_level := {var} {"+" if up else "-"} 1
             temp automation_law_cost_factor := mod.{cf} + 1
             MDAE_buy_law!
             if t.done == 1:
-                {W(f"MDAE_{'up' if up else 'dn'}_{c}",400)}
-                {LOG(f"{'raised' if up else 'cut'} the {NAMES[c]} budget to level [?{var}|0]")}
+                {W(f"MDAE_{'up' if up else 'dn'}_{c}",P['lockl'])}
+{'' if not P['lockh'] else '                '+W(f"MDAE_hard_{c}",P['lockh'])+chr(10)}                {LOG(f"{'raised' if up else 'cut'} the {NAMES[c]} budget to level [?{var}|0]")}
 ''';first=False
 def tax(i,who,word,step,flag):
     return f'''    elif v.goal == {i}:
@@ -64,7 +60,7 @@ def tax(i,who,word,step,flag):
         add_political_power = mdt_pay
         {who}_tax_rate += {step}
         MDAE_tax_check_{who}!
-        {W(flag,120)}
+        {W(flag,P['lockt'])}
         t.done := 1
         {LOG(f"{word} tax now [?{who}_tax_rate|0]%")}
 '''
@@ -197,6 +193,24 @@ BUY+=f'''    elif v.goal == 81:
         {W('MDAE_x_reform',365)}
         t.done := 1
         {LOG("made a reform to calm the protests, strength now [?protest_strength|0]")}
+    elif v.goal == 163:
+        # takes the Political Power itself
+        meta_effect = {{ text = {{ [T] = yes }} T = "MD_protests_bribe_effect" }}
+        {W('MDAE_x_bribe',90)}
+        t.done := 1
+        {LOG("paid the leaders of the protests, strength now [?protest_strength|0]")}
+    elif v.goal == 164:
+        # takes the Political Power itself
+        meta_effect = {{ text = {{ [T] = yes }} T = "MD_protests_give_promises_effect" }}
+        {W('MDAE_x_promise',60)}
+        t.done := 1
+        {LOG("made promises to calm the protests, strength now [?protest_strength|0]")}
+    elif v.goal == 165:
+        # takes the Political Power itself
+        meta_effect = {{ text = {{ [T] = yes }} T = "MD_protests_delve_demands_effect" }}
+        {W('MDAE_x_demand',60)}
+        t.done := 1
+        {LOG("met a demand of the protesters, strength now [?protest_strength|0]")}
     elif v.goal == 101:
         add_political_power = -75
         temp treasury_change := -3
@@ -235,6 +249,42 @@ BUY+=f'''    elif v.goal == 81:
         {W('MDAE_x_border',700)}
         t.done := 1
         {LOG("loosened the border law to level [?migration_law|0]")}
+    elif v.goal == 151:
+        add_political_power = mdt_pay
+        add_ideas = no_women_in_military
+        {W('MDAE_x_women',900)}
+        t.done := 1
+        {LOG("no women in the military any more, for more stability")}
+    elif v.goal > 151 & v.goal < 154:
+        add_political_power = mdt_pay
+        if v.goal == 152:
+            add_ideas = intervention_local_security
+        else:
+            add_ideas = intervention_isolation
+        {W('MDAE_x_interv',900)}
+        t.done := 1
+        {LOG("a more peaceful foreign intervention law, for more Political Power")}
+    elif v.goal == 154:
+        add_political_power = mdt_pay
+        add_ideas = officer_baptism_by_fire
+        {W('MDAE_x_officer',900)}
+        t.done := 1
+        {LOG("a cheaper officer training law, for lower wages in the army")}
+    elif v.goal > 154 & v.goal < 157:
+        add_political_power = mdt_pay
+        if v.goal == 155:
+            add_ideas = partial_draft_army
+        else:
+            add_ideas = draft_army
+        {W('MDAE_x_draft',900)}
+        t.done := 1
+        {LOG("a cheaper conscription law, for lower wages in the army")}
+    elif v.goal == 157:
+        add_political_power = mdt_pay
+        swap_ideas = {{ remove_idea = nuclear_power_off add_idea = nuclear_power_def }}
+        {W('MDAE_x_nuke',900)}
+        t.done := 1
+        {LOG("a defensive nuclear doctrine, for more stability")}
     elif v.goal > 103 & v.goal < 107:
         add_political_power = mdt_pay
         if v.goal == 104:
@@ -257,17 +307,23 @@ BUY+=f'''    elif v.goal == 81:
         {W('MDAE_x_reserve',900)}
         t.done := 1
         {LOG("changed the reserve currency")}
+    elif v.goal == 160:
+        MDAE_sign_treaty!
+        t.done := 1
+    elif v.goal == 161:
+        MDAE_sign_trade!
+        t.done := 1
     elif v.goal == 111:
         debt_bailout := 0
-        activate_decision = bankruptcy_seek_bailout_from_imf
+§PURSE§        activate_decision = bankruptcy_seek_bailout_from_imf
         # only pay when the request really went out
         if debt_bailout > 0:
             add_political_power = -50
             t.done := 1
             {LOG("asked the IMF for a bailout of [?debt_bailout|0]b")}
         {W('MDAE_x_bailout',370)}
-    elif v.goal == 140:
-        v.old_debt := debt
+§LOAN§§ASK§    elif v.goal == 140:
+§CASH§        v.old_debt := debt
         MDAE_default!
         {W('MDAE_x_default',410)}
         t.done := 1
@@ -302,20 +358,74 @@ BUY+=f'''    elif v.goal == 81:
     if t.done == 1:
         v.last_action := v.goal
         v.moves += 1
-    else:
-        # it was refused: leave it alone for half a year
-        v.ban2 := v.ban1
-        v.ban1 := v.goal
-        v.ban_week := v.week + 26
+§ONE1§    else:
+        # it was refused: leave it alone for up to half a year, however many others are refused as well
+        add_to_array = {{ MDAE_refused = MDAE_goal }}
+        if v.ban_week == 0:
+            v.ban_week := v.week + 26
         {LOG("could not do move [?MDAE_goal|0], trying others")}
 '''
+for _k,_a,_b in(('wom','    elif v.goal == 151:\n','    elif v.goal > 151 & v.goal < 154:\n'),('offl','    elif v.goal == 154:\n','    elif v.goal > 154 & v.goal < 157:\n'),('cons','    elif v.goal > 154 & v.goal < 157:\n','    elif v.goal == 157:\n'),('nukl','    elif v.goal == 157:\n','    elif v.goal > 103 & v.goal < 107:\n')):
+    if not P[_k]:BUY=cut(BUY,_a,_b,'')
+BUY=BUY.replace('§PURSE§        activate_decision = bankruptcy_seek_bailout_from_imf\n','        activate_decision = bankruptcy_seek_bailout_from_imf\n' if not P['bailp'] else '''        # the IMF only helps when the treasury is nearly empty: the cash pays back debt first
+        if treasury > 4:
+            temp repay_debt_max := 0
+            temp repay_debt_amount := treasury - 4
+            repay_manual_debt_effect!
+        if treasury < 5'''+(' & interest_rate > §bailr§' if P['bailr'] else '')+''':
+            activate_decision = bankruptcy_seek_bailout_from_imf
+''')
+_cash='''        # Millennium Dawn only helps whose treasury is nearly empty: the cash pays back debt first
+        if treasury > 4:
+            temp repay_debt_max := 0
+            temp repay_debt_amount := treasury - 4
+            repay_manual_debt_effect!
+'''
+if P['fleew']:   # after paying back with the cash the interest may be too low for a bankruptcy
+    _a=BUY[BUY.index('        MDAE_default!\n'):];_a=_a[:_a.index('    elif v.goal == 94:')]
+    BUY=BUY.replace(_a,'        if treasury < 5 & interest_rate >= 15:\n'+''.join('    '+x+'\n' for x in _a.rstrip('\n').split('\n')))
+BUY=BUY.replace('§CASH§',_cash if P['fleew'] else '').replace('§ASK§',('' if not P['ask'] else '''    elif v.goal > 190 & v.goal < 193:
+        debt_bailout := 0
+'''+_cash+'''        # the decision takes its 100 Political Power by itself
+        if treasury < 5 & interest_rate > 10:
+            if v.goal < 192:
+                activate_decision = bankruptcy_seek_bailout_from_biggest_influencer
+            else:
+                activate_decision = bankruptcy_seek_bailout_from_second_biggest_influencer
+        if debt_bailout > 0:
+            t.done := 1
+            {LOG("asked an influential country to take over [?debt_bailout|0]b of debt")}
+        if v.goal < 192:
+            {W('MDAE_x_ask0',370)}
+        else:
+            {W('MDAE_x_ask1',370)}
+'''.replace('{LOG("asked an influential country to take over [?debt_bailout|0]b of debt")}',LOG("asked an influential country to take over [?debt_bailout|0]b of debt")).replace("{W('MDAE_x_ask0',370)}",W('MDAE_x_ask0',370)).replace("{W('MDAE_x_ask1',370)}",W('MDAE_x_ask1',370)))+('' if not P['fleew'] else '''    elif v.goal == 193:
+'''+_cash+'''        v.old_debt := debt
+        if treasury < 5 & interest_rate >= 15:
+            MDAE_default_only!
+            t.done := 1
+            '''+LOG("stopped paying its debt of [?MDAE_old_debt|0]b just before the financial collapse, [?debt|0]b left")+'''
+'''))
+BUY=BUY.replace('§LOAN§','' if not P['imfl'] else '''    elif v.goal == 162:
+        activate_decision = bankruptcy_cheap_loans_from_imf
+        # only pay when the loan really came
+        if mission(cheap_loan_from_the_imf_mission):
+            add_political_power = -50
+            t.done := 1
+            {LOG("took a cheap loan from the IMF: no interest on [?debt|0]b of debt for a year")}
+        {W('MDAE_x_loan',370)}
+'''.replace('{LOG("took a cheap loan from the IMF: no interest on [?debt|0]b of debt for a year")}',LOG("took a cheap loan from the IMF: no interest on [?debt|0]b of debt for a year")).replace("{W('MDAE_x_loan',370)}",W('MDAE_x_loan',370)))
 POLICY='''
 # Prices every possible move, buys the best one, repeats until it has to save Political Power
 MDAE_policy:
-    if v.ban1 > 0 & v.week > v.ban_week:
-        v.ban1 := 0
-        v.ban2 := 0
-    t.loops := 0
+    if v.ban_week > 0 & v.week > v.ban_week:
+        clear_array = MDAE_refused
+        v.ban_week := 0
+'''+('' if not P['fpause'] else '''    # a country with hardly any Political Power must not spend it on national focuses while its debt runs away: the panel then asks to wait with the next one
+    MDAE_read!
+    if any(t.brake > §fpaub§ | mission(bankruptcy_incoming_collapse)) & political_power_daily < §fpause§ & political_power < 150:
+        '''+W('MDAE_pp_first',10)+'''
+''')+'''    t.loops := 0
     t.stop := 0
     while t.loops < 8 & t.stop == 0:
         t.loops += 1
@@ -324,7 +434,7 @@ MDAE_policy:
         if political_power > 400:
             t.best := 0.01
         t.best_cost := 0
-        v.goal := 0
+'''+('        t.best_dmp := 0\n' if P['endn'] else '')+'''        v.goal := 0
         v.goal_lump := 0
         if !flag(MDAE_no_laws):
             MDAE_try_big!
@@ -338,19 +448,19 @@ MDAE_policy:
         if !flag(MDAE_no_tricks):
             MDAE_try_money_tricks!
             MDAE_try_bailout!
-'''+('            MDAE_try_default!\n' if P['dflt'] else '')+('''        if !flag(MDAE_no_foreign):
+'''+('            MDAE_try_friends!\n' if P['ask'] else '')+('            MDAE_try_last_resort!\n' if P['fleew'] else '')+('' if not P['imfl'] else '            if t.grw == 1:\n                MDAE_try_cheap_loan!\n' if P['dual'] and P['imfm']==1 else '            MDAE_try_cheap_loan!\n')+('' if not P['dflt'] else ('            if t.grw == 0:\n                MDAE_try_default!\n' if P['gdfl']>8 else '            if any(t.grw == 0 | t.service > §gdfl§):\n                MDAE_try_default!\n') if P['dual'] else '            MDAE_try_default!\n')+('''        if !flag(MDAE_no_foreign):
             MDAE_try_un!
-''' if P['un'] else '')+'''        if !flag(MDAE_no_build):
+'''+('            MDAE_try_partner!\n' if P['trt'] else '')+'''''' if P['un'] else '')+'''        if !flag(MDAE_no_build)'''+(' & !mission(cheap_loan_from_the_imf_mission)' if P['imfl'] else '')+''':
             MDAE_try_slot!
-        v.goal_cost := t.best_cost
+'''+('        MDAE_try_end!\n' if P['endn'] and not P['odr'] else '')+'''        v.goal_cost := t.best_cost
         if v.goal == 0:
             t.stop := 1
             v.pp_worth *= 0.7
         else:
             if t.loops == 1:
                 v.pp_worth := min(t.best*0.2 + v.pp_worth*0.8, §ppcap§)
-            t.need := t.best_cost + v.keep_pp + t.hold
-            if political_power >= t.need:
+            t.need := t.best_cost + v.keep_pp + t.hold'''+(' + t.endh' if P['endn'] else '')+'''
+§FREE§§ENDK§            if political_power >= t.need:
                 MDAE_buy!
             else:
                 t.stop := 1
@@ -370,7 +480,7 @@ MDAE_lease:
         t.lam0 := t.lamavg
         t.lsave := -999
         t.step := (mod.inflation_cost_multiplier_modifier + 1)*0.1 + gdp_per_capita*0.001
-        # it only builds: factories outside your states are not part of the GDP and bring no taxes
+§LSI§        # it only builds: factories outside your states are not part of the GDP and bring no taxes
         t.gain := (1 - t.cg)*t.cw
         # the game takes whole factories for consumer goods: with only a few of them, count what is really left
         t.more := t.gain
@@ -439,6 +549,43 @@ MDAE_unlease:
     v.leased += -1
     ingame_update_setup!
 '''
+# the borrowing limit follows from the interest rate: leased factories may use all of it
+if P['ctl']:
+    _a='''        t.deep := §lnorm§
+        if t.civs < §lciv§:
+            t.deep := §lfl§
+''';assert LEASE.count(_a)==1
+    LEASE=LEASE.replace(_a,'''        t.deep := t.floor
+        if t.civs < §lciv§:
+            t.deep := min(t.floor, §lfl§)
+''')
+if P['infcap'] and not P['ctl']:
+    _a='''        t.deep := §lnorm§
+        if t.civs < §lciv§:
+            t.deep := §lfl§
+''';assert LEASE.count(_a)==1
+    LEASE=LEASE.replace(_a,'''        t.deep := t.cool*§lnorm§
+        if t.civs < §lciv§:
+            t.deep := t.cool*§lfl§
+''')
+if P['lz']:
+    _a='''        if leased_factories < 20 & rented_civilian_factories < 1 & t.more > t.bar & t.can == 1 & t.years > 2.5 & treasury > v.reserve & !flag(MDAE_lease_wait)''';assert LEASE.count(_a)==1
+    LEASE=LEASE.replace(_a,'''        # a country without a factory that builds stays poor for ever while its people have no work: the first ones are leased on credit
+        t.must := 0
+        if t.civs < §lz§ & leased_factories < §lzn§ & total_unemployed_percentage_display > §lzu§ & t.more >= 0 & !mission(bankruptcy_incoming_collapse):
+            t.must := 1
+        if leased_factories < 20 & rented_civilian_factories < 1 & any(t.must == 1 | {AND = { check_variable = { mdt_more > mdt_bar } check_variable = { mdt_can = 1 } check_variable = { treasury > MDAE_reserve } }}) & t.years > 2.5 & !flag(MDAE_lease_wait)''')
+    _a='''            if any(t.gain < t.bar | t.years < 1):
+''';assert LEASE.count(_a)==1
+    LEASE=LEASE.replace(_a,'''            # a country that hardly builds without them keeps them
+            if t.civs < '''+f'{P["lz"]+P["lzk"]:g}'+''' & total_unemployed_percentage_display > §lzu§ & leased_factories <= §lzn§:
+                t.bar := 0
+            if any(t.gain < t.bar | t.years < 1):
+''')
+LEASE=LEASE.replace('§LSI§','' if not P['lsi'] else '''        # Millennium Dawn multiplies all additional expenses with the inflation once more
+        t.step *= mod.inflation_cost_multiplier_modifier + 1
+''')
+LEASE=dual(LEASE)
 if P.get('plan'):LEASE=LEASE.replace("MDAE_lease:\n    t.loops := 0\n    t.stop := 0\n","""MDAE_lease:
     t.loops := 0
     t.stop := 1
@@ -469,7 +616,10 @@ MDAE_treasury:
         t.pp90 := political_power_daily*90 + political_power
         if v.goal_lump > 0 & t.pp90 > v.goal_cost:
             t.keepcash += v.goal_lump
-        t.spare := treasury - t.keepcash
+'''+('' if not P['kpc'] else '''        # with a deficit, what was just borrowed is not paid back a week later: every loan costs 1%
+        t.x := treasury_rate*-6 + v.reserve*0.2
+        t.keepcash := max(t.keepcash, t.x)
+''')+f'''        t.spare := treasury - t.keepcash
         t.minpay := max(t.gdp*0.002, 0.01)
         if t.spare > t.minpay:
             temp repay_debt_max := 0
@@ -515,23 +665,31 @@ MDAE_reactor_fuel:
                             v.last_action := 114
 '''
 # the game wants a written number here, not a variable
-IMPORT=''.join(f'''                    {"if" if n==1 else "elif"} t.lots == {n}:
-                        create_import = {{ resource = oil amount = {8*n} exporter = PREV }}
+IMPORT=''.join(f'''                        {"if" if n==1 else "elif"} t.lots == {n}:
+                            create_import = {{ resource = oil amount = {8*n} exporter = PREV }}
 ''' for n in range(1,25))
 FUEL=f'''
 # Fossil power plants burn fuel. The market sells 100k fuel for 0.1b every four weeks, which is far cheaper
 # than the civilian factory that pays for 8 imported oil. So it buys there first and imports only the rest.
 MDAE_fuel:
-    # did the oil that was ordered last week arrive?
+§STOPF§    # did the oil that was ordered last week arrive?
     if v.oil_asked > 0:
         t.got := max(resource_imported@oil - v.oil_was, 0)
         t.x := v.oil_asked*0.6
         if t.got < t.x:
-            var:MDAE_oil_seller:
-                set_country_flag = {{ flag = MDAE_sold_out_@ROOT value = 1 days = 240 }}
+            if t.got < 1 & !flag(MDAE_import_ok) & !flag(MDAE_import_other):
+                # not even a drop, and no order ever worked: ask the same seller once more with the other form of the command
+                set_country_flag = MDAE_import_other
+            else:
+                var:MDAE_oil_seller:
+                    set_country_flag = {{ flag = MDAE_sold_out_@ROOT value = 1 days = 240 }}
+                if !flag(MDAE_import_ok):
+                    clr_country_flag = MDAE_import_other
             v.imports -= round((v.oil_asked - t.got)/8)
             if hasvar(MDAE_fuel_made):
                 v.fuel_made -= max(mod.fuel_gain_factor + 1, 0.1)*2.69*(v.oil_asked - t.got)
+        if t.got >= 1:
+            set_country_flag = MDAE_import_ok
         v.oil_asked := 0
     t.was := v.fuel_last
     t.trend := fuel_k - v.fuel_last
@@ -575,7 +733,7 @@ MDAE_fuel:
         t.short := t.trend*-1 - 25
         if t.short > 1:
             t.weeks := fuel_k/t.short
-            if t.weeks < §fimp§ & !flag(MDAE_no_trade) & !flag(MDAE_import_wait):
+            if t.weeks < §fimp§ & !flag(MDAE_no_trade):
                 MDAE_import_oil!
     if t.buy == 1 & !flag(MDAE_no_trade) & !flag(recently_bought_fuel) & !mission(energy_automatic_fuel_purchase) & !mission(bankruptcy_incoming_collapse) & treasury > 0.15:
         buy_fuel_from_the_market_effect!
@@ -611,15 +769,55 @@ MDAE_import_oil:
             v.oil_was := resource_imported@oil
             v.oil_asked := t.amount
             v.oil_seller := t.seller
+            if flag(MDAE_import_other):
+                var:mdt_seller:
+                    ROOT:
+{IMPORT}            else:
+                # the amount and the seller's tag are written into the command, as Millennium Dawn does it in its own scripts
+                meta_effect = {{ text = {{ create_import = {{ resource = oil amount = [LOTS] exporter = [SELLER] }} }} LOTS = "[?mdt_amount|.0]" SELLER = "[?MDAE_oil_seller.GetTag]" }}
             var:mdt_seller:
-                ROOT:
-{IMPORT}                log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: importing [?mdt_amount|0] more oil from [THIS.GetName]"
+                log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: importing [?mdt_amount|0] more oil from [THIS.GetName]"
             v.imports += t.lots
             v.civs_free -= t.lots
             if hasvar(MDAE_fuel_made):
                 v.fuel_made += max(mod.fuel_gain_factor + 1, 0.1)*2.69*t.amount
 '''
+if P['autofuel']:
+    _a='    # fuel burned per hour; this drops to nothing while the tanks are empty, so remember the highest\n';assert FUEL.count(_a)==1
+    FUEL=FUEL.replace(_a,'''    elif mission(energy_automatic_fuel_purchase):
+        t.x := v.fuel_trend + 50
+        if t.trend > t.x:
+            t.trend -= 100
+'''+_a)
+    _a='        if t.short > 1:\n            t.weeks := fuel_k/t.short\n';assert FUEL.count(_a)==1
+    FUEL=FUEL.replace(_a,'''        if mission(bankruptcy_incoming_collapse) & !mission(energy_automatic_fuel_purchase):
+            t.short := t.trend*-1
+'''+_a)
+    _a='    if t.buy == 1 & !flag(MDAE_no_trade) & !flag(recently_bought_fuel) & !mission(energy_automatic_fuel_purchase) & !mission(bankruptcy_incoming_collapse) & treasury > 0.15:\n';assert FUEL.count(_a)==1
+    FUEL=FUEL.replace(_a,'''    # Millennium Dawn sells no fuel by hand once a financial collapse is announced, but a standing order goes on: so that is placed in time.
+    # Without fuel a country loses half of its stability and a quarter of its taxes
+    t.svc := debt_rate/max(potential_income, 0.001)
+    if t.svc > 0.8 & t.trend < -1 & fuel_ratio < 0.9 & !flag(MDAE_no_trade) & !flag(recently_bought_fuel) & !mission(energy_automatic_fuel_purchase) & !mission(bankruptcy_incoming_collapse):
+        buy_fuel_from_the_market_effect!
+        '''+W('recently_bought_fuel',28)+'''
+        activate_mission = energy_automatic_fuel_purchase
+        set_country_flag = MDAE_standing_order
+        v.fuel_new := 1
+        '''+LOG("placed a standing order for fuel")+'''
+    elif t.svc < 0.65 & flag(MDAE_standing_order) & !mission(bankruptcy_incoming_collapse):
+        remove_mission = energy_automatic_fuel_purchase
+        clr_country_flag = MDAE_standing_order
+'''+_a.replace(' & treasury > 0.15',' & any(treasury > 0.15 | fuel_ratio < 0.1 | MDAE_mode == 1)'))
+BUY=BUY.replace('§ONE1§','' if not P['one1'] else '''        if any(v.goal == 11 | v.goal == 21 | v.goal == 31 | v.goal == 41 | v.goal == 51):
+            v.raised := v.week
+''')
+FUEL=FUEL.replace('§STOPF§','' if not P['stopf'] else '''    # the player ended the standing order: it is not ours any more
+    if flag(MDAE_standing_order) & !mission(energy_automatic_fuel_purchase):
+        clr_country_flag = MDAE_standing_order
+''')
 if __name__=='__main__':
     for n in('BUY','POLICY','LEASE','TREASURY','FUEL'):print(n,len(build(globals()[n]).split('\n')))
     print(build(LEASE)[:2500]);print(build(FUEL)[:2600])
+POLICY=POLICY.replace('§FREE§','' if P['rcost'] else '            # a move without a price needs no Political Power that is kept for something else\n            if t.best_cost == 0:\n                t.need := 0\n')
+POLICY=POLICY.replace('§ENDK§','' if not P['endk'] else '            # close to the financial collapse: Political Power is kept for what ends it\n            if t.endk > 0 & v.goal != 71 & v.goal != 73 & v.goal != 111 & v.goal != 83:\n                t.need += t.endk\n')
 if not P.get('cur',1):POLICY=POLICY.replace('            MDAE_try_currency!\n','').replace('            MDAE_try_imf!\n','').replace('            MDAE_try_bailout!\n','')

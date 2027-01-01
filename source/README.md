@@ -3,56 +3,76 @@
 The script files in `MD_Auto_Economy` are written by the Python programs in this folder. To change the mod, change these programs and build it again:
 
 ```
-python3 gen10e.py out
+python3 gen10e.py build/NEW
 ```
 
-`out` then holds the complete mod, ready to copy into the game's `mod` folder. The builder copies a few effects from Millennium Dawn itself, so it needs the `md203` folder described under Simulator.
-
-| File | What is in it |
-| --- | --- |
-| `dsl.py` | turns my short notation into Hearts of Iron IV script; the tuning numbers are in `P` |
-| `gen10a.py` | what money, Political Power and factories are worth, and the value of every possible move |
-| `gen10b.py` | carrying out a move, leasing, treasury, fuel, reactor fuel |
-| `gen10c.py` | the builder and keeping count of the orders |
-| `gen10d.py` | switching on and off, updates, the weekly plan, foreign deals |
-| `gen10e.py` | buttons, panel, texts, readme |
-| `gen10f.py` | moves with the internal factions |
-| `base_triggers.txt`, `base_on_actions.txt` | two small parts written by hand |
-
-## Simulator
-
-The simulator runs Millennium Dawn's own economy scripts for one country, without the game. Construction, trade, fuel and time are imitations of the game's rules, so a good result here is not proof that the real game behaves the same.
-
-It needs Millennium Dawn 2.0.3 in a folder called `md203` next to these files:
+`build/NEW` then holds the complete mod, ready to copy into the game's `mod` folder. The builder reads Millennium Dawn's own files, so it needs the folders `md203` and `md`:
 
 ```
 git clone https://github.com/MillenniumDawn/Millennium-Dawn md
 git -C md worktree add ../md203 d8398dbf1ee12bea46ab07259643fe9dcac04cc3
 ```
 
+`md203` is Millennium Dawn 2.0.3, the version the mod is made for. `md` is the newest state of its developers, which will become 2.1.
+
+## The builder
+
+| File | What is in it |
+| --- | --- |
+| `dsl.py` | turns my short notation into Hearts of Iron IV script; the tuning numbers are in `P`, and `data/settings.json` holds the ones of the released version |
+| `gen10a.py` | what money, Political Power and factories are worth, and the value of every possible move |
+| `gen10b.py` | carrying out a move, leasing, treasury, fuel, reactor fuel |
+| `gen10c.py` | the builder and keeping count of the orders |
+| `gen10d.py` | switching on and off, updates, the weekly plan, foreign deals |
+| `gen10e.py` | buttons, panel, texts |
+| `gen10f.py` | moves with the internal factions, workers |
+| `gen10g.py`, `resw.py` | the advice for research and special projects |
+| `gen10h.py`, `focsafe.py` | the advice for national focuses, and which ones it must never name |
+| `gen10i.py` | the advice for weapon sales |
+| `gen10k.py` | the green marks in event windows |
+| `vers.py` | names that differ between Millennium Dawn 2.0.3 and 2.1 |
+| `readme.py`, `readme13.md` | the readme of the mod and of this page |
+| `data/foclist.json`, `data/foclist21.json` | the best order of national focuses for every focus tree, found with `race.py` |
+| `base_triggers.txt`, `base_on_actions.txt` | two small parts written by hand |
+
+The tuning numbers can be changed without touching a file: `MDP='{"mode0":1}' python3 gen10e.py build/GROWTH` builds a version that starts with the goal "fastest growth". The tests below need such a version, because nobody presses buttons in them. Without it they play the goal "balanced".
+
+## The simulator
+
+`world.py` runs Millennium Dawn's own economy scripts for one country, without the game. `pdx.py` and `jit.py` read and run the script language. `focusx.py`, `focussim.py` and `focusdata.py` play national focuses and events, `army.py` the upkeep of the army, `fdimodel.py` the foreign investors, `aiplay.py` and `aidec.py` a country played by an imitation of the game's AI.
+
+Construction, trade, fuel and time are imitations of the game's rules, and there are no wars and no elections. So a good result here is not proof that the real game behaves the same.
+
+## Tests
+
+`NEW` and `OLD` stand for folders in `build`. Countries are written as tags with commas between them, or as a file like `data/TM.txt`.
+
 | Command | What it does |
 | --- | --- |
-| `python3 run10.py EST 10 out/MD_Auto_Economy` | Estonia for 10 years, one line per year |
-| `python3 dry35.py out/MD_Auto_Economy 35 CHI,RAJ,USA` | days without fuel, stability, leases and tax changes per year |
-| `python3 stress.py off result.txt 2` | switching off gives the old settings back (also: `up`, `pause`, `long`, `all`) |
-| `bash groups.sh NAME '{}'` | scores four groups of countries, about a minute |
-| `bash sv11.sh NAME out/MD_Auto_Economy 10` | every country in the world for 10 years, about 10 minutes |
-| `python3 svshow.py NAME 12` | reads that result and shows the 12 worst countries |
-| `python3 cmp.py OLD NEW 12` | compares two of those results |
-| `python3 same.py OLD NEW 4 60` | do two builds do exactly the same in 60 countries |
-| `python3 late.py out/MD_Auto_Economy 10 GER,POL,EST` | what happens if the game refreshes its numbers only the next day |
-| `python3 bk.py out/MD_Auto_Economy 5 all` | countries that go bankrupt, and what the mod does meanwhile |
-| `python3 prices.py out/MD_Auto_Economy 6 60` | every law the mod buys in 60 countries: what it paid and what Millennium Dawn asks (add `md` at the end for the newer version) |
-| `python3 curve.py 10 countries.txt result.json A=out1/MD_Auto_Economy B=out2/MD_Auto_Economy` | the growth of several builds over the years; `countries.txt` holds tags with commas between them |
-| `python3 curveshow.py result.json A` | compares the whole curves of that result with build A |
-| `python3 waste.py 10 all result.json out/MD_Auto_Economy` | what every country leaves unused: money, factories, slots, workers |
-| `python3 check10.py out` | checks that every name exists in Millennium Dawn, both in `md203` and in `md` |
-| `python3 scopelint.py FILE` | finds variables that are read but never written |
-
-| `python3 mt.py result.jsonl 10 4 out BRA,GER,TUR 1,2` | the mod with national focuses and events: 10 years, 4 processes, seeds 1 and 2 |
-| `python3 aiplay.py result.json 25.1 4 md203 BRA,GER,TUR 1,2` | the same countries played by an imitation of Millennium Dawn's own AI |
-| `python3 smoke.py out 30 4` | the mod in every country for 30 weeks: crashes, unknown commands, impossible numbers |
-
-`focussim.py`, `focusx.py` and `focusdata.py` choose national focuses and fire events, `aidec.py` holds the decisions of the AI. `world.py` is the simulator itself, `pdx.py` reads and runs the script language, `gdp0.json` lists the countries.
-
-Two settings go in front of a command. `MDDIFF=4` sets the difficulty, 0 is the easiest and 4 the hardest: with 4 hardly any country sells reactor fuel. `MDROOT=md` makes `curve.py` use the newer Millennium Dawn.
+| `python3 cmp4.py data/a.jsonl 10 BRA,GER,TUR 1,2 old=OLD:wise:old new=NEW:panel:adv:data/marks.json events` | plays both versions in three countries for 10 years, two games each. `panel:adv:data/marks.json` is a player who does what the panel and the green marks say. Versions before 1.2 give no advice, so there `wise:old` picks good focuses and technologies himself. The final comparison was made this way in all countries |
+| `python3 trsum.py old data/a.jsonl years=5,10` | reads that result: growth against `old` in log-%, with its error |
+| `python3 survey.py data/s.jsonl 10 data/TALL.txt 1 OLD NEW` | every country in the world, one game each |
+| `python3 svshow.py data/s.jsonl OLD NEW` | reads that result |
+| `python3 unrestwhy.py NEW GER 1 10` | where the protests in one country come from |
+| `python3 refused.py NEW GER,BRA 1 10` | moves that Millennium Dawn refused, and weeks in which the mod was stuck |
+| `python3 census.py data/c.json NEW GER,BRA 1 7 root=md` | how often the mod did what; compare it with a run without `root=md` to find moves that no longer work in the newer version |
+| `python3 check10.py build/NEW` | every name must exist in Millennium Dawn, both in `md203` and in `md` |
+| `python3 scopelint.py build/NEW/MD_Auto_Economy` | variables and flags that are read but never written |
+| `python3 pricechk.py build/NEW/MD_Auto_Economy 6 60` | every law the mod buys in 60 countries: what it paid and what Millennium Dawn asks (add `md` for the newer version) |
+| `python3 smoke.py NEW 30 4` | the mod in every country for 30 weeks: crashes, unknown commands, impossible numbers |
+| `python3 stress.py off result.txt 2` | with the mod in `build/full`: switching off gives the old settings back (also `up`, `pause`, `long`, `all`) |
+| `python3 latechk.py build/NEW/MD_Auto_Economy 10 GER,POL,EST` | what happens if the game refreshes its numbers only the next day |
+| `python3 race.py data/r.jsonl NEW 15 1,2 3,1 LISTS` | which order of national focuses is best, in rounds; `flist.py` looks for new orders |
+| `python3 fill.py data/f.json data/foclist.json NEW` | puts the other economic focuses of every tree behind the tested list; `vallist.py` makes lists only from the worth of every focus; `readnames.py` and `descscan.py` print the names and descriptions that a person should read before a list is used |
+| `python3 focwhy.py BRA 10 NEW data/foclist.json` | one game that follows the list of a country: which focuses were done, and what stops the others |
+| `python3 cutall.py data/c.jsonl EST_focus_tree,germany_focus 0,4,8,300 NEW:1 NEW:2` | the same game with only the first 0, 4, 8 or all focuses of a list; a step that makes the economy smaller hides a trap |
+| `python3 trapscan.py` | listed focuses that change the number of workers a building needs |
+| `python3 mkfoc.py write` | writes the final lists of national focuses: first the order that won in whole games, then the other economic focuses. `trim.py` leaves out what does nothing for the economy, `keepnames.py` keeps those that a person chose, `promo.py`, `promo2.py`, `promo3.py` and `labrun.py` look for a chain that should come first |
+| `python3 danger.py`, `python3 useless.py`, `python3 cross21.py data/foclist.json` | listed focuses that have to do with wars, alliances or governments, that help nobody, or that are gone in the newer version |
+| `python3 sameplay.py OLD NEW GER,BRA 4` | do two versions play exactly the same? Useful after tidying up |
+| `python3 finsum.py data/a.jsonl`, `python3 grp.py old data/a.jsonl`, `python3 wk.py data/a.jsonl old` | other ways to read a result of `cmp4.py`: one table, by size of the economy, country by country |
+| `python3 numfill.py write` | the numbers of the final comparison for the readme (`data/numbers.json`) and the table in the release text |
+| `python3 panwhy.py SPR 10 NEW` | why the panel names no national focus: what the listed ones wait for |
+| `python3 why.py NEW GER 60` | the value of every move the mod looks at, week by week |
+| `python3 fcost.py NEW DMI 1 6 marks`, `python3 budget.py NEW DMI 2`, `python3 logs.py NEW DMI 1 6 .`, `python3 lab.py NEW DMI 1 6` | where a small country loses its money, where it goes every year, what the mod did, and its workers |
+| `python3 evopt.py data/e.jsonl NEW GER,BRA 1 6`, `python3 evoptsh.py data/e.jsonl` | what every answer to an event is worth years later; `evprice.py` finds answers with a fixed price that small countries cannot pay |

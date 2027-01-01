@@ -1,4 +1,17 @@
 on_actions = {
+	on_daily = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_country_flag = MDAE_enabled
+					has_capitulated = no
+				}
+				MDAE_research = yes
+				MDAE_focus_advice = yes
+			}
+		}
+	}
 	on_weekly = {
 		effect = {
 			if = {
@@ -8,6 +21,11 @@ on_actions = {
 					has_capitulated = no
 				}
 				MDAE_weekly = yes
+			}
+			# the weeks until a financial collapse also count while the automation is off
+			else_if = {
+				limit = { is_ai = no }
+				MDAE_watch = yes
 			}
 		}
 	}

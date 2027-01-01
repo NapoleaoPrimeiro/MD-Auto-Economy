@@ -6,7 +6,7 @@ def one(a):
     b,t,n=a
     try:
         sys.modules['__main__'].Data=world.Data;world.World.R=dict(world.RULE)
-        W=run10.World(run10.SP+'md203',t,seed=1);W.AUTOIMPORT=False;W.HANDOIL=False;u0=dict(W.unk);t0=dict(W.unkT);run10.loadmod(W,run10.SP+f'{b}/MD_Auto_Economy');m=W.main;W.unk.clear();W.unkT.clear();W.warn.clear()
+        W=run10.World(run10.SP+'md203',t,seed=1);W.AUTOIMPORT=False;W.HANDOIL=False;u0=dict(W.unk);t0=dict(W.unkT);run10.loadmod(W,run10.SP+f'build/{b}/MD_Auto_Economy');m=W.main;W.unk.clear();W.unkT.clear();W.warn.clear()
         g0=m.v['gdp_total'];d0=m.v.get('debt',0);W.run('MDAE_enable',m);unk=collections.Counter()
         def h(W):
             W.tmp.clear();a=dict(W.unk),dict(W.unkT);W.reason='mod';W.run('MDAE_weekly',m);W.reason=''

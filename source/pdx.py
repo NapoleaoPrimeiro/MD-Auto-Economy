@@ -22,10 +22,28 @@ def parse(t):
             b=[];st[-1].append((None,None,b));st.append(b)
         else:st[-1].append((k.strip('"'),None,None))
     return root
+OLDELSE=bool(__import__('os').environ.get('OLDELSE'))   # only to compare with games simulated before this was corrected
+def hoist(b):
+    """old spelling: if = { limit A  X  else = { Y } } means the same as if = { limit A  X }  else = { Y }"""
+    if OLDELSE:return b
+    out=None
+    for i,(k,o,v) in enumerate(b):
+        if k in('if','else_if') and isinstance(v,list):
+            keep=[];tail=[];last=None;lt=False
+            for it in v:
+                if it[0] in('else','else_if') and (lt or last not in('if','else_if')):tail.append(it);lt=True
+                else:keep.append(it);lt=False
+                last=it[0]
+            if tail:
+                if out is None:out=list(b[:i])
+                out.append((k,o,keep));out+=tail;continue
+        if out is not None:out.append((k,o,v))
+    return b if out is None else out
 def isnum(x):
     try:float(x);return True
     except (ValueError,TypeError):return False
 class Tok(str):pass
+PARSED={}
 class Scope:
     __slots__=('kind','id','v','arr','flags','name','tag','ex','__weakref__')
     def __init__(s,kind,id,name=''):s.kind=kind;s.id=id;s.v={};s.arr={};s.flags={};s.name=name;s.tag=name;s.ex={}
@@ -45,7 +63,10 @@ class Lang:
         L.install()
     def loadfile(L,f,D):
         c={}
-        for k,o,v in parse(open(f,encoding='utf-8-sig',errors='replace').read()):
+        # parsed files are kept: a parent process that read them once hands them to all games it starts
+        i=(f,os.path.getmtime(f));q=PARSED.get(i)
+        if q is None:q=PARSED[i]=parse(open(f,encoding='utf-8-sig',errors='replace').read())
+        for k,o,v in q:
             if k and k[0]=='@':c[k]=v
             elif isinstance(v,list):D[k]=(v,c);L.src[k]=os.path.basename(f)
     # ---------- values
@@ -58,7 +79,8 @@ class Lang:
         if name=='FROM':return lambda f:L.from_scope
         if name in('OWNER','owner','CONTROLLER','controller'):return lambda f:f.s.ex.get('owner',L.main)
         if name in('capital_scope','CAPITAL','capital'):return lambda f:f.s.ex.get('capital')
-        if name in('overlord','OVERLORD','faction_leader'):return lambda f:None
+        if name in('overlord','OVERLORD'):return lambda f:L.tags.get(f.s.ex.get('overlord')) if f.s is not None else None
+        if name=='faction_leader':return lambda f:None
         if name.startswith('var:') or name.startswith('event_target:') or name.startswith('global_event_target:'):
             if not name.startswith('var:'):return lambda f:None
             g=L.val(name[4:]);
@@ -245,7 +267,7 @@ class Lang:
         L.unk['collection '+name]+=1;return ()
     # ---------- triggers
     def trig(L,b,c):
-        fs=[];i=0
+        fs=[];i=0;b=hoist(b)
         while i<len(b):
             k,o,v=b[i];i+=1
             if k in('if','else_if','else'):
@@ -376,7 +398,7 @@ class Lang:
         return g
     # ---------- effects
     def eff(L,b,c):
-        fs=[];i=0
+        fs=[];i=0;b=hoist(b)
         while i<len(b):
             k,o,v=b[i];i+=1
             if k in('if','else_if','else'):
@@ -583,21 +605,24 @@ class Lang:
         @reg(ef,'for_loop_effect')
         def _(o,v,c):
             d={a:z for a,_,z in v};nm=d.get('value','v');st=L.val(d.get('start','0'),c);en=L.val(d.get('end','0'),c);add=L.val(d.get('add','1'),c);cm=d.get('compare','less_than')
-            body=L.eff([z for z in v if z[0] not in('value','start','end','add','compare','break','tooltip')],c)
+            body=L.eff([z for z in v if z[0] not in('value','start','end','add','compare','break','tooltip')],c);bk=d.get('break','break')
             def h(f):
-                i=st(f);e=en(f);s=add(f);n=0
+                i=st(f);e=en(f);s=add(f);n=0;L.tmp.pop(bk,None)
                 CM={'less_than':lambda a,b:a<b,'less_than_or_equals':lambda a,b:a<=b,'greater_than':lambda a,b:a>b,'greater_than_or_equals':lambda a,b:a>=b,'not_equals':lambda a,b:a!=b}[cm]
                 while CM(i,e):
                     L.tmp[nm]=i;body(f);i+=s;n+=1
+                    if L.tmp.get(bk):break
                     if n>1000:raise Exception('endless loop')
             return h
         @reg(ef,'for_each_loop')
         def _(o,v,c):
             d={a:z for a,_,z in v if isinstance(z,str)};a=L.arrref(d['array'],c);vn=d.get('value','v');ix=d.get('index','i')
-            body=L.eff([z for z in v if z[0] not in('array','value','index','break')],c)
+            body=L.eff([z for z in v if z[0] not in('array','value','index','break')],c);bk=d.get('break','break')
             def h(f):
+                L.tmp.pop(bk,None)
                 for i,x in enumerate(list(a(f))):
                     L.tmp[vn]=x;L.tmp[ix]=float(i);body(f)
+                    if L.tmp.get(bk):break
             return h
         @reg(ef,'for_each_scope_loop')
         def _(o,v,c):

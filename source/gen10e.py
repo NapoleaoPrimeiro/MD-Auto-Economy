@@ -1,9 +1,9 @@
 """Part E: buttons, live panel, texts and the small files.  gen10e.py OUTDIR writes the complete mod into OUTDIR/MD_Auto_Economy"""
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10d import *
-import gen10h,gen10i,gen10k,vers
+import gen10h,gen10i,gen10k,gen10l,vers
 import os,sys
-VER='1.3'
+VER='1.4'
 ON='has_country_flag = MDAE_enabled'
 SET=ON+' has_country_flag = MDAE_settings'
 G='GFX_decision_generic_'
@@ -74,6 +74,9 @@ dec('MDAE_pp_down','political_discourse',SET,'add_to_variable = { MDAE_keep_pp =
 for k,f,ic,en,ent,pt,ptt in TOGGLES:
     dec(f'MDAE_{k}_stop',ic,SET+' '+no(f),f'set_country_flag = {f}'+(' hidden_effect = { MDAE_end_fuel_order = yes }' if k=='trade' and P['stopf'] else ''),'',f'Pause {en}',ent+' Pause it to do this yourself.',f'Pausar {pt}',ptt+' Pause para fazer isso você mesmo.')
     dec(f'MDAE_{k}_go',ic,SET+' '+yes(f),f'clr_country_flag = {f}','',f'§RPaused§! - resume {en}',ent,f'§RPausado§! - retomar {pt}',ptt)
+if P['rec']:
+    dec('MDAE_record_stop','decision',SET+' '+no('MDAE_no_record'),'set_country_flag = MDAE_no_record','','Stop recording the game','The mod writes the economy of your country into the log of the game: a short line every week, everything once a month, and all countries once a year. It changes nothing in the game. After playing, open SAVE_LOGS.bat in the folder MD_Auto_Economy to keep it in a folder of its own.','Parar de gravar a partida','O mod anota a economia do seu país no registro do jogo: uma linha curta por semana, tudo uma vez por mês e todos os países uma vez por ano. Não muda nada no jogo. Depois de jogar, abra SAVE_LOGS.bat na pasta MD_Auto_Economy para guardar tudo em uma pasta própria.')
+    dec('MDAE_record_go','decision',SET+' '+yes('MDAE_no_record'),'clr_country_flag = MDAE_no_record','','§RNot recording§! - record the game again','The mod writes the economy of your country into the log of the game: a short line every week, everything once a month, and all countries once a year. It changes nothing in the game. After playing, open SAVE_LOGS.bat in the folder MD_Auto_Economy to keep it in a folder of its own.','§RSem gravar§! - voltar a gravar a partida','O mod anota a economia do seu país no registro do jogo: uma linha curta por semana, tudo uma vez por mês e todos os países uma vez por ano. Não muda nada no jogo. Depois de jogar, abra SAVE_LOGS.bat na pasta MD_Auto_Economy para guardar tudo em uma pasta própria.')
 dec('MDAE_forget_orders','construction',SET,'set_variable = { MDAE_forget = 1 }',f"OR = {{ {var('MDAE_open > 0')} {var('MDAE_open_power > 0')} }}",
  'I emptied my construction queue','Press this after deleting buildings from the queue yourself. The mod then orders new ones next week.','Esvaziei minha fila de construção','Use depois de apagar construções da fila. O mod encomenda novas na semana seguinte.')
 dec('MDAE_turn_off','construction',ON,'custom_effect_tooltip = MDAE_turn_off_tt\n\t\t\thidden_effect = { MDAE_disable = yes }','',
@@ -83,7 +86,7 @@ def decisions():
     for n,ic,vis,eff,av,*_ in D:
         s+=f'\n\t{n} = {{\n\t\ticon = {G}{ic}\n\t\tcost = 0\n\t\tfire_only_once = no\n\t\tvisible = {{ {vis} }}\n'
         if av:s+=f'\t\tavailable = {{ {av} }}\n'
-        s+=f'\t\tcomplete_effect = {{\n\t\t\t{eff}\n\t\t}}\n\t\tai_will_do = {{ factor = 0 }}\n\t}}\n'
+        s+='\t\tcomplete_effect = {\n'+(f'\t\t\tlog = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button {n[5:]}"\n' if P['rec'] else '')+f'\t\t\t{eff}\n\t\t}}\n\t\tai_will_do = {{ factor = 0 }}\n\t}}\n'
     return s+'}\n'
 CATEGORY='''MDAE_category = {
 	allowed = { always = yes }
@@ -119,6 +122,9 @@ if P['crs']:
 				MDAE_watch = yes
 			}
 ''')
+if P['rec']:
+    for _w,_x in(('on_weekly',gen10l.ON_WEEK),('on_monthly',gen10l.ON_MONTH)):
+        _a=f'\t{_w} = {{\n\t\teffect = {{\n';assert ONACT.count(_a)==1;ONACT=ONACT.replace(_a,_a+_x)
 # ---------------------------------------------------------------- names of moves and buildings
 MOVES={11:('More money for bureaucracy','Mais dinheiro para a burocracia'),12:('Less money for bureaucracy','Menos dinheiro para a burocracia'),
 21:('More money for the police','Mais dinheiro para a polícia'),22:('Less money for the police','Menos dinheiro para a polícia'),
@@ -384,8 +390,8 @@ if P['wary']:
 def events():
     s='add_namespace = mdae\n'
     for i,pic,k,_e,_p,O in EVENTS:
-        s+=f'\ncountry_event = {{\n\tid = {i}\n\ttitle = {k}_t\n\tdesc = {k}_d\n\tpicture = {pic}\n\tis_triggered_only = yes\n'
-        for n,(_a,_b,x) in enumerate(O):s+=f'\n\toption = {{\n\t\tname = {k}_{n+1}\n'+(f'\t\thidden_effect = {{\n\t\t\t{x}\n\t\t}}\n' if x else '')+'\t}\n'
+        s+=f'\ncountry_event = {{\n\tid = {i}\n\ttitle = {k}_t\n\tdesc = {k}_d\n\tpicture = {pic}\n\tis_triggered_only = yes\n'+(f'\n\timmediate = {{ log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: window {i}" }}\n' if P['rec'] else '')
+        for n,(_a,_b,x) in enumerate(O):s+=f'\n\toption = {{\n\t\tname = {k}_{n+1}\n'+(f'\t\tlog = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer {n+1} in window {i}"\n' if P['rec'] else '')+(f'\t\thidden_effect = {{\n\t\t\t{x}\n\t\t}}\n' if x else '')+'\t}\n'
         s+='}\n'
     return s
 import readme;README=readme.txt()   # the same text as on the web page (readme13.md)
@@ -414,6 +420,9 @@ def full(out):
     w(M+'/common/on_actions/MDAE_on_actions.txt',ONACT);w(M+'/common/decisions/MDAE_decisions.txt',decisions());w(M+'/common/decisions/categories/MDAE_categories.txt',CATEGORY)
     w(M+'/common/scripted_localisation/MDAE_scripted_localisation.txt',sloc())
     if P['wary']:w(M+'/events/MDAE_events.txt',events())
+    if P['rec']:   # the small Windows program that puts the record of the games into a folder
+        import shutil
+        for f in('SAVE_LOGS.bat','save_logs.ps1'):shutil.copy(HERE+'logtool/'+f,M+'/'+f)
     w(M+'/common/scripted_effects/MDAE_focus_effects.txt',gen10h.script())
     # the other languages of the game show the English text instead of raw code names
     for lang,t in(('english',EN),('braz_por',PT),*((x,EN) for x in LANGS)):

@@ -44,7 +44,7 @@ class Focus:
             # the usual case, without a second call: a country whose sums are up to date
             if s is not None and not W.mdirty and s.kind=='c':
                 e=s.ex;c=e['cache']
-                if c:
+                if '_' in c:
                     t=c.get(name,0.0);D=e['dyn']
                     if D:
                         z=W.dynidx(D).get(name)

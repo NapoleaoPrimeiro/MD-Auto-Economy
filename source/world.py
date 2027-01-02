@@ -348,7 +348,7 @@ class World(Lang):
             for q in W.countries:q.ex['cache'].clear()
             W.mdirty=False
         c=s.ex['cache']
-        if not c:
+        if '_' not in c:   # not 'if not c': the number of factories may have been asked first, and then the bonuses of the country were missing
             for i in sorted(s.ex['ideas']):
                 for a,z in W.D.ideas.get(i,{}).items():c[a]=c.get(a,0.0)+z
             for i in sorted(s.ex['techs']):
@@ -491,7 +491,7 @@ class World(Lang):
         E['num_of_available_civilian_factories']=c(lambda s:W.availciv(s))
         E['political_power']=c(lambda s:s.ex.get('pp',0));S['political_power']=lambda s,x:s.ex.__setitem__('pp',x)
         E['political_power_daily']=c(lambda s:W.ppday(s))
-        E['stability']=c(lambda s:W.stab(s));E['war_support']=c(lambda s:s.ex.get('ws',0.5));E['amount_research_slots']=c(lambda s:s.ex['slots'])
+        E['stability']=c(lambda s:W.stab(s));E['war_support']=E['has_war_support']=c(lambda s:s.ex.get('ws',0.5));E['amount_research_slots']=c(lambda s:s.ex['slots'])
         E['state_population_k']=c(lambda s:s.ex['pop']/1000 if s.kind=='s' else 0);E['state_population']=c(lambda s:s.ex['pop'])
         E['fuel_ratio']=c(lambda s:s.ex['fuel']/max(1,W.fuelcap(s)));E['fuel_k']=c(lambda s:s.ex['fuel']/1000);E['max_fuel_k']=c(lambda s:W.fuelcap(s)/1000);E['has_war']=c(lambda s:0);E['num_controlled_states']=E['num_owned_controlled_states']=E['num_owned_states']=c(lambda s:len(s.ex['states']))
         E['infrastructure_level']=c(lambda s:W.lvl(s,'infrastructure'))

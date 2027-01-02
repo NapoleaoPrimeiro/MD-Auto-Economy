@@ -7,8 +7,11 @@ country_event = {
 	picture = GFX_military_exercise
 	is_triggered_only = yes
 
+	immediate = { log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: window mdae.1" }
+
 	option = {
 		name = MDAE_ev_war_1
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 1 in window mdae.1"
 		hidden_effect = {
 			MDAE_get_ready = yes
 		}
@@ -16,6 +19,7 @@ country_event = {
 
 	option = {
 		name = MDAE_ev_war_2
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 2 in window mdae.1"
 		hidden_effect = {
 			set_variable = { MDAE_mode = 0 }
 		}
@@ -23,6 +27,7 @@ country_event = {
 
 	option = {
 		name = MDAE_ev_war_3
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 3 in window mdae.1"
 	}
 }
 
@@ -33,12 +38,16 @@ country_event = {
 	picture = GFX_military_exercise
 	is_triggered_only = yes
 
+	immediate = { log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: window mdae.2" }
+
 	option = {
 		name = MDAE_ev_plan_1
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 1 in window mdae.2"
 	}
 
 	option = {
 		name = MDAE_ev_plan_2
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 2 in window mdae.2"
 		hidden_effect = {
 			add_to_variable = { MDAE_war_year = 1 }
 			set_variable = { MDAE_mode = MDAE_war_old }
@@ -54,12 +63,16 @@ country_event = {
 	picture = GFX_military_exercise
 	is_triggered_only = yes
 
+	immediate = { log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: window mdae.3" }
+
 	option = {
 		name = MDAE_ev_peace_1
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 1 in window mdae.3"
 	}
 
 	option = {
 		name = MDAE_ev_peace_2
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 2 in window mdae.3"
 		hidden_effect = {
 			set_variable = { MDAE_mode = MDAE_war_old }
 		}
@@ -73,8 +86,11 @@ country_event = {
 	picture = GFX_military_exercise
 	is_triggered_only = yes
 
+	immediate = { log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: window mdae.4" }
+
 	option = {
 		name = MDAE_ev_foe_1
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 1 in window mdae.4"
 		hidden_effect = {
 			MDAE_get_ready = yes
 		}
@@ -82,5 +98,6 @@ country_event = {
 
 	option = {
 		name = MDAE_ev_foe_2
+		log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: answer 2 in window mdae.4"
 	}
 }

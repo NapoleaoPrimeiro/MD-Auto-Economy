@@ -2,7 +2,7 @@
 
 A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any country: construction, taxes, budgets, laws, debt, the economic cycle, power and protests.
 
-**Version 1.3**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
+**Version 1.4**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
 
 > Not tested in the real game yet. It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts. Try it in a new game or on a copy of your save first.
 
@@ -12,7 +12,7 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 2. Delete the old `MD_Auto_Economy` folder and `MD_Auto_Economy.mod` if you have them.
 3. Copy **both** `MD_Auto_Economy.mod` and the folder `MD_Auto_Economy` into `Documents\Paradox Interactive\Hearts of Iron IV\mod`.
 4. In the launcher, add "Auto Economy for Millennium Dawn" to your Millennium Dawn playset, placed **below** Millennium Dawn.
-5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself. A game from 1.2 keeps its goal, an older one starts with the goal "balanced".
+5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself. A game from 1.2 or 1.3 keeps its goal, an older one starts with the goal "balanced".
 
 ## Choose a goal
 
@@ -78,7 +78,7 @@ Some countries start with a national problem that locks their economic cycle or 
 
 **Say how long you will play.** When you turn the mod on, four buttons in the decision list ask how many years you plan to play: about 5 to 7, about 10, about 15, or 20 and more. The mod builds factories first and switches to offices, farms and other buildings that raise the GDP itself when the end comes near. In tests with an earlier draft the right answer made the economy about 10% bigger in games of 5 to 7 years and about 6% bigger after 10 years. If you don't answer, the mod plans for 25 years. You can change the year at any time with "Plan until" in the settings (plus 5 or minus 5 years per click). When the year is reached, the question comes back, and the plan goes on for 10 more years until you answer.
 
-"Show settings" in the panel: the goal, the year of a war you plan, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals and the foreign policy law.
+"Show settings" in the panel: the goal, the year of a war you plan, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals and the foreign policy law. There you can also stop the record of the game.
 
 The texts are in English and Portuguese. Other game languages show the English text.
 
@@ -94,9 +94,30 @@ If you turn the mod off, leased factories stay leased and keep costing money unt
 - In some countries, for example Spain, Turkey and Indonesia, most economic focuses wait behind a political choice or an election. There the panel soon has no focus to name until you choose your political path.
 - In very rich small countries like Luxembourg or Qatar almost everybody already has a job, so new buildings bring little there.
 
+## The record of your games
+
+The mod writes your game into the game's own log: a short line every week, the whole economy of your country once a month, all countries of the world once a year, everything the mod does and every button you press. It only writes, it changes nothing in the country. It also runs while the automation is off.
+
+The game starts that log anew each time you open it, and a mod cannot make folders. So there is a small Windows program that keeps the record:
+
+1. Open `SAVE_LOGS.bat` in `Documents\Paradox Interactive\Hearts of Iron IV\mod\MD_Auto_Economy`, while you play or after playing, but before you start the game again. Windows may ask if you trust the file.
+2. If the game is running, leave the window open. It saves every five minutes, and once more when you close the game.
+
+It makes the folder `MD_Auto_Economy_Logs` next to the game's folder `logs`. Every game you play has its own folder in there, for example `BRA_417`, also when you play it on many days:
+
+- `summary.txt`: year by year, the changes of the goal, the problems, and what the mod did most.
+- `economy.csv`, `weeks.csv` and `world.csv`: the numbers of every month, every week, and of all countries. They open in Excel.
+- `actions.txt`: everything the mod did, and your national focuses, decisions and events.
+- `errors_001.txt`: error messages of the game about this mod, if there are any.
+- `SEND_THIS.zip`: all of it in one file.
+
+The folder `whole_logs` keeps the complete logs of the game, packed. You can delete it when you need the space.
+
+The program reads `game.log` and `error.log`, writes only into that folder and sends nothing anywhere. You can read it: it is the text file `save_logs.ps1`. It was tested with simulated logs, not with the real game yet.
+
 ## If something is wrong
 
-Send these two files from `Documents\Paradox Interactive\Hearts of Iron IV\logs`: `error.log` and `game.log`. Search for "AUTO ECONOMY" in `game.log` to see everything the mod did.
+Send `SEND_THIS.zip` of that game. Without Windows, send `error.log` and `game.log` from `Documents\Paradox Interactive\Hearts of Iron IV\logs`.
 
 ## How it is made
 

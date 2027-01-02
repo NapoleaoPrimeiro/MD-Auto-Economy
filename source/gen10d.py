@@ -2,7 +2,7 @@
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10c import *
 from gen10f import *
-import gen10g,gen10i,vers
+import gen10g,gen10i,gen10l,vers
 # Millennium Dawn's own tax and budget automation would work against the mod, so it is paused while the mod runs
 OFF=['automation_population_tax','automation_corporate_tax','automation_budget_bureaucracy','automation_budget_crime_fighting','automation_budget_education_budget','automation_budget_health_budget','automation_budget_social_budget','automation_budget_military_spending']
 OLDSET=['automation_population_tax','automation_corporate_tax','automation_budget_bureaucracy','automation_budget_crime_fighting','automation_budget_health_budget','automation_budget_social_budget']
@@ -10,7 +10,7 @@ START='''
 MDAE_enable:
     set_country_flag = MDAE_enabled
     # internal number that only goes up, so that running games with an older build are recognised
-    v.version := 140
+    v.version := '''+('150' if P['rec'] else '140')+'''
     if !hasvar(automation_pp_reserve):
         automation_pp_reserve := 0
     v.saved_reinvest := int_reinvest_mode
@@ -75,7 +75,9 @@ MDAE_enable:
     v.start_gdp := gdp_total
     v.start_debt := debt
     v.start_year := g.year
-    v.gdp_last := gdp_total
+'''+('' if not P['rec'] else '''    if !flag(MDAE_no_record):
+        MDAE_record_game!
+''')+'''    v.gdp_last := gdp_total
     v.growth := 0
 '''+('' if not P['cgrow'] else '''    v.trend := 0
     v.quarter := 0
@@ -142,7 +144,7 @@ MDAE_upgrade:
     if v.mode == 1:
         v.mode := 0
 ''' if P['dual'] else '')+'''    MDAE_enable!
-    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.3"
+    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.4"
 '''
 SATS='''# Satellites: navigation satellites make every construction faster, communication satellites give more Political Power.
 # Millennium Dawn can build and launch them by itself, but only after a click, and its own plans can get stuck.
@@ -961,6 +963,9 @@ MDAE_war_signs:
     if MDAE_version < 140:
         v.version := 140
 '''+('' if not P['wary'] else '''        v.war_year := 0
+''')+('' if not P['rec'] else '''    # 1.4 only added the record of the game
+    if MDAE_version < 150:
+        v.version := 150
 ''')+'''    v.week += 1
 '''+('    MDAE_watch!\n' if P['crs'] else '' if not P['ask'] and not P['fleew'] and not P['endw'] else '''    # weeks since Millennium Dawn announced the financial collapse, which comes after 51
     if mission(bankruptcy_incoming_collapse):
@@ -1137,14 +1142,14 @@ MDAE_can_loan = {
     return t+vers.triggers(gen10g.renamed(),gen10i.renamed())
 import re as _re
 FOREIGN=_re.sub(r'§(\w+)§',lambda m:str(P[m[1]]) if m[1] in P else m[0],FOREIGN)
-HEAD='''# Auto Economy for Millennium Dawn, version 1.3
+HEAD='''# Auto Economy for Millennium Dawn, version 1.4
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.
 '''
 PARTS=[START,WEEK,READ,TREASURY,REACTOR,POLICY,TRY_BIG]+([TRY_UN] if P['un'] else [])+[TRY_CALM,TRY_LAWS,TRY_LAW2,TRY_TAX]+([TRY_END] if P['endn'] else [])+[TRY_CASH,TRY_CURRENCY,TRY_SLOT,BUY,LEASE]+([PROJECT] if P['proj'] else [])+[FUEL,BUILD,PREP,SCAN,ORDER,TRACK,MONTH,EXTRAS]+FPARTS+[gen10g.research(),gen10i.part()]
 def effects():
-    return HEAD+'\n'+'\n'.join(build(p).strip('\n')+'\n' for p in PARTS)+FOREIGN
+    return HEAD+'\n'+'\n'.join(build(p).strip('\n')+'\n' for p in PARTS)+FOREIGN+(gen10l.effects('1.4') if P['rec'] else '')
 def write(d):
     import os
     for s in('scripted_effects','scripted_triggers'):os.makedirs(d+'/common/'+s,exist_ok=True)

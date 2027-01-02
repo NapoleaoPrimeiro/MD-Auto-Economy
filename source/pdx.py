@@ -576,12 +576,14 @@ class Lang:
         @reg(ef,'log')
         def _(o,v,c):
             txt=v if isinstance(v,str) else ''
-            if 'AUTO ECONOMY' not in txt and 'MDREC' not in txt:return None
+            if 'AUTO ECONOMY' not in txt and 'MDREC' not in txt and 'MDAEREC' not in txt:return None
             t=re.sub(r'^.*?\]: ','',txt)
             parts=re.split(r'(\[[^\]]*\])',t);out=[]
             for p in parts:
                 m=re.match(r'\[\?([^|\]]+)(?:\|([^\]]*))?\]',p)
-                if m:out.append(L.val(m[1],c))
+                if m and txt.startswith('MDAEREC'):   # written like the game does it, with the number of decimals that is asked for
+                    g,n=L.val(m[1],c),int(m[2] or 2);out.append(lambda f,g=g,n=n:f'{float(g(f) or 0):.{n}f}')
+                elif m:out.append(L.val(m[1],c))
                 elif p.startswith('['):
                     n=p[1:-1].split('.')[0];out.append(L.scopeof(n) if n in('THIS','ROOT','PREV') else (lambda f:''))
                 else:out.append(p)
@@ -760,10 +762,10 @@ class Lang:
             return lambda f:e(f) if L.rng.random()*100<ch(f) else None
         def rnd(temp):
             def z(o,v,c):
-                d={a:zz for a,_,zz in v};n=d['var'];lo=L.val(d.get('min','0'),c);hi=L.val(d.get('max','1'),c);integer=d.get('integer')=='yes'
+                d={a:zz for a,_,zz in v};n=d['var'];lo=L.val(d.get('min','0'),c);hi=L.val(d.get('max','1'),c);integer=d.get('integer')=='yes';own=random.Random() if n=='MDAE_game' else None   # the number of the game is not part of the luck
                 w=None if temp else L.setter(n,c)
                 def h(f):
-                    a,b=lo(f),hi(f);x=float(int(a+L.rng.random()*(b-a))) if integer else round(a+L.rng.random()*(b-a),5)
+                    R=own or L.rng;a,b=lo(f),hi(f);x=float(int(a+R.random()*(b-a))) if integer else round(a+R.random()*(b-a),5)
                     if temp:L.tmp[n]=x
                     else:w(f,x,lambda p,q:q)
                 return h

@@ -74,6 +74,6 @@ for s in O:[s.flags.pop(k) for k in list(s.flags) if 'MDAE_warned' in k]
 WG.add(A);mode(2);T('goal army from the start: no window, but in the panel',(signs(),foe() is A),([],True));mode(1);T('then growth: now the window',signs(),['mdae.4'])
 m.v['MDAE_war_year']=2030.0;answer('mdae.4',1);T('a plan for 2030 comes forward',(V('war_year'),week(),V('mode')),(2004,[],2));m.v['MDAE_war_year']=0.0;m.flags.pop('MDAE_war_ready',None);WG.clear()
 print('a game that began with 1.2');m.v['MDAE_version']=130.0;m.v.pop('MDAE_war_year',None);mode(1);e=V('end_year');T('the button is there without the variable',shown(),['MDAE_war_set'])
-W.tmp.clear();W.reason='mod';W.run('MDAE_weekly',m);T('goal kept, new number, no war',(V('mode'),V('version'),V('war_year')),(1,140,0))
+W.tmp.clear();W.reason='mod';W.run('MDAE_weekly',m);T('goal kept, new number, no war',(V('mode'),V('version')>=140,V('war_year')),(1,True,0))
 m.v['MDAE_war_year']=2015.0;W.tmp.clear();W.run('MDAE_disable',m);W.tmp.clear();W.run('MDAE_enable',m);T('off and on again: the planned war stays',V('war_year'),2015)
 print('unknown names',dict(W.unk),dict(W.unkT));print(len(R),'tests, wrong:',R.count(False));sys.exit(R.count(False)>0)

@@ -14,6 +14,14 @@ on_actions = {
 	}
 	on_weekly = {
 		effect = {
+			# the record runs for every human player, also while the automation is off
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { has_country_flag = MDAE_no_record }
+				}
+				MDAE_record_week = yes
+			}
 			if = {
 				limit = {
 					is_ai = no
@@ -31,6 +39,14 @@ on_actions = {
 	}
 	on_monthly = {
 		effect = {
+			# the record runs for every human player, also while the automation is off
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { has_country_flag = MDAE_no_record }
+				}
+				MDAE_record_month = yes
+			}
 			if = {
 				limit = {
 					is_ai = no

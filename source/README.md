@@ -30,6 +30,7 @@ git -C md worktree add ../md203 d8398dbf1ee12bea46ab07259643fe9dcac04cc3
 | `gen10h.py`, `focsafe.py` | the advice for national focuses, and which ones it must never name |
 | `gen10i.py` | the advice for weapon sales |
 | `gen10k.py` | the green marks in event windows |
+| `gen10l.py`, `logtool/` | the record of the game, and the Windows program that keeps it in a folder |
 | `vers.py` | names that differ between Millennium Dawn 2.0.3 and 2.1 |
 | `readme.py`, `readme13.md` | the readme of the mod and of this page |
 | `data/foclist.json`, `data/foclist21.json` | the best order of national focuses for every focus tree, found with `race.py` |
@@ -56,6 +57,9 @@ Construction, trade, fuel and time are imitations of the game's rules, and there
 | `python3 unrestwhy.py NEW GER 1 10` | where the protests in one country come from |
 | `python3 refused.py NEW GER,BRA 1 10` | moves that Millennium Dawn refused, and weeks in which the mod was stuck |
 | `python3 census.py data/c.json NEW GER,BRA 1 7 root=md` | how often the mod did what; compare it with a run without `root=md` to find moves that no longer work in the newer version |
+| `python3 readlog.py SEND_THIS.zip sim build=GROWTH` | reads the record of a real game, lets the simulator play the same country with the same goal, and shows where the two differ |
+| `python3 recall.py NEW md203 12 4` | every country with and without the record: it must change nothing |
+| `python3 logtest.py` | 23 difficult logs for the Windows program. Needs PowerShell in the folder `pwsh` |
 | `python3 check10.py build/NEW` | every name must exist in Millennium Dawn, both in `md203` and in `md` |
 | `python3 scopelint.py build/NEW/MD_Auto_Economy` | variables and flags that are read but never written |
 | `python3 pricechk.py build/NEW/MD_Auto_Economy 6 60` | every law the mod buys in 60 countries: what it paid and what Millennium Dawn asks (add `md` for the newer version) |

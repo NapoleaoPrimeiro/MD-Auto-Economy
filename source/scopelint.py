@@ -10,7 +10,7 @@ t=[x for q in FS for x in parse(open(q,encoding='utf-8-sig').read())]
 TR={k for q in glob.glob(D+'scripted_triggers/*.txt') for k,_,v in parse(open(q,encoding='utf-8-sig').read()) if isinstance(v,list)}   # scripted triggers
 FSET=collections.defaultdict(set);FASK=collections.defaultdict(lambda:collections.defaultdict(set))
 W=collections.defaultdict(set);R=collections.defaultdict(lambda:collections.defaultdict(set))
-SETV={'set_variable','add_to_variable','subtract_from_variable','multiply_variable','divide_variable','clamp_variable','round_variable'}
+SETV={'set_variable','add_to_variable','subtract_from_variable','multiply_variable','divide_variable','clamp_variable','round_variable','set_variable_to_random'}
 def kind(k,cur,prev):
     if k in('every_owned_state','random_owned_state','every_controlled_state','any_owned_state','capital_scope') or re.match(r'var:mdt_(st_|slot|state)',k):return 'state'
     if k in('ROOT',):return 'country'
@@ -32,6 +32,10 @@ def walk(L,s,eff):
         if k=='set_temp_variable':
             for q in v:
                 if len(q)==3 and str(q[0]).startswith('MDAE_'):W[q[0]]|={'country','state','other'}
+        if k=='set_variable_to_random' and isinstance(v,list):
+            for q in v:
+                if q[0]=='var':W[q[2]].add(s)
+            continue
         if k in SETV:
             for q in v:
                 if len(q)!=3:print('ODD',k,v);continue

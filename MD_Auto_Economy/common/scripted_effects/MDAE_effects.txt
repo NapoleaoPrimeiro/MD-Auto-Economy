@@ -1,4 +1,4 @@
-# Auto Economy for Millennium Dawn, version 1.3
+# Auto Economy for Millennium Dawn, version 1.4
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.
@@ -6,7 +6,7 @@
 MDAE_enable = {
 	set_country_flag = MDAE_enabled
 	# internal number that only goes up, so that running games with an older build are recognised
-	set_variable = { MDAE_version = 140 }
+	set_variable = { MDAE_version = 150 }
 	if = {
 		limit = { NOT = { has_variable = automation_pp_reserve } }
 		set_variable = { automation_pp_reserve = 0 }
@@ -91,6 +91,10 @@ MDAE_enable = {
 	set_variable = { MDAE_start_gdp = gdp_total }
 	set_variable = { MDAE_start_debt = debt }
 	set_variable = { MDAE_start_year = global.year }
+	if = {
+		limit = { NOT = { has_country_flag = MDAE_no_record } }
+		MDAE_record_game = yes
+	}
 	set_variable = { MDAE_gdp_last = gdp_total }
 	set_variable = { MDAE_growth = 0 }
 	set_variable = { MDAE_trend = 0 }
@@ -298,7 +302,7 @@ MDAE_upgrade = {
 		set_variable = { MDAE_mode = 0 }
 	}
 	MDAE_enable = yes
-	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.3"
+	log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.4"
 }
 
 # The player named the year of a war. Inflation needs years to come down and weapon factories need years to be built,
@@ -443,6 +447,11 @@ MDAE_weekly = {
 		limit = { check_variable = { MDAE_version < 140 } }
 		set_variable = { MDAE_version = 140 }
 		set_variable = { MDAE_war_year = 0 }
+	}
+	# 1.4 only added the record of the game
+	if = {
+		limit = { check_variable = { MDAE_version < 150 } }
+		set_variable = { MDAE_version = 150 }
 	}
 	add_to_variable = { MDAE_week = 1 }
 	MDAE_watch = yes
@@ -17898,4 +17907,448 @@ MDAE_default = {
 	}
 	add_political_power = -25
 	ingame_update_setup = yes
+}
+
+# The record of the game: numbers for the file logs/game.log. It reads and writes, and changes nothing in the country.
+# Every game gets a number, so that the days you play the same save end up in the same folder
+MDAE_record_game = {
+	if = {
+		limit = { NOT = { check_variable = { MDAE_game > 0 } } }
+		set_variable_to_random = { var = MDAE_game min = 100 max = 999 integer = yes }
+	}
+	log = "MDAEREC;G;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];version=1.4;start=[?MDAE_start_year|0];startgdp=[?MDAE_start_gdp|3];name=[THIS.GetName]"
+}
+
+MDAE_record_week = {
+	if = {
+		limit = { NOT = { check_variable = { MDAE_game > 0 } } }
+		MDAE_record_game = yes
+	}
+	set_temp_variable = { mdr_gdp = gdp_total }
+	set_temp_variable = { mdr_tre = treasury }
+	set_temp_variable = { mdr_rate = treasury_rate }
+	set_temp_variable = { mdr_debt = debt }
+	set_temp_variable = { mdr_int = interest_rate }
+	set_temp_variable = { mdr_infl = inflation_rate_var }
+	set_temp_variable = { mdr_pp = political_power }
+	set_temp_variable = { mdr_stab = stability }
+	set_temp_variable = { mdr_avail = num_of_available_civilian_factories }
+	set_temp_variable = { mdr_fuel = fuel_ratio }
+	set_temp_variable = { mdr_open = MDAE_open }
+	set_temp_variable = { mdr_free = MDAE_free }
+	set_temp_variable = { mdr_goal = MDAE_goal }
+	set_temp_variable = { mdr_danger = MDAE_tight }
+	set_temp_variable = { mdr_mode = MDAE_mode }
+	set_temp_variable = { mdr_state = 0 }
+	if = {
+		limit = { has_war = yes }
+		add_to_temp_variable = { mdr_state = 1 }
+	}
+	if = {
+		limit = { is_subject = yes }
+		add_to_temp_variable = { mdr_state = 2 }
+	}
+	if = {
+		limit = { has_capitulated = yes }
+		add_to_temp_variable = { mdr_state = 4 }
+	}
+	if = {
+		limit = { has_active_mission = bankruptcy_incoming_collapse }
+		add_to_temp_variable = { mdr_state = 8 }
+	}
+	if = {
+		limit = { has_active_mission = debt_default_main_mission }
+		add_to_temp_variable = { mdr_state = 16 }
+	}
+	if = {
+		limit = { has_active_mission = cheap_loan_from_the_imf_mission }
+		add_to_temp_variable = { mdr_state = 32 }
+	}
+	if = {
+		limit = { has_active_mission = MD_incoming_protest_movement }
+		add_to_temp_variable = { mdr_state = 64 }
+	}
+	if = {
+		limit = { has_active_mission = MD_incoming_revolt }
+		add_to_temp_variable = { mdr_state = 128 }
+	}
+	if = {
+		limit = { has_civil_war = yes }
+		add_to_temp_variable = { mdr_state = 256 }
+	}
+	log = "MDAEREC;W;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];gdp=[?mdr_gdp|3];tre=[?mdr_tre|3];rate=[?mdr_rate|3];debt=[?mdr_debt|3];int=[?mdr_int|3];infl=[?mdr_infl|3];pp=[?mdr_pp|3];stab=[?mdr_stab|3];avail=[?mdr_avail|3];fuel=[?mdr_fuel|3];open=[?mdr_open|3];free=[?mdr_free|3];goal=[?mdr_goal|3];danger=[?mdr_danger|3];mode=[?mdr_mode|3];state=[?mdr_state|3]"
+}
+
+MDAE_record_month = {
+	MDAE_record_game = yes
+	set_temp_variable = { mdr_gdp = gdp_total }
+	set_temp_variable = { mdr_pc = gdp_per_capita }
+	set_temp_variable = { mdr_pop = population_total_m }
+	set_temp_variable = { mdr_prod = overall_productivity }
+	set_temp_variable = { mdr_debt = debt }
+	set_temp_variable = { mdr_tre = treasury }
+	set_temp_variable = { mdr_rate = treasury_rate }
+	set_temp_variable = { mdr_inc = potential_income }
+	set_temp_variable = { mdr_exp = potential_expense }
+	set_temp_variable = { mdr_int = interest_rate }
+	set_temp_variable = { mdr_infl = inflation_rate_var }
+	set_temp_variable = { mdr_curr = currency_strength }
+	log = "MDAEREC;M1;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];gdp=[?mdr_gdp|3];pc=[?mdr_pc|3];pop=[?mdr_pop|3];prod=[?mdr_prod|3];debt=[?mdr_debt|3];tre=[?mdr_tre|3];rate=[?mdr_rate|3];inc=[?mdr_inc|3];exp=[?mdr_exp|3];int=[?mdr_int|3];infl=[?mdr_infl|3];curr=[?mdr_curr|3]"
+	set_temp_variable = { mdr_pt = population_tax_rate }
+	set_temp_variable = { mdr_ct = corporate_tax_rate }
+	set_temp_variable = { mdr_ptax = population_tax }
+	set_temp_variable = { mdr_ctax = corporate_tax }
+	set_temp_variable = { mdr_inv = int_investments }
+	set_temp_variable = { mdr_invr = int_investments_rate }
+	set_temp_variable = { mdr_debtr = debt_rate }
+	set_temp_variable = { mdr_army = defence_breakdown_land }
+	set_temp_variable = { mdr_navy = defence_breakdown_navy }
+	set_temp_variable = { mdr_air = defence_breakdown_airforce }
+	set_temp_variable = { mdr_cgp = actual_consumer_goods_percent_display }
+	set_temp_variable = { mdr_cb = cb_policy_rate }
+	log = "MDAEREC;M2;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];pt=[?mdr_pt|3];ct=[?mdr_ct|3];ptax=[?mdr_ptax|3];ctax=[?mdr_ctax|3];inv=[?mdr_inv|3];invr=[?mdr_invr|3];debtr=[?mdr_debtr|3];army=[?mdr_army|3];navy=[?mdr_navy|3];air=[?mdr_air|3];cgp=[?mdr_cgp|3];cb=[?mdr_cb|3]"
+	set_temp_variable = { mdr_civ = industrial_complex_total }
+	set_temp_variable = { mdr_mil = military_factory_total }
+	set_temp_variable = { mdr_dock = naval_factory_total }
+	set_temp_variable = { mdr_off = office_park_total }
+	set_temp_variable = { mdr_agr = agriculture_district_total }
+	set_temp_variable = { mdr_chip = microchip_plant_total }
+	set_temp_variable = { mdr_comp = composite_plant_total }
+	set_temp_variable = { mdr_ref = synthetic_refinery_total }
+	set_temp_variable = { mdr_net = internet_station_total }
+	set_temp_variable = { mdr_efos = fossil_pp_energy_generation }
+	set_temp_variable = { mdr_enuc = nuclear_energy_generation }
+	set_temp_variable = { mdr_ehyd = hydroelectric_energy_generation }
+	log = "MDAEREC;M3;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];civ=[?mdr_civ|3];mil=[?mdr_mil|3];dock=[?mdr_dock|3];off=[?mdr_off|3];agr=[?mdr_agr|3];chip=[?mdr_chip|3];comp=[?mdr_comp|3];ref=[?mdr_ref|3];net=[?mdr_net|3];efos=[?mdr_efos|3];enuc=[?mdr_enuc|3];ehyd=[?mdr_ehyd|3]"
+	set_temp_variable = { mdr_civn = num_of_civilian_factories }
+	set_temp_variable = { mdr_avail = num_of_available_civilian_factories }
+	set_temp_variable = { mdr_miln = num_of_military_factories }
+	set_temp_variable = { mdr_dockn = num_of_naval_factories }
+	set_temp_variable = { mdr_free = MDAE_free }
+	set_temp_variable = { mdr_open = MDAE_open }
+	set_temp_variable = { mdr_leased = MDAE_leased }
+	set_temp_variable = { mdr_esum = energy_sum }
+	set_temp_variable = { mdr_euse = energy_consumption }
+	set_temp_variable = { mdr_ebal = energy_balance }
+	set_temp_variable = { mdr_oil = resource@oil }
+	set_temp_variable = { mdr_fuel = fuel_ratio }
+	log = "MDAEREC;M4;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];civn=[?mdr_civn|3];avail=[?mdr_avail|3];miln=[?mdr_miln|3];dockn=[?mdr_dockn|3];free=[?mdr_free|3];open=[?mdr_open|3];leased=[?mdr_leased|3];esum=[?mdr_esum|3];euse=[?mdr_euse|3];ebal=[?mdr_ebal|3];oil=[?mdr_oil|3];fuel=[?mdr_fuel|3]"
+	set_temp_variable = { mdr_stab = stability }
+	set_temp_variable = { mdr_ws = has_war_support }
+	set_temp_variable = { mdr_pp = political_power }
+	set_temp_variable = { mdr_ppd = political_power_daily }
+	set_temp_variable = { mdr_un = total_unemployed_percentage_display }
+	set_temp_variable = { mdr_work = average_worker_fulfillment }
+	set_temp_variable = { mdr_spd = modifier@production_speed_buildings_factor }
+	set_temp_variable = { mdr_cg = modifier@consumer_goods_factor }
+	set_temp_variable = { mdr_grow = modifier@productivity_growth_modifier }
+	set_temp_variable = { mdr_dom = domestic_influence_amount }
+	set_temp_variable = { mdr_armies = num_armies }
+	set_temp_variable = { mdr_slots = amount_research_slots }
+	log = "MDAEREC;M5;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];stab=[?mdr_stab|3];ws=[?mdr_ws|3];pp=[?mdr_pp|3];ppd=[?mdr_ppd|3];un=[?mdr_un|3];work=[?mdr_work|3];spd=[?mdr_spd|3];cg=[?mdr_cg|3];grow=[?mdr_grow|3];dom=[?mdr_dom|3];armies=[?mdr_armies|3];slots=[?mdr_slots|3]"
+	set_temp_variable = { mdr_cyc = -1 }
+	if = {
+		limit = { has_idea = depression }
+		set_temp_variable = { mdr_cyc = 0 }
+	}
+	if = {
+		limit = { has_idea = recession }
+		set_temp_variable = { mdr_cyc = 1 }
+	}
+	if = {
+		limit = { has_idea = stagnation }
+		set_temp_variable = { mdr_cyc = 2 }
+	}
+	if = {
+		limit = { has_idea = stable_growth }
+		set_temp_variable = { mdr_cyc = 3 }
+	}
+	if = {
+		limit = { has_idea = fast_growth }
+		set_temp_variable = { mdr_cyc = 4 }
+	}
+	if = {
+		limit = { has_idea = economic_boom }
+		set_temp_variable = { mdr_cyc = 5 }
+	}
+	set_temp_variable = { mdr_cor = 0 }
+	if = {
+		limit = { has_idea = corruption_level_01 }
+		set_temp_variable = { mdr_cor = 1 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_02 }
+		set_temp_variable = { mdr_cor = 2 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_03 }
+		set_temp_variable = { mdr_cor = 3 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_04 }
+		set_temp_variable = { mdr_cor = 4 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_05 }
+		set_temp_variable = { mdr_cor = 5 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_06 }
+		set_temp_variable = { mdr_cor = 6 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_07 }
+		set_temp_variable = { mdr_cor = 7 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_08 }
+		set_temp_variable = { mdr_cor = 8 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_09 }
+		set_temp_variable = { mdr_cor = 9 }
+	}
+	if = {
+		limit = { has_idea = corruption_level_10 }
+		set_temp_variable = { mdr_cor = 10 }
+	}
+	set_temp_variable = { mdr_trade = 0 }
+	if = {
+		limit = { has_idea = md_closed_economy }
+		set_temp_variable = { mdr_trade = 1 }
+	}
+	if = {
+		limit = { has_idea = consumption_economy }
+		set_temp_variable = { mdr_trade = 2 }
+	}
+	if = {
+		limit = { has_idea = semi_consumption_economy }
+		set_temp_variable = { mdr_trade = 3 }
+	}
+	if = {
+		limit = { has_idea = mixed_economy }
+		set_temp_variable = { mdr_trade = 4 }
+	}
+	if = {
+		limit = { has_idea = export_economy }
+		set_temp_variable = { mdr_trade = 5 }
+	}
+	if = {
+		limit = { has_idea = globalized_trade_economy }
+		set_temp_variable = { mdr_trade = 6 }
+	}
+	set_temp_variable = { mdr_law = 0 }
+	if = {
+		limit = { has_idea = comprehensive_regulations }
+		set_temp_variable = { mdr_law = 1 }
+	}
+	if = {
+		limit = { has_idea = strong_regulations }
+		set_temp_variable = { mdr_law = 2 }
+	}
+	if = {
+		limit = { has_idea = standard_regulations }
+		set_temp_variable = { mdr_law = 3 }
+	}
+	if = {
+		limit = { has_idea = light_regulations }
+		set_temp_variable = { mdr_law = 4 }
+	}
+	if = {
+		limit = { has_idea = minimal_regulations }
+		set_temp_variable = { mdr_law = 5 }
+	}
+	set_temp_variable = { mdr_mine = 0 }
+	if = {
+		limit = { has_idea = full_environmental_protections }
+		set_temp_variable = { mdr_mine = 1 }
+	}
+	if = {
+		limit = { has_idea = partial_environmental_protections }
+		set_temp_variable = { mdr_mine = 2 }
+	}
+	if = {
+		limit = { has_idea = balanced_protections }
+		set_temp_variable = { mdr_mine = 3 }
+	}
+	if = {
+		limit = { has_idea = economic_motivated_mining }
+		set_temp_variable = { mdr_mine = 4 }
+	}
+	if = {
+		limit = { has_idea = strip_mining }
+		set_temp_variable = { mdr_mine = 5 }
+	}
+	set_temp_variable = { mdr_care = 0 }
+	if = {
+		limit = { has_idea = fully_nationalized_healthcare }
+		set_temp_variable = { mdr_care = 1 }
+	}
+	if = {
+		limit = { has_idea = partially_nationalized_healthcare }
+		set_temp_variable = { mdr_care = 2 }
+	}
+	if = {
+		limit = { has_idea = partially_privatized_healthcare }
+		set_temp_variable = { mdr_care = 3 }
+	}
+	if = {
+		limit = { has_idea = fully_privatized_healthcare }
+		set_temp_variable = { mdr_care = 4 }
+	}
+	set_temp_variable = { mdr_bur = bureau_law }
+	set_temp_variable = { mdr_pol = police_law }
+	set_temp_variable = { mdr_edu = education_law }
+	set_temp_variable = { mdr_hea = health_law }
+	set_temp_variable = { mdr_soc = social_law }
+	set_temp_variable = { mdr_milb = military_law }
+	log = "MDAEREC;M6;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];cyc=[?mdr_cyc|3];cor=[?mdr_cor|3];trade=[?mdr_trade|3];law=[?mdr_law|3];mine=[?mdr_mine|3];care=[?mdr_care|3];bur=[?mdr_bur|3];pol=[?mdr_pol|3];edu=[?mdr_edu|3];hea=[?mdr_hea|3];soc=[?mdr_soc|3];milb=[?mdr_milb|3]"
+	set_temp_variable = { mdr_ver = MDAE_version }
+	set_temp_variable = { mdr_mode = MDAE_mode }
+	set_temp_variable = { mdr_on = 0 }
+	if = {
+		limit = { has_country_flag = MDAE_enabled }
+		add_to_temp_variable = { mdr_on = 1 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_build }
+		add_to_temp_variable = { mdr_on = 2 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_taxes }
+		add_to_temp_variable = { mdr_on = 4 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_laws }
+		add_to_temp_variable = { mdr_on = 8 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_tricks }
+		add_to_temp_variable = { mdr_on = 16 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_trade }
+		add_to_temp_variable = { mdr_on = 32 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_foreign }
+		add_to_temp_variable = { mdr_on = 64 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_no_peace }
+		add_to_temp_variable = { mdr_on = 128 }
+	}
+	if = {
+		limit = { has_country_flag = MDAE_war_ready }
+		add_to_temp_variable = { mdr_on = 256 }
+	}
+	set_temp_variable = { mdr_state = 0 }
+	if = {
+		limit = { has_war = yes }
+		add_to_temp_variable = { mdr_state = 1 }
+	}
+	if = {
+		limit = { is_subject = yes }
+		add_to_temp_variable = { mdr_state = 2 }
+	}
+	if = {
+		limit = { has_capitulated = yes }
+		add_to_temp_variable = { mdr_state = 4 }
+	}
+	if = {
+		limit = { has_active_mission = bankruptcy_incoming_collapse }
+		add_to_temp_variable = { mdr_state = 8 }
+	}
+	if = {
+		limit = { has_active_mission = debt_default_main_mission }
+		add_to_temp_variable = { mdr_state = 16 }
+	}
+	if = {
+		limit = { has_active_mission = cheap_loan_from_the_imf_mission }
+		add_to_temp_variable = { mdr_state = 32 }
+	}
+	if = {
+		limit = { has_active_mission = MD_incoming_protest_movement }
+		add_to_temp_variable = { mdr_state = 64 }
+	}
+	if = {
+		limit = { has_active_mission = MD_incoming_revolt }
+		add_to_temp_variable = { mdr_state = 128 }
+	}
+	if = {
+		limit = { has_civil_war = yes }
+		add_to_temp_variable = { mdr_state = 256 }
+	}
+	set_temp_variable = { mdr_goal = MDAE_goal }
+	set_temp_variable = { mdr_cost = MDAE_goal_cost }
+	set_temp_variable = { mdr_trend = MDAE_trend }
+	set_temp_variable = { mdr_danger = MDAE_tight }
+	set_temp_variable = { mdr_end = MDAE_end_year }
+	set_temp_variable = { mdr_war = MDAE_war_year }
+	set_temp_variable = { mdr_keep = MDAE_keep_pp }
+	set_temp_variable = { mdr_threat = global.threat }
+	log = "MDAEREC;M7;[?MDAE_game|0];[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];ver=[?mdr_ver|3];mode=[?mdr_mode|3];on=[?mdr_on|3];state=[?mdr_state|3];goal=[?mdr_goal|3];cost=[?mdr_cost|3];trend=[?mdr_trend|3];danger=[?mdr_danger|3];end=[?mdr_end|3];war=[?mdr_war|3];keep=[?mdr_keep|3];threat=[?mdr_threat|3]"
+	# all countries once a year, written by one player only
+	if = {
+		limit = { NOT = { check_variable = { global.MDAE_world_year = global.year } } }
+		set_variable = { global.MDAE_world_year = global.year }
+		every_country = { MDAE_record_country = yes }
+	}
+}
+
+MDAE_record_country = {
+	set_temp_variable = { mdr_gdp = gdp_total }
+	set_temp_variable = { mdr_pc = gdp_per_capita }
+	set_temp_variable = { mdr_prod = overall_productivity }
+	set_temp_variable = { mdr_debt = debt }
+	set_temp_variable = { mdr_int = interest_rate }
+	set_temp_variable = { mdr_civ = num_of_civilian_factories }
+	set_temp_variable = { mdr_mil = num_of_military_factories }
+	set_temp_variable = { mdr_off = office_park_total }
+	set_temp_variable = { mdr_stab = stability }
+	set_temp_variable = { mdr_pt = population_tax_rate }
+	set_temp_variable = { mdr_ct = corporate_tax_rate }
+	set_temp_variable = { mdr_state = 0 }
+	if = {
+		limit = { has_war = yes }
+		add_to_temp_variable = { mdr_state = 1 }
+	}
+	if = {
+		limit = { is_subject = yes }
+		add_to_temp_variable = { mdr_state = 2 }
+	}
+	if = {
+		limit = { has_capitulated = yes }
+		add_to_temp_variable = { mdr_state = 4 }
+	}
+	if = {
+		limit = { has_active_mission = bankruptcy_incoming_collapse }
+		add_to_temp_variable = { mdr_state = 8 }
+	}
+	if = {
+		limit = { has_active_mission = debt_default_main_mission }
+		add_to_temp_variable = { mdr_state = 16 }
+	}
+	if = {
+		limit = { has_active_mission = cheap_loan_from_the_imf_mission }
+		add_to_temp_variable = { mdr_state = 32 }
+	}
+	if = {
+		limit = { has_active_mission = MD_incoming_protest_movement }
+		add_to_temp_variable = { mdr_state = 64 }
+	}
+	if = {
+		limit = { has_active_mission = MD_incoming_revolt }
+		add_to_temp_variable = { mdr_state = 128 }
+	}
+	if = {
+		limit = { has_civil_war = yes }
+		add_to_temp_variable = { mdr_state = 256 }
+	}
+	set_temp_variable = { mdr_ai = 0 }
+	if = {
+		limit = { is_ai = yes }
+		set_temp_variable = { mdr_ai = 1 }
+	}
+	log = "MDAEREC;C;0;[THIS.GetTag];[?global.year|0];[?global.month|0];[?MDAE_week|0];gdp=[?mdr_gdp|3];pc=[?mdr_pc|3];prod=[?mdr_prod|3];debt=[?mdr_debt|3];int=[?mdr_int|3];civ=[?mdr_civ|3];mil=[?mdr_mil|3];off=[?mdr_off|3];stab=[?mdr_stab|3];pt=[?mdr_pt|3];ct=[?mdr_ct|3];state=[?mdr_state|3];ai=[?mdr_ai|3]"
 }

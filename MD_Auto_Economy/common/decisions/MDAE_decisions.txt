@@ -5,6 +5,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { NOT = { has_country_flag = MDAE_enabled } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button turn_on_civ"
 			custom_effect_tooltip = MDAE_turn_on_tt
 			hidden_effect = {
 				set_variable = { MDAE_mode = 1 }
@@ -20,6 +21,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { NOT = { has_country_flag = MDAE_enabled } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button turn_on_auto"
 			custom_effect_tooltip = MDAE_turn_on_tt
 			hidden_effect = {
 				set_variable = { MDAE_mode = 0 }
@@ -35,6 +37,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { NOT = { has_country_flag = MDAE_enabled } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button turn_on_mil"
 			custom_effect_tooltip = MDAE_turn_on_tt
 			hidden_effect = {
 				set_variable = { MDAE_mode = 2 }
@@ -50,6 +53,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled NOT = { has_country_flag = MDAE_plan_set } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button plan_1"
 			hidden_effect = {
 				set_variable = { MDAE_end_year = global.year }
 				add_to_variable = { MDAE_end_year = 7 }
@@ -65,6 +69,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled NOT = { has_country_flag = MDAE_plan_set } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button plan_2"
 			hidden_effect = {
 				set_variable = { MDAE_end_year = global.year }
 				add_to_variable = { MDAE_end_year = 10 }
@@ -80,6 +85,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled NOT = { has_country_flag = MDAE_plan_set } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button plan_3"
 			hidden_effect = {
 				set_variable = { MDAE_end_year = global.year }
 				add_to_variable = { MDAE_end_year = 15 }
@@ -95,6 +101,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled NOT = { has_country_flag = MDAE_plan_set } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button plan_4"
 			hidden_effect = {
 				set_variable = { MDAE_end_year = global.year }
 				add_to_variable = { MDAE_end_year = 25 }
@@ -110,6 +117,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled NOT = { has_country_flag = MDAE_settings } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button settings_show"
 			set_country_flag = MDAE_settings
 		}
 		ai_will_do = { factor = 0 }
@@ -121,6 +129,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button settings_hide"
 			clr_country_flag = MDAE_settings
 		}
 		ai_will_do = { factor = 0 }
@@ -132,6 +141,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_variable = MDAE_focus NOT = { check_variable = { MDAE_focus = 0 } } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button focus_other"
 			hidden_effect = { MDAE_focus_skip = yes }
 		}
 		ai_will_do = { factor = 0 }
@@ -143,6 +153,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { check_variable = { MDAE_mode = 1 } } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button mode_civ"
 			set_variable = { MDAE_mode = 1 }
 		}
 		ai_will_do = { factor = 0 }
@@ -154,6 +165,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { check_variable = { MDAE_mode = 0 } } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button mode_auto"
 			set_variable = { MDAE_mode = 0 }
 		}
 		ai_will_do = { factor = 0 }
@@ -165,6 +177,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { check_variable = { MDAE_mode = 2 } } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button mode_mil"
 			set_variable = { MDAE_mode = 2 }
 		}
 		ai_will_do = { factor = 0 }
@@ -176,6 +189,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year < 1 } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button war_set"
 			hidden_effect = {
 				set_variable = { MDAE_war_year = global.year }
 				add_to_variable = { MDAE_war_year = 10 }
@@ -192,6 +206,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year > 0 } }
 		available = { check_variable = { MDAE_war_year < 2100 } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button war_later"
 			add_to_variable = { MDAE_war_year = 1 }
 		}
 		ai_will_do = { factor = 0 }
@@ -204,6 +219,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year > 0 } }
 		available = { check_variable = { MDAE_war_year > global.year } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button war_sooner"
 			add_to_variable = { MDAE_war_year = -1 }
 		}
 		ai_will_do = { factor = 0 }
@@ -215,6 +231,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year > 0 } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button war_none"
 			hidden_effect = {
 				if = {
 					limit = { has_country_flag = MDAE_war_ready check_variable = { MDAE_mode = 2 } }
@@ -234,6 +251,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
 		available = { check_variable = { MDAE_end_year < 2100 } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button year_up"
 			add_to_variable = { MDAE_end_year = 5 } set_country_flag = MDAE_plan_set
 		}
 		ai_will_do = { factor = 0 }
@@ -246,6 +264,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
 		available = { check_variable = { MDAE_end_year > MDAE_year_floor } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button year_down"
 			add_to_variable = { MDAE_end_year = -5 } set_country_flag = MDAE_plan_set
 		}
 		ai_will_do = { factor = 0 }
@@ -258,6 +277,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
 		available = { check_variable = { MDAE_keep_pp < 1000 } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button pp_up"
 			add_to_variable = { MDAE_keep_pp = 50 }
 		}
 		ai_will_do = { factor = 0 }
@@ -270,6 +290,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
 		available = { check_variable = { MDAE_keep_pp > 0 } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button pp_down"
 			add_to_variable = { MDAE_keep_pp = -50 }
 		}
 		ai_will_do = { factor = 0 }
@@ -281,6 +302,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_build } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button build_stop"
 			set_country_flag = MDAE_no_build
 		}
 		ai_will_do = { factor = 0 }
@@ -292,6 +314,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_build }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button build_go"
 			clr_country_flag = MDAE_no_build
 		}
 		ai_will_do = { factor = 0 }
@@ -303,6 +326,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_taxes } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button taxes_stop"
 			set_country_flag = MDAE_no_taxes
 		}
 		ai_will_do = { factor = 0 }
@@ -314,6 +338,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_taxes }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button taxes_go"
 			clr_country_flag = MDAE_no_taxes
 		}
 		ai_will_do = { factor = 0 }
@@ -325,6 +350,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_laws } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button laws_stop"
 			set_country_flag = MDAE_no_laws
 		}
 		ai_will_do = { factor = 0 }
@@ -336,6 +362,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_laws }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button laws_go"
 			clr_country_flag = MDAE_no_laws
 		}
 		ai_will_do = { factor = 0 }
@@ -347,6 +374,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_tricks } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button tricks_stop"
 			set_country_flag = MDAE_no_tricks
 		}
 		ai_will_do = { factor = 0 }
@@ -358,6 +386,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_tricks }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button tricks_go"
 			clr_country_flag = MDAE_no_tricks
 		}
 		ai_will_do = { factor = 0 }
@@ -369,6 +398,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_trade } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button trade_stop"
 			set_country_flag = MDAE_no_trade hidden_effect = { MDAE_end_fuel_order = yes }
 		}
 		ai_will_do = { factor = 0 }
@@ -380,6 +410,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_trade }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button trade_go"
 			clr_country_flag = MDAE_no_trade
 		}
 		ai_will_do = { factor = 0 }
@@ -391,6 +422,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_foreign } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button foreign_stop"
 			set_country_flag = MDAE_no_foreign
 		}
 		ai_will_do = { factor = 0 }
@@ -402,6 +434,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_foreign }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button foreign_go"
 			clr_country_flag = MDAE_no_foreign
 		}
 		ai_will_do = { factor = 0 }
@@ -413,6 +446,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_peace } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button peace_stop"
 			set_country_flag = MDAE_no_peace
 		}
 		ai_will_do = { factor = 0 }
@@ -424,7 +458,32 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_peace }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button peace_go"
 			clr_country_flag = MDAE_no_peace
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_record_stop = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_record } }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button record_stop"
+			set_country_flag = MDAE_no_record
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_record_go = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_record }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button record_go"
+			clr_country_flag = MDAE_no_record
 		}
 		ai_will_do = { factor = 0 }
 	}
@@ -436,6 +495,7 @@ MDAE_category = {
 		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings }
 		available = { OR = { check_variable = { MDAE_open > 0 } check_variable = { MDAE_open_power > 0 } } }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button forget_orders"
 			set_variable = { MDAE_forget = 1 }
 		}
 		ai_will_do = { factor = 0 }
@@ -447,6 +507,7 @@ MDAE_category = {
 		fire_only_once = no
 		visible = { has_country_flag = MDAE_enabled }
 		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button turn_off"
 			custom_effect_tooltip = MDAE_turn_off_tt
 			hidden_effect = { MDAE_disable = yes }
 		}

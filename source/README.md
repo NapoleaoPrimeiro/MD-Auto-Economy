@@ -24,7 +24,7 @@ git -C md worktree add ../md203 d8398dbf1ee12bea46ab07259643fe9dcac04cc3
 | `gen10b.py` | carrying out a move, leasing, treasury, fuel, reactor fuel |
 | `gen10c.py` | the builder and keeping count of the orders |
 | `gen10d.py` | switching on and off, updates, the weekly plan, foreign deals |
-| `gen10e.py` | buttons, panel, texts |
+| `gen10e.py` | buttons, panel, windows, texts |
 | `gen10f.py` | moves with the internal factions, workers |
 | `gen10g.py`, `resw.py` | the advice for research and special projects |
 | `gen10h.py`, `focsafe.py` | the advice for national focuses, and which ones it must never name |
@@ -60,6 +60,8 @@ Construction, trade, fuel and time are imitations of the game's rules, and there
 | `python3 scopelint.py build/NEW/MD_Auto_Economy` | variables and flags that are read but never written |
 | `python3 pricechk.py build/NEW/MD_Auto_Economy 6 60` | every law the mod buys in 60 countries: what it paid and what Millennium Dawn asks (add `md` for the newer version) |
 | `python3 smoke.py NEW 30 4` | the mod in every country for 30 weeks: crashes, unknown commands, impossible numbers |
+| `python3 wartest.py NEW` | the planned war: presses every button and chooses every answer of the windows, with the year and the war set by hand |
+| `python3 warlead.py result.jsonl 16 POL,BRA 1,2 1 0,4,6,8`, `python3 wlana.py result.jsonl` | how many years before a war the goal should change: fastest growth for 0, 4, 6 and 8 years, then army |
 | `python3 stress.py off result.txt 2` | with the mod in `build/full`: switching off gives the old settings back (also `up`, `pause`, `long`, `all`) |
 | `python3 latechk.py build/NEW/MD_Auto_Economy 10 GER,POL,EST` | what happens if the game refreshes its numbers only the next day |
 | `python3 race.py data/r.jsonl NEW 15 1,2 3,1 LISTS` | which order of national focuses is best, in rounds; `flist.py` looks for new orders |

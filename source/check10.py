@@ -20,7 +20,7 @@ def words(root):
 MD={'2.0.3':words(S+'md203'),'dev':words(S+'md')}
 print('Millennium Dawn words',{k:(len(a),len(b)) for k,(a,b) in MD.items()})
 own='';T={}
-for p in glob.glob(M+'common/**/*.txt',recursive=True):
+for p in glob.glob(M+'common/**/*.txt',recursive=True)+glob.glob(M+'events/*.txt'):
     raw=open(p,encoding='utf-8').read();s=re.sub(r'"[^"\n]*"','""',raw);s=re.sub(r'#.*','',s);own+=s+'\n';d=0
     for i,l in enumerate(s.split('\n'),1):
         d+=l.count('{')-l.count('}')
@@ -33,7 +33,7 @@ DEFS={k for k,_,v in T['MDAE_effects.txt']+T['MDAE_triggers.txt']+T.get('MDAE_fo
 dup=[k for k in DEFS if len(re.findall(r'^'+k+r' = \{',own,re.M))>1]
 if dup:E('defined twice',dup)
 # input: part of a collection; on_daily: on_actions of the game; nuclear_facility: the level of a building, asked in a state
-STRUCT=set('''N Y T [T] input on_daily nuclear_facility limit if else else_if effect value add subtract multiply divide max min mod var flag days clamp round NOT OR AND compare array index name text trigger localization_key allowed icon priority visible available cost fire_only_once complete_effect ai_will_do factor modifier on_weekly on_monthly on_actions defined_text building size level type instant_build include_locked target ROOT PREV THIS FROM no yes hidden_effect custom_effect_tooltip tooltip while_loop_effect break end start always count_triggers less_than greater_than equals idea amount exporter resource mission'''.split())
+STRUCT=set('''ratio add_namespace country_event id title desc picture option is_triggered_only name hidden_effect N Y T [T] input on_daily nuclear_facility limit if else else_if effect value add subtract multiply divide max min mod var flag days clamp round NOT OR AND compare array index name text trigger localization_key allowed icon priority visible available cost fire_only_once complete_effect ai_will_do factor modifier on_weekly on_monthly on_actions defined_text building size level type instant_build include_locked target ROOT PREV THIS FROM no yes hidden_effect custom_effect_tooltip tooltip while_loop_effect break end start always count_triggers less_than greater_than equals idea amount exporter resource mission'''.split())
 ARR={'THIS.energy_load_sharing_nations','ROOT.energy_load_sharing_nations','energy_load_sharing_nations','global.printing_money_nations'}
 GUARDED={'corporate_tax_transition_check','population_tax_transition_check'} # only inside a meta_effect that runs when treasury_rate_with_interest exists
 SETV={'set_variable','set_temp_variable','add_to_variable','subtract_from_variable','multiply_variable','divide_variable','add_to_temp_variable','subtract_from_temp_variable','multiply_temp_variable','divide_temp_variable','clamp_variable','clamp_temp_variable','round_variable','round_temp_variable','check_variable','modulo_temp_variable','has_equipment','has_game_rule','focus_progress','swap_ideas','add_to_array','remove_from_array','is_in_array'}
@@ -100,7 +100,7 @@ SL={k for x in T['MDAE_scripted_localisation.txt'] for a,_,z in x[2] if a=='name
 W3,D3=MD['2.0.3']
 setvars=set(re.findall(r'(?:set_variable|add_to_variable) = \{ (MDAE_\w+)',own))
 for lang,K in KEYS.items():
-    need={z for z in re.findall(r'localization_key = ([\w.\-]+)|custom_effect_tooltip = ([\w.\-]+)',own) for z in z if z}
+    need=set(re.findall(r'(?:title|desc|name) = (MDAE_ev_\w+)',own))|{z for z in re.findall(r'localization_key = ([\w.\-]+)|custom_effect_tooltip = ([\w.\-]+)',own) for z in z if z}
     for z in need:
         if z not in K and z not in LOC:E('missing text',lang,z)
     for n,ic in re.findall(r'^\t(MDAE_\w+) = \{\n\t\ticon',open(M+'common/decisions/MDAE_decisions.txt').read(),re.M) and [(n,'') for n in re.findall(r'^\t(MDAE_\w+) = \{',open(M+'common/decisions/MDAE_decisions.txt').read(),re.M)]:
@@ -117,6 +117,12 @@ if KEYS['english'].keys()!=KEYS['braz_por'].keys():E('languages differ')
 for k in KEYS['english']:
     a=sorted(re.findall(r'\[[^\]]+\]',KEYS['english'][k]));b=sorted(re.findall(r'\[[^\]]+\]',KEYS['braz_por'][k]))
     if a!=b:E('different fields',k,set(a)^set(b))
-gfx=set(re.findall(r'icon = (GFX_\w+)',own));miss=[g for g in gfx if g not in W3 and g.replace('GFX_','') not in W3]
+gfx=set(re.findall(r'(?:icon|picture) = (GFX_\w+)',own));miss=[g for g in gfx if g not in W3 and g.replace('GFX_','') not in W3]
 if miss:E('icons',miss)
+# windows: every one that is opened exists, every one that exists is opened, and Millennium Dawn does not use the name
+EVT=T.get('MDAE_events.txt',[]);ids={z for k,_,v in EVT if k=='country_event' for a,_,z in v if a=='id'};fired=set(re.findall(r'country_event = (mdae\.\d+)',own))
+if ids!=fired:E('windows opened and windows defined differ',ids^fired)
+for v,(W_,_) in MD.items():
+    if 'mdae' in W_:E('the name mdae is used in',v)
+print('windows',sorted(ids))
 print('texts',len(KEYS['english']),'icons',len(gfx));print('PROBLEMS',len(err));sys.exit(bool(err))

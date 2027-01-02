@@ -23,6 +23,30 @@ defined_text = {
 	}
 }
 defined_text = {
+	name = MDAE_GetWar
+	text = {
+		trigger = { check_variable = { MDAE_war_year > 0 } has_country_flag = MDAE_war_ready }
+		localization_key = MDAE_war_near
+	}
+	text = {
+		trigger = { check_variable = { MDAE_war_year > 0 } }
+		localization_key = MDAE_war_far
+	}
+	text = {
+		localization_key = MDAE_empty_war
+	}
+}
+defined_text = {
+	name = MDAE_GetFoe
+	text = {
+		trigger = { check_variable = { MDAE_foe > 0 } }
+		localization_key = MDAE_foe_some
+	}
+	text = {
+		localization_key = MDAE_foe_none
+	}
+}
+defined_text = {
 	name = MDAE_GetAdvice
 	text = {
 		trigger = { check_variable = { MDAE_mode = 1 } has_war = yes OR = { enemies_strength_ratio > 0.5 surrender_progress > 0.1 } }

@@ -3,7 +3,7 @@ import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10d import *
 import gen10h,gen10i,gen10k,vers
 import os,sys
-VER='1.2'
+VER='1.3'
 ON='has_country_flag = MDAE_enabled'
 SET=ON+' has_country_flag = MDAE_settings'
 G='GFX_decision_generic_'
@@ -36,7 +36,7 @@ MODES=[('auto',0,'industry','Mode: Automatic','Only economy in peace and in smal
 ('mil',2,'military','Mode: Military','Every second new building is a military factory. GDP grows more slowly.','Modo: Militar','Uma em cada duas novas construções é uma fábrica militar. O PIB cresce mais devagar.')]
 if P['dual']:
     # the goal changes the whole way of running the country, so it is asked at the start, with its price
-    MODES=[('civ',1,'factory','Goal: fastest growth','The biggest economy. It lives on debt and very high inflation, so after about two years military factories and dockyards make almost nothing. Good for long years of peace, and also the best start for a war that is ten or more years away: change the goal to army about six years before it. A financial collapse can happen on the way: then another party may come to power and your subjects go free.','Objetivo: crescimento máximo','A maior economia. Vive de dívida e de inflação muito alta, por isso depois de uns dois anos as fábricas militares e os estaleiros quase param. Serve para muitos anos de paz e também é o melhor começo para uma guerra daqui a dez anos ou mais: mude o objetivo para exército uns seis anos antes dela. No caminho pode haver um colapso financeiro: aí outro partido pode chegar ao poder e os seus países subordinados ficam livres.'),
+    MODES=[('civ',1,'factory','Goal: fastest growth','The biggest economy. It lives on debt and very high inflation, so after about two years military factories and dockyards make almost nothing. Good for long years of peace, and also the best start for a war that is ten or more years away: '+('name the year of the war in the settings, and the mod changes the goal to army in time.' if P['wary'] else 'change the goal to army about six years before it.')+' A financial collapse can happen on the way: then another party may come to power and your subjects go free.','Objetivo: crescimento máximo','A maior economia. Vive de dívida e de inflação muito alta, por isso depois de uns dois anos as fábricas militares e os estaleiros quase param. Serve para muitos anos de paz e também é o melhor começo para uma guerra daqui a dez anos ou mais: '+('diga o ano da guerra nas configurações, e o mod troca o objetivo para exército a tempo.' if P['wary'] else 'mude o objetivo para exército uns seis anos antes dela.')+' No caminho pode haver um colapso financeiro: aí outro partido pode chegar ao poder e os seus países subordinados ficam livres.'),
     ('auto',0,'industry','Goal: balanced','Good growth with little debt and low inflation, and military factories work normally. In a serious war (enemies with at least half your strength, or you are losing land) every second new building is a military factory.','Objetivo: equilíbrio','Bom crescimento com pouca dívida e inflação baixa, e as fábricas militares funcionam normalmente. Numa guerra séria (inimigos com pelo menos metade da sua força, ou você perdendo território) uma em cada duas novas construções é uma fábrica militar.'),
     ('mil',2,'military','Goal: army','For a war in the next ten years: every second new building is a military factory, with little debt and low inflation. After years of fastest growth it first brings inflation down, and builds military factories as soon as they can work again.','Objetivo: exército','Para uma guerra nos próximos dez anos: uma em cada duas novas construções é uma fábrica militar, com pouca dívida e inflação baixa. Depois de anos de crescimento máximo, primeiro baixa a inflação e constrói fábricas militares assim que elas puderem voltar a produzir.')]
 if P['dual']:
@@ -51,6 +51,18 @@ for j,(n,en,pt) in enumerate(((P['plan5'],'I will play about 5 to 7 years','Vou 
     D.insert(_i+j,(f'MDAE_plan_{j+1}','industry',ON+' '+no('MDAE_plan_set'),f'hidden_effect = {{\n\t\t\t\tset_variable = {{ MDAE_end_year = global.year }}\n\t\t\t\tadd_to_variable = {{ MDAE_end_year = {n} }}\n\t\t\t\tset_country_flag = MDAE_plan_set\n\t\t\t}}','',en,PLAN_EN,pt,PLAN_PT))
 for k,n,ic,*t in MODES:
     dec('MDAE_mode_'+k,ic,SET+f' NOT = {{ {var(f"MDAE_mode = {n}")} }}',f'set_variable = {{ MDAE_mode = {n} }}','',*t)
+if P['wary']:
+    _N={6:('six','seis')}[P['wary']]
+    _EN=f'Military factories need years to be built, and high inflation needs years to come down. So the mod changes the goal to army {_N[0]} years before the war, and a window tells you.'
+    _PT=f'Fábricas militares levam anos para ficar prontas, e a inflação alta leva anos para baixar. Por isso o mod troca o objetivo para exército {_N[1]} anos antes da guerra, e uma janela avisa você.'
+    dec('MDAE_war_set','military',SET+' '+var('MDAE_war_year < 1'),'hidden_effect = {\n\t\t\t\tset_variable = { MDAE_war_year = global.year }\n\t\t\t\tadd_to_variable = { MDAE_war_year = 10 }\n\t\t\t\tclr_country_flag = MDAE_war_ready\n\t\t\t}','',
+     'I am planning a war','Starts with a war in ten years. Then set the right year with the buttons that appear. '+_EN,'Estou planejando uma guerra','Começa com uma guerra daqui a dez anos. Depois acerte o ano com os botões que aparecem. '+_PT)
+    dec('MDAE_war_later','military',SET+' '+var('MDAE_war_year > 0'),'add_to_variable = { MDAE_war_year = 1 }',var('MDAE_war_year < 2100'),
+     'Plan the war for one year later',_EN,'Planejar a guerra para um ano depois',_PT)
+    dec('MDAE_war_sooner','military',SET+' '+var('MDAE_war_year > 0'),'add_to_variable = { MDAE_war_year = -1 }',var('MDAE_war_year > global.year'),
+     'Plan the war for one year earlier',_EN,'Planejar a guerra para um ano antes',_PT)
+    dec('MDAE_war_none','military',SET+' '+var('MDAE_war_year > 0'),'hidden_effect = {\n\t\t\t\tif = {\n\t\t\t\t\tlimit = { has_country_flag = MDAE_war_ready '+var('MDAE_mode = 2')+' }\n\t\t\t\t\tset_variable = { MDAE_mode = MDAE_war_old }\n\t\t\t\t}\n\t\t\t\tclr_country_flag = MDAE_war_ready\n\t\t\t\tset_variable = { MDAE_war_year = 0 }\n\t\t\t}','',
+     'No war planned any more','If the mod had already changed the goal to army for this war, your old goal comes back.','Não planejo mais nenhuma guerra','Se o mod já tinha trocado o objetivo para exército por causa dessa guerra, seu objetivo antigo volta.')
 dec('MDAE_year_up','industry',SET,'add_to_variable = { MDAE_end_year = 5 } set_country_flag = MDAE_plan_set',var('MDAE_end_year < 2100'),
  'Plan 5 years longer','Set this to the year you expect to stop playing. A later year means more civilian factories first.','Planejar 5 anos a mais','Escolha o ano em que você pretende parar de jogar. Um ano mais distante significa mais fábricas civis primeiro.')
 dec('MDAE_year_down','industry',SET,'add_to_variable = { MDAE_end_year = -5 } set_country_flag = MDAE_plan_set',var('MDAE_end_year > MDAE_year_floor'),
@@ -214,6 +226,8 @@ TECHS=[(3,var('MDAE_tech4 > 0')),(2,var('MDAE_tech3 > 0')),(1,var('MDAE_tech2 > 
 def sloc():
     s=defined('MDAE_GetStatus',[(no('MDAE_enabled'),'MDAE_status_off'),(None,'MDAE_status_on')])
     s+=defined('MDAE_GetMode',[(var('MDAE_mode = 1'),'MDAE_mode_name_civ'),(var('MDAE_mode = 2'),'MDAE_mode_name_mil'),(None,'MDAE_mode_name_auto')])
+    if P['wary']:s+=defined('MDAE_GetWar',[(var('MDAE_war_year > 0')+' has_country_flag = MDAE_war_ready','MDAE_war_near'),(var('MDAE_war_year > 0'),'MDAE_war_far'),(None,'MDAE_empty_war')])
+    if P['wsign']:s+=defined('MDAE_GetFoe',[(var('MDAE_foe > 0'),'MDAE_foe_some'),(None,'MDAE_foe_none')])
     s+=defined('MDAE_GetAdvice',[(c,'MDAE_advice_'+(k or 'none')) for k,c in ADVICE])
     s+=defined('MDAE_GetGrowth',[(var('MDAE_year_growth = 0'),'MDAE_growth_wait'),(var('MDAE_year_growth < 0'),'MDAE_growth_bad'),(None,'MDAE_growth_good')])
     s+=defined('MDAE_GetSaving',[(var('MDAE_goal = 0'),'MDAE_saving_none'),(None,'MDAE_saving')])
@@ -336,6 +350,44 @@ for n,ic,vis,eff,av,en,end,pt,ptd in D:
     EN[n]=en;EN[n+'_desc']=end;PT[n]=pt;PT[n+'_desc']=ptd
 for T,k in((MOVES,'MDAE_m_'),(BNAMES,'MDAE_b_')):
     for i,(a,b) in T.items():EN[f'{k}{i}']=a;PT[f'{k}{i}']=b
+if P['wary']:
+    # windows: name, picture, title and text, answers with their effects
+    _w=('six','seis')
+    EN['MDAE_status_on']=EN['MDAE_status_on'].replace('[MDAE_GetPaused]','[MDAE_GetWar][MDAE_GetPaused]',1);PT['MDAE_status_on']=PT['MDAE_status_on'].replace('[MDAE_GetPaused]','[MDAE_GetWar][MDAE_GetPaused]',1)
+    EN.update({'MDAE_empty_war':'','MDAE_war_far':f'\\nWar planned for §Y[?MDAE_war_year|0]§!: the goal changes to army {_w[0]} years before it','MDAE_war_near':'\\nWar planned for §Y[?MDAE_war_year|0]§!: the goal is army until it is over'})
+    PT.update({'MDAE_empty_war':'','MDAE_war_far':f'\\nGuerra planejada para §Y[?MDAE_war_year|0]§!: o objetivo muda para exército {_w[1]} anos antes','MDAE_war_near':'\\nGuerra planejada para §Y[?MDAE_war_year|0]§!: o objetivo é exército até ela acabar'})
+    READY='MDAE_get_ready = yes' if P['wsign'] else 'set_variable = { MDAE_mode = 2 }'
+    SETM=lambda n:f'set_variable = {{ MDAE_mode = {n} }}'
+    EVENTS=[('mdae.1','GFX_military_exercise','MDAE_ev_war',
+      ('Auto Economy: a serious war','Your enemies have at least half your strength, or you are losing land. Your goal is §Yfastest growth§!, and with it the high inflation leaves military factories almost standing still.\\n\\nWith the goal §Yarmy§! the mod brings inflation down by up to 40 points a year and builds military factories as soon as they can work again. That takes years, so buy weapons from other countries meanwhile.'),
+      ('Economia Automática: uma guerra séria','Seus inimigos têm pelo menos metade da sua força, ou você está perdendo território. Seu objetivo é §Ycrescimento máximo§!, e com ele a inflação alta deixa as fábricas militares quase paradas.\\n\\nCom o objetivo §Yexército§! o mod baixa a inflação em até 40 pontos por ano e constrói fábricas militares assim que elas puderem voltar a produzir. Isso leva anos, então compre armas de outros países enquanto isso.'),
+      [('Change the goal to army','Trocar o objetivo para exército',READY),('Change the goal to balanced','Trocar o objetivo para equilíbrio',SETM(0)),('Keep growing, I can handle this war','Continuar crescendo, eu dou conta dessa guerra','')]),
+     ('mdae.2','GFX_military_exercise','MDAE_ev_plan',
+      ('Auto Economy: getting ready for your war','You planned a war for §Y[?MDAE_war_year|0]§!. From now on the goal is §Yarmy§!: the mod brings inflation down, so that military factories work at full speed, and every second new building is a military factory.\\n\\nThe economy grows more slowly in these years.'),
+      ('Economia Automática: preparando sua guerra','Você planejou uma guerra para §Y[?MDAE_war_year|0]§!. A partir de agora o objetivo é §Yexército§!: o mod baixa a inflação para as fábricas militares trabalharem a todo vapor, e uma em cada duas novas construções é uma fábrica militar.\\n\\nA economia cresce mais devagar nesses anos.'),
+      [('Good','Certo',''),('The war can wait one more year','A guerra pode esperar mais um ano','add_to_variable = { MDAE_war_year = 1 }\n\t\t\tset_variable = { MDAE_mode = MDAE_war_old }\n\t\t\tclr_country_flag = MDAE_war_ready')]),
+     ('mdae.3','GFX_military_exercise','MDAE_ev_peace',
+      ('Auto Economy: peace again?','The war you got ready for is over or did not come, and your country is at peace. The goal is still §Yarmy§!, and with it the economy grows much more slowly.\\n\\nDo you want the goal from before the war back? If the war can still come, plan it again in the settings.'),
+      ('Economia Automática: paz de novo?','A guerra para a qual você se preparou acabou ou não veio, e seu país está em paz. O objetivo ainda é §Yexército§!, e com ele a economia cresce bem mais devagar.\\n\\nQuer de volta o objetivo de antes da guerra? Se a guerra ainda pode vir, planeje ela de novo nas configurações.'),
+      [('Stay with the goal army','Continuar com o objetivo exército',''),('Back to the goal from before','Voltar ao objetivo de antes','set_variable = { MDAE_mode = MDAE_war_old }')])]
+    if P['wsign']:
+        EN.update({'MDAE_foe_none':'','MDAE_foe_some':'\\n§RA war may be coming:§! §Y[?MDAE_foe.GetName]§! is justifying a war against you, or already has a reason for one'})
+        PT.update({'MDAE_foe_none':'','MDAE_foe_some':'\\n§RPode vir uma guerra:§! §Y[?MDAE_foe.GetName]§! está justificando uma guerra contra você ou já tem um motivo'})
+        for _T in(EN,PT):_T['MDAE_status_on']=_T['MDAE_status_on'].replace('[MDAE_GetWar]','[MDAE_GetWar][MDAE_GetFoe]',1)
+        EVENTS.append(('mdae.4','GFX_military_exercise','MDAE_ev_foe',
+         ('Auto Economy: a war may be coming','§Y[?MDAE_foe.GetName]§! is justifying a war against you, or already has a reason for one, and has at least half your strength. The war can come soon, or never.\\n\\nWith the goal §Yarmy§! every second new building is a military factory. New factories take time, and after years of fastest growth it takes years until they work at full speed. So also buy weapons from other countries now, and send divisions to the border.'),
+         ('Economia Automática: pode vir uma guerra','§Y[?MDAE_foe.GetName]§! está justificando uma guerra contra você ou já tem um motivo, e tem pelo menos metade da sua força. A guerra pode vir logo, ou nunca.\\n\\nCom o objetivo §Yexército§! uma em cada duas novas construções é uma fábrica militar. Fábricas novas demoram, e depois de anos de crescimento máximo leva anos até elas trabalharem a todo vapor. Então compre também armas de outros países agora e mande divisões para a fronteira.'),
+         [('Change the goal to army','Trocar o objetivo para exército',READY),('Keep my goal','Manter meu objetivo','')]))
+    for _id,_pic,_k,_e,_p,_o in EVENTS:
+        EN[_k+'_t'],EN[_k+'_d']=_e;PT[_k+'_t'],PT[_k+'_d']=_p
+        for _i,(_a,_b,_x) in enumerate(_o):EN[f'{_k}_{_i+1}']=_a;PT[f'{_k}_{_i+1}']=_b
+def events():
+    s='add_namespace = mdae\n'
+    for i,pic,k,_e,_p,O in EVENTS:
+        s+=f'\ncountry_event = {{\n\tid = {i}\n\ttitle = {k}_t\n\tdesc = {k}_d\n\tpicture = {pic}\n\tis_triggered_only = yes\n'
+        for n,(_a,_b,x) in enumerate(O):s+=f'\n\toption = {{\n\t\tname = {k}_{n+1}\n'+(f'\t\thidden_effect = {{\n\t\t\t{x}\n\t\t}}\n' if x else '')+'\t}\n'
+        s+='}\n'
+    return s
 import readme;README=readme.txt()   # the same text as on the web page (readme13.md)
 DESC=f'''version="{VER}"
 tags={{
@@ -361,6 +413,7 @@ def full(out):
     write(M)
     w(M+'/common/on_actions/MDAE_on_actions.txt',ONACT);w(M+'/common/decisions/MDAE_decisions.txt',decisions());w(M+'/common/decisions/categories/MDAE_categories.txt',CATEGORY)
     w(M+'/common/scripted_localisation/MDAE_scripted_localisation.txt',sloc())
+    if P['wary']:w(M+'/events/MDAE_events.txt',events())
     w(M+'/common/scripted_effects/MDAE_focus_effects.txt',gen10h.script())
     # the other languages of the game show the English text instead of raw code names
     for lang,t in(('english',EN),('braz_por',PT),*((x,EN) for x in LANGS)):

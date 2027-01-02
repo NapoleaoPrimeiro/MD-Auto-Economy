@@ -10,14 +10,17 @@ START='''
 MDAE_enable:
     set_country_flag = MDAE_enabled
     # internal number that only goes up, so that running games with an older build are recognised
-    v.version := 130
+    v.version := 140
     if !hasvar(automation_pp_reserve):
         automation_pp_reserve := 0
     v.saved_reinvest := int_reinvest_mode
     v.saved_rate := int_reinvest_rate
     if !hasvar(MDAE_mode):
         v.mode := §mode0§
-    if !hasvar(MDAE_end_year):
+'''+('' if not P['wary'] else '''    if !hasvar(MDAE_war_year):
+        v.war_year := 0
+''')+('' if not P['wsign'] else '''    v.foe := 0
+''')+'''    if !hasvar(MDAE_end_year):
 '''+('        v.end_year := §endy§\n' if P['endy'] else '        v.end_year := g.year + §yplan§\n')+'''    if !hasvar(MDAE_keep_pp):
         v.keep_pp := 0
     if !hasvar(MDAE_week):
@@ -139,7 +142,7 @@ MDAE_upgrade:
     if v.mode == 1:
         v.mode := 0
 ''' if P['dual'] else '')+'''    MDAE_enable!
-    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.2"
+    log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: upgraded a running game to version 1.3"
 '''
 SATS='''# Satellites: navigation satellites make every construction faster, communication satellites give more Political Power.
 # Millennium Dawn can build and launch them by itself, but only after a click, and its own plans can get stuck.
@@ -879,7 +882,65 @@ MDAE_ger_offices:
                 v.bfv_{d} := t.want
 """ for d in('islamist','rightwing','leftwing'))
 WEEK='''
-MDAE_weekly:
+'''+('' if not P['wary'] else '''# The player named the year of a war. Inflation needs years to come down and weapon factories need years to be built,
+# so the goal changes to army some years before. A window tells it, and there the war can wait one more year
+MDAE_war_plan:
+    if v.war_year > 0:
+        t.x := v.war_year - g.year
+        if t.x < 0 & {has_war = no}:
+            # the year is over and there is peace: the army goal costs a lot of growth, so a window offers the goal from before
+            if flag(MDAE_war_ready) & v.mode == 2:
+                country_event = mdae.3
+            v.war_year := 0
+            clr_country_flag = MDAE_war_ready
+        elif flag(MDAE_war_ready) & t.x > §wary§:
+            # the player moved the war further away: back to the goal from before
+            if v.mode == 2:
+                v.mode := v.war_old
+            clr_country_flag = MDAE_war_ready
+        elif !flag(MDAE_war_ready) & t.x <= §wary§ & t.x >= 0 & v.mode != 2:
+            v.war_old := v.mode
+            v.mode := 2
+            set_country_flag = MDAE_war_ready
+            country_event = mdae.2
+    # a serious war while the goal is fastest growth: military factories hardly work then, so the player is asked once in every war
+    if {has_war = no}:
+        clr_country_flag = MDAE_war_asked
+    elif v.mode == 1 & !flag(MDAE_war_asked) & any({enemies_strength_ratio > 0.5} | {surrender_progress > 0.1}):
+        set_country_flag = MDAE_war_asked
+        country_event = mdae.1
+
+''')+('' if not P['wsign'] else '''# The goal changes to army now. The war counts as planned for next year, so the window that offers the old goal back comes when it is over
+MDAE_get_ready:
+    v.war_old := v.mode
+    v.mode := 2
+    v.war_year := g.year + 1
+    set_country_flag = MDAE_war_ready
+
+# The two signs of a coming war that the game shows: another country justifies a war against us, or already has a reason for one.
+# What the computer players plan stays hidden, and wars that a focus or an event starts give no sign at all
+MDAE_war_signs:
+    t.foe := 0
+    t.foe_big := 0
+    t.foe_new := 0
+    every_other_country where any({is_justifying_wargoal_against = ROOT} | {has_wargoal_against = ROOT}) & !{has_war_with = ROOT}:
+        t.foe := THIS.id
+        if {strength_ratio = { tag = ROOT ratio > 0.5 }}:
+            t.foe_big := THIS.id
+            if !flag(MDAE_warned_@ROOT):
+                t.foe_new := THIS.id
+    if t.foe_big > 0:
+        t.foe := t.foe_big
+    # one window for every dangerous country, and again after two years if it still has its reason
+    if t.foe_new > 0 & v.mode != 2:
+        t.foe := t.foe_new
+        var:mdt_foe:
+            set_country_flag = { flag = MDAE_warned_@ROOT days = 730 value = 1 }
+        v.foe := t.foe
+        country_event = mdae.4
+    v.foe := t.foe
+
+''')+'''MDAE_weekly:
     if any(!hasvar(MDAE_version) | MDAE_version < 100):
         MDAE_upgrade!
     # a game that started with version 1.0 or 1.1 needs nothing else, only the new number
@@ -896,6 +957,10 @@ MDAE_weekly:
         if flag(MDAE_space):
             MDAE_satellites_end!
         clr_country_flag = MDAE_no_sats
+''')+'''    # a game that started with version 1.2 needs only the new number
+    if MDAE_version < 140:
+        v.version := 140
+'''+('' if not P['wary'] else '''        v.war_year := 0
 ''')+'''    v.week += 1
 '''+('    MDAE_watch!\n' if P['crs'] else '' if not P['ask'] and not P['fleew'] and not P['endw'] else '''    # weeks since Millennium Dawn announced the financial collapse, which comes after 51
     if mission(bankruptcy_incoming_collapse):
@@ -908,7 +973,9 @@ MDAE_weekly:
         v.end_year += §yext§
         # ask again how long the game will go on
         clr_country_flag = MDAE_plan_set
-    v.print_inc *= 0.97
+'''+('' if not P['wary'] else '''    MDAE_war_plan!
+''')+('' if not P['wsign'] else '''    MDAE_war_signs!
+''')+'''    v.print_inc *= 0.97
     update_economic_cycle_cost!
     MDAE_count_traded!
     MDAE_treasury!
@@ -1070,7 +1137,7 @@ MDAE_can_loan = {
     return t+vers.triggers(gen10g.renamed(),gen10i.renamed())
 import re as _re
 FOREIGN=_re.sub(r'§(\w+)§',lambda m:str(P[m[1]]) if m[1] in P else m[0],FOREIGN)
-HEAD='''# Auto Economy for Millennium Dawn, version 1.2
+HEAD='''# Auto Economy for Millennium Dawn, version 1.3
 # Every action pays the normal Political Power and money price. Buildings are ordered with
 # instant_build = no, so they go through your construction queue and use your factories.
 # Runs in country scope with ROOT = the same country.

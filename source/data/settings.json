@@ -54,5 +54,7 @@
 "fls": 30,
 "armb": 0.5,
 "fpause": 2,
-"fpaub": 9
+"fpaub": 9,
+"wary": 6,
+"wsign": 1
 }

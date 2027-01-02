@@ -170,6 +170,63 @@ MDAE_category = {
 		ai_will_do = { factor = 0 }
 	}
 
+	MDAE_war_set = {
+		icon = GFX_decision_generic_military
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year < 1 } }
+		complete_effect = {
+			hidden_effect = {
+				set_variable = { MDAE_war_year = global.year }
+				add_to_variable = { MDAE_war_year = 10 }
+				clr_country_flag = MDAE_war_ready
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_war_later = {
+		icon = GFX_decision_generic_military
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year > 0 } }
+		available = { check_variable = { MDAE_war_year < 2100 } }
+		complete_effect = {
+			add_to_variable = { MDAE_war_year = 1 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_war_sooner = {
+		icon = GFX_decision_generic_military
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year > 0 } }
+		available = { check_variable = { MDAE_war_year > global.year } }
+		complete_effect = {
+			add_to_variable = { MDAE_war_year = -1 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_war_none = {
+		icon = GFX_decision_generic_military
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_war_year > 0 } }
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = MDAE_war_ready check_variable = { MDAE_mode = 2 } }
+					set_variable = { MDAE_mode = MDAE_war_old }
+				}
+				clr_country_flag = MDAE_war_ready
+				set_variable = { MDAE_war_year = 0 }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
 	MDAE_year_up = {
 		icon = GFX_decision_generic_industry
 		cost = 0

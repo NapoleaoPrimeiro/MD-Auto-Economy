@@ -9,7 +9,7 @@ import sys,json,time,random,re,collections,traceback,os
 sys.path.insert(0,HERE)
 from multiprocessing import Pool
 SP=HERE
-NEW=SP+'build/full/MD_Auto_Economy';OLD=SP+os.environ.get('OLDB','v06')+'/MD_Auto_Economy'   # OLDB=build/N2 : the released 1.1
+NEW=SP+os.environ.get('NEWB','build/full')+'/MD_Auto_Economy';OLD=SP+os.environ.get('OLDB','v06')+'/MD_Auto_Economy'   # OLDB=build/N2 : the released 1.1
 def prep():
     import run10,world;sys.modules['__main__'].Data=world.Data;return run10
 def drive(R,W,weeks,extra=None,on='MDAE_enabled'):
@@ -24,7 +24,9 @@ def drive(R,W,weeks,extra=None,on='MDAE_enabled'):
 def world(R,tag,mod=NEW,enable=True,root='md203'):
     W=R.World(SP+root,tag);W.AUTOIMPORT=False;W.HANDOIL=False
     R.loadmod(W,mod);W.unk.clear();W.unkT.clear();W.warn.clear()
-    if enable:W.run('MDAE_enable',W.main)
+    if enable:
+        W.run('MDAE_enable',W.main)
+        if os.environ.get('WARY'):W.main.v['MDAE_war_year']=float(os.environ['WARY'])   # a planned war: the goal changes to army six years before
     return W
 BIG=2147483
 def health(W,seen):

@@ -194,8 +194,10 @@ P.update(labor=1,stafp=0.5,stafb=0,popw=1,infd=0.00375)
 # Limits between 30% and 70% are equally good for the GDP; without one 19 of 58 small and middle countries collapse in 10 years instead of 11 to 13 (growth goal), with the balanced goal 20 of 72 instead of 8.
 # wpack: workers also leave an almost empty factory, although that takes many clicks. Below 10 billion GDP this brings about a quarter more after 10 years
 P.update(fmax=0.5,wpack=1,g_fdeb=1)   # g_fdeb: growth goal, no dear focus when the debt would pass this share of the GDP. 18 instead of 32 collapses in 108 games of small countries for 2% less GDP; .75 to 1.25 are equally good
+P.update(docks=0,dockr=0.25,nat=0,natmin=0.01,kid=0,natq=0)   # docks: dockyards with the army goal, nat: special decisions of countries
 P.update(json.load(open(HERE+'data/settings.json')))   # the numbers of the released version
 P.update(json.loads(os.environ.get('MDP','{}')))
+VT='1.5' if P['nat'] or P['docks'] else '1.4';P['VERT']=VT   # version in the texts
 # construction of one factory: thousands of points a year (py), the same times 100 for shares of the GDP (pw), a week with loss (pq), slots two years of building fill (pslot)
 r=lambda x:float(f'{x:.4g}')
 P.update(py=r(P['pts']*.365),pw=r(P['pts']*36.5),pq=r(P['pts']*.007),pslot=r(P['pts']*.025),offer2=P['offer']+4)

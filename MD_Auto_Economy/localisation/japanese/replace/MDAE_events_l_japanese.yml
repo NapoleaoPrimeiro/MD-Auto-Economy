@@ -23,7 +23,7 @@
  internal_factions_events.33.b:0 "Give it to a Farmer![MDAE_GetBestFarm]"
  internal_factions_events.35.b:0 "Refuse the Deal[MDAE_GetBestMini]"
  internal_factions_events.36.b:0 "投資を拒否する[MDAE_GetBestTiny]"
- internal_factions_events.38.b:0 "Allow Limited Counsel.[MDAE_GetBest]"
+ internal_factions_events.38.b:0 "限定的な協議を許可する[MDAE_GetBest]"
  internal_factions_events.4.o3:0 "Provide the smaller companies with state-backed loans[MDAE_GetBest]"
  internal_factions_events.41.c:0 "Deny the Request[MDAE_GetBest]"
  internal_factions_events.42.b:0 "Ignore him, he's out of his mind[MDAE_GetBest]"

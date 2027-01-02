@@ -27327,7 +27327,7 @@ defined_text = {
 defined_text = {
 	name = MDAE_GetPaused
 	text = {
-		trigger = { OR = { has_country_flag = MDAE_no_build has_country_flag = MDAE_no_taxes has_country_flag = MDAE_no_laws has_country_flag = MDAE_no_tricks has_country_flag = MDAE_no_trade has_country_flag = MDAE_no_foreign has_country_flag = MDAE_no_peace } }
+		trigger = { OR = { has_country_flag = MDAE_no_build has_country_flag = MDAE_no_taxes has_country_flag = MDAE_no_laws has_country_flag = MDAE_no_tricks has_country_flag = MDAE_no_trade has_country_flag = MDAE_no_foreign has_country_flag = MDAE_no_peace has_country_flag = MDAE_no_nation has_country_flag = MDAE_no_docks } }
 		localization_key = MDAE_paused
 	}
 	text = {
@@ -27701,6 +27701,1190 @@ defined_text = {
 		localization_key = MDAE_m_139
 	}
 	text = {
+		trigger = { check_variable = { MDAE_last_action = 1001 } }
+		localization_key = ALG_repay_imf_loan
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1002 } }
+		localization_key = ARM_ask_diaspora_invest
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1003 } }
+		localization_key = ARM_build_factory
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1004 } }
+		localization_key = African_Union_join_the_union
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1005 } }
+		localization_key = BOL_explore_oil_reserves_in_pando_el_beni
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1006 } }
+		localization_key = BOL_explore_oil_reserves_in_santa_cruz
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1007 } }
+		localization_key = BOS_diaspora_return_program
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1008 } }
+		localization_key = BOS_eu_anti_corruption_commitments
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1009 } }
+		localization_key = BOS_eu_growth_plan_tranche
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1010 } }
+		localization_key = BOS_eu_market_alignment
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1011 } }
+		localization_key = BOS_host_sarajevo_film_festival
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1012 } }
+		localization_key = BOS_judicial_appointments
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1013 } }
+		localization_key = BOS_public_procurement_reform
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1014 } }
+		localization_key = BRA_decision_bacia_tocantins
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1015 } }
+		localization_key = BRA_decision_reduce_fires
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1016 } }
+		localization_key = BRA_decision_support_private_sector
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1017 } }
+		localization_key = CHI_BRI_promote_resource_concessions
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1018 } }
+		localization_key = CHI_big_fund_iii_allocate_tranche_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1019 } }
+		localization_key = CHI_cxmt_hbm_qualification_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1020 } }
+		localization_key = CHI_deepseek_open_weight_release_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1021 } }
+		localization_key = CHI_deepseek_state_aligned_lab_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1022 } }
+		localization_key = CHI_doubao_recommendation_core_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1023 } }
+		localization_key = CHI_ernie_national_champion_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1024 } }
+		localization_key = CHI_fabless_provincial_subsidy_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1025 } }
+		localization_key = CHI_hainan_zero_tariff_zone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1026 } }
+		localization_key = CHI_invite_bayer_nanjing
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1027 } }
+		localization_key = CHI_kra_transit_corridor
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1028 } }
+		localization_key = CHI_moonshot_long_context_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1029 } }
+		localization_key = CHI_railway_central_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1030 } }
+		localization_key = CHI_railway_east_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1031 } }
+		localization_key = CHI_railway_north_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1032 } }
+		localization_key = CHI_railway_south_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1033 } }
+		localization_key = CHI_railway_west_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1034 } }
+		localization_key = CHI_three_north_shelterbelt
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1035 } }
+		localization_key = CHI_zhipu_academic_pipeline_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1036 } }
+		localization_key = CHI_zhipu_state_procurement_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1037 } }
+		localization_key = CUB_alba_sport
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1038 } }
+		localization_key = CUB_alba_telesur
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1039 } }
+		localization_key = CZE_additional_laboratory_equipment
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1040 } }
+		localization_key = CZE_banks
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1041 } }
+		localization_key = CZE_cez_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1042 } }
+		localization_key = CZE_construction_site
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1043 } }
+		localization_key = CZE_czech_railways
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1044 } }
+		localization_key = CZE_praga_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1045 } }
+		localization_key = CZE_set_up_location
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1046 } }
+		localization_key = CZE_start_with_better_fuel
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1047 } }
+		localization_key = CZE_tatra_trucks_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1048 } }
+		localization_key = CZE_thermonuclear_reactor
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1049 } }
+		localization_key = CZE_vop_cz_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1050 } }
+		localization_key = Child_Soldier_Demobilization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1051 } }
+		localization_key = Confirm_an_End_to_Child_Soldier_Recruitment
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1052 } }
+		localization_key = ENG_drakeland_tungsten_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1053 } }
+		localization_key = ENG_south_crofty_tin_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1054 } }
+		localization_key = EST_bt_new_beginnings
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1055 } }
+		localization_key = Expand_Network_North
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1056 } }
+		localization_key = Expand_Network_North_east
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1057 } }
+		localization_key = Expand_Network_South
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1058 } }
+		localization_key = Expand_Network_West
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1059 } }
+		localization_key = Expand_Network_east
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1060 } }
+		localization_key = GEO_dariali_hydropower_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1061 } }
+		localization_key = GEO_expand_the_khudoni_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1062 } }
+		localization_key = GEO_namakhvani_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1063 } }
+		localization_key = GEO_nenskra_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1064 } }
+		localization_key = GEO_samtskhe_javakheti_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1065 } }
+		localization_key = GEO_shuakhevi_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1066 } }
+		localization_key = GEO_vardnili_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1067 } }
+		localization_key = GRE_aegean_extraction
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1068 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1069 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1070 } }
+		localization_key = GRE_aegean_offshore_industry
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1071 } }
+		localization_key = GRE_aegean_survey
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1072 } }
+		localization_key = GRE_austerity_placate_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1073 } }
+		localization_key = GRE_crete_extraction
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1074 } }
+		localization_key = GRE_crete_offshore_industry
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1075 } }
+		localization_key = GRE_crete_survey
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1076 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1077 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1078 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1079 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1080 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1081 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1082 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1083 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1084 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1085 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1086 } }
+		localization_key = GRN_decision_creating_dedicated_mining_operations
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1087 } }
+		localization_key = GRN_decision_creating_dedicated_mining_operations_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1088 } }
+		localization_key = GRN_decision_extensive_geological_surveying
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1089 } }
+		localization_key = GRN_decision_extensive_geological_surveying_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1090 } }
+		localization_key = GRN_decision_regional_economic_sector_synergy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1091 } }
+		localization_key = GRN_decision_regional_economic_sector_synergy_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1092 } }
+		localization_key = HOL_grey_cda3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1093 } }
+		localization_key = HOL_grey_cda4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1094 } }
+		localization_key = HOL_grey_monarchy3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1095 } }
+		localization_key = HOL_grey_monarchy4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1096 } }
+		localization_key = HOL_grey_pvda3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1097 } }
+		localization_key = HOL_grey_pvda4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1098 } }
+		localization_key = HOL_grey_pvda5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1099 } }
+		localization_key = HOL_ing_group_strategies_expansion_speciality3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1100 } }
+		localization_key = IND_aceh3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1101 } }
+		localization_key = IRQ_al_salam_palace
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1102 } }
+		localization_key = ITA_encourage_gmos_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1103 } }
+		localization_key = JAP_bibi_world_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1104 } }
+		localization_key = JAP_child_care_subsidies
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1105 } }
+		localization_key = JAP_elderly_care_reform
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1106 } }
+		localization_key = JAP_enforce_next_reforms
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1107 } }
+		localization_key = JAP_family_housing_construction
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1108 } }
+		localization_key = JAP_fertility_ivf_program
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1109 } }
+		localization_key = JAP_focus_thermal_power_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1110 } }
+		localization_key = JAP_gx_goto_floating_wind
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1111 } }
+		localization_key = JAP_gx_hokkaido_hvdc
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1112 } }
+		localization_key = JAP_gx_kanto_setsuden
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1113 } }
+		localization_key = JAP_gx_kobe_hydrogen
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1114 } }
+		localization_key = JAP_gx_shikoku_solar_storage
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1115 } }
+		localization_key = JAP_gx_tohoku_geothermal
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1116 } }
+		localization_key = JAP_increase_birth_budget
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1117 } }
+		localization_key = JAP_kansai_medical_special_zone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1118 } }
+		localization_key = JAP_kanto_industrial_recovery_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1119 } }
+		localization_key = JAP_kosaka_tsl_furnace
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1120 } }
+		localization_key = JAP_kyushu_logistics_special_zone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1121 } }
+		localization_key = JAP_neighborhood_associations_system
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1122 } }
+		localization_key = JAP_overcome_the_slump
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1123 } }
+		localization_key = JAP_restart_genkai
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1124 } }
+		localization_key = JAP_restart_ikata
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1125 } }
+		localization_key = JAP_restart_kashiwazaki_kariwa
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1126 } }
+		localization_key = JAP_restart_onagawa
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1127 } }
+		localization_key = JAP_restart_sendai
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1128 } }
+		localization_key = JAP_restart_shimane
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1129 } }
+		localization_key = JAP_restart_takahama_ohi
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1130 } }
+		localization_key = JAP_restart_tomari
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1131 } }
+		localization_key = JAP_restructure_next_tranche
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1132 } }
+		localization_key = JAP_tohoku_industrial_recovery_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1133 } }
+		localization_key = JAP_zaibatsu_empowerment_charter
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1134 } }
+		localization_key = KAZ_migration_central_asia_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1135 } }
+		localization_key = KAZ_migration_central_asia_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1136 } }
+		localization_key = KAZ_migration_central_asia_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1137 } }
+		localization_key = KAZ_migration_central_asia_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1138 } }
+		localization_key = KAZ_migration_central_asia_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1141 } }
+		localization_key = KYR_migration_central_asia_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1142 } }
+		localization_key = KYR_migration_central_asia_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1143 } }
+		localization_key = KYR_migration_central_asia_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1144 } }
+		localization_key = KYR_migration_central_asia_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1145 } }
+		localization_key = KYR_migration_central_asia_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1146 } }
+		localization_key = Large_Scale_Demobilization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1147 } }
+		localization_key = MER_release_development_fund_round
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1148 } }
+		localization_key = MER_unasul_joint_research_exchange_project
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1149 } }
+		localization_key = MER_unasul_supply_chain_strengthening
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1150 } }
+		localization_key = NIG_construct_the_gurara_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1151 } }
+		localization_key = NIG_construct_the_kashimbila_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1152 } }
+		localization_key = NIG_construct_the_mambilla_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1153 } }
+		localization_key = NIG_construct_the_zungeru_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1154 } }
+		localization_key = NIG_environmental_cleanup_program
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1155 } }
+		localization_key = NIG_reintegration_training
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1156 } }
+		localization_key = NKO_accept_money
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1157 } }
+		localization_key = NKO_arms_export_capstone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1158 } }
+		localization_key = NKO_international_assistance
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1159 } }
+		localization_key = NKO_medicine_relief
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1160 } }
+		localization_key = NRY_deep_sea_in_oslo
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1161 } }
+		localization_key = NRY_deep_sea_mining_in_trondelag
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1162 } }
+		localization_key = NRY_mines_in_norde_norge
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1163 } }
+		localization_key = NRY_mines_in_oslo
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1164 } }
+		localization_key = NRY_mines_in_vestlandet
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1165 } }
+		localization_key = PER_liquify_khorasan
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1166 } }
+		localization_key = PER_new_phase_of_economic_plans_reformists
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1167 } }
+		localization_key = PER_redesign_the_gulf
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1168 } }
+		localization_key = PER_rural_development
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1169 } }
+		localization_key = PER_tehran_shiraz_metal
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1170 } }
+		localization_key = POL_establish_first_microchips_production
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1171 } }
+		localization_key = POL_improve_oil_exploitation
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1172 } }
+		localization_key = POL_modernize_office_sectors
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1173 } }
+		localization_key = POL_remove_in_galicia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1174 } }
+		localization_key = POL_remove_in_lodz
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1175 } }
+		localization_key = POL_remove_in_lower_silesia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1176 } }
+		localization_key = POL_remove_in_lubusz
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1177 } }
+		localization_key = POL_remove_in_malopolska
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1178 } }
+		localization_key = POL_remove_in_mazovia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1179 } }
+		localization_key = POL_remove_in_podlasie
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1180 } }
+		localization_key = POL_remove_in_pomerelia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1181 } }
+		localization_key = POL_remove_in_silesia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1182 } }
+		localization_key = POL_remove_in_subcarpathia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1183 } }
+		localization_key = POL_remove_in_warmia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1184 } }
+		localization_key = POL_remove_in_west_pomerelia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1185 } }
+		localization_key = POL_remove_in_wielkopolska
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1186 } }
+		localization_key = POR_expand_the_mua_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1187 } }
+		localization_key = POR_expand_the_neves_corvo_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1188 } }
+		localization_key = POR_expand_the_panasqueira_mines
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1189 } }
+		localization_key = RAJ_samadhan_doctrine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1190 } }
+		localization_key = SAU_oil_increase_output
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1191 } }
+		localization_key = SAU_oil_new_field
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1192 } }
+		localization_key = SIA_anti_corruption_drive
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1193 } }
+		localization_key = SIA_asean_rotating_summit
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1194 } }
+		localization_key = SIA_eec_investment_phase
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1195 } }
+		localization_key = SIA_host_major_international_event
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1196 } }
+		localization_key = SIA_reconstruction_develop
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1197 } }
+		localization_key = SIA_tax_modernization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1198 } }
+		localization_key = SMA_build_final
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1199 } }
+		localization_key = SOV_500_days_fase_four
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1200 } }
+		localization_key = SOV_500_days_fase_one
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1201 } }
+		localization_key = SOV_500_days_fase_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1202 } }
+		localization_key = SOV_economic_buy_polus
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1203 } }
+		localization_key = SOV_economic_efko_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1204 } }
+		localization_key = SOV_economic_evraz_asset
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1205 } }
+		localization_key = SOV_economic_interrao_expand
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1206 } }
+		localization_key = SOV_economic_miratorg_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1207 } }
+		localization_key = SOV_economic_new_airports
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1208 } }
+		localization_key = SOV_economic_rusagro_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1209 } }
+		localization_key = SOV_economic_severstal_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1210 } }
+		localization_key = SOV_economic_yakut_ugol
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1211 } }
+		localization_key = SOV_first_broken_destroy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1212 } }
+		localization_key = SOV_from_center_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1213 } }
+		localization_key = SOV_from_center_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1214 } }
+		localization_key = SOV_from_center_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1215 } }
+		localization_key = SOV_from_center_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1216 } }
+		localization_key = SOV_from_center_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1217 } }
+		localization_key = SOV_from_center_6
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1218 } }
+		localization_key = SOV_from_center_7
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1219 } }
+		localization_key = SOV_from_center_8
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1220 } }
+		localization_key = SOV_mp_end_rentier_state
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1221 } }
+		localization_key = SOV_npp_digital_economy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1222 } }
+		localization_key = SOV_npp_education
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1223 } }
+		localization_key = SOV_npp_healthcare
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1224 } }
+		localization_key = SOV_npp_industry
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1225 } }
+		localization_key = SOV_npp_infrastructure
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1226 } }
+		localization_key = SOV_second_broken_destroy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1227 } }
+		localization_key = SOV_third_broken_destroy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1228 } }
+		localization_key = SPR_expand_the_huelva_copper_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1229 } }
+		localization_key = SPR_expand_the_los_santos_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1230 } }
+		localization_key = SPR_exploit_the_mediterranean_province
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1231 } }
+		localization_key = SWE_economy_review
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1232 } }
+		localization_key = Small_Scale_Demobilization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1233 } }
+		localization_key = Strengthen_Legislation_and_Regulation
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1234 } }
+		localization_key = Subsidize_Reintegration
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1235 } }
+		localization_key = TUR_encourage_communal_farming
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1236 } }
+		localization_key = TUR_incentivise_modern_farming
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1237 } }
+		localization_key = TUR_jobs_and_careers
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1238 } }
+		localization_key = TUR_pass_the_infrastructure_bill
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1239 } }
+		localization_key = TUR_power_infrastructure
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1240 } }
+		localization_key = UKR_add_resource
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1241 } }
+		localization_key = UKR_boost_economy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1242 } }
+		localization_key = USA_anthropic_cautious_research_laboratory_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1243 } }
+		localization_key = USA_anthropic_safety_governed_frontier_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1244 } }
+		localization_key = USA_openai_nonprofit_controlled_pbc_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1245 } }
+		localization_key = USA_openai_safety_governed_laboratory_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1246 } }
+		localization_key = USA_openai_scaled_commercial_platform_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1247 } }
+		localization_key = UZB_migration_central_asia_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1248 } }
+		localization_key = UZB_migration_central_asia_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1249 } }
+		localization_key = UZB_migration_central_asia_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1250 } }
+		localization_key = UZB_migration_central_asia_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1251 } }
+		localization_key = UZB_migration_central_asia_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1252 } }
+		localization_key = VEN_construct_caruachi_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1253 } }
+		localization_key = VEN_construct_the_tocoma_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1254 } }
+		localization_key = VEN_exploit_eastern_anzoategui_venezuelan_oil_reserves
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1255 } }
+		localization_key = VEN_exploit_eastern_bolivar_venezuelan_oil_reserves
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1256 } }
+		localization_key = ast_approach_the_unions
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1257 } }
+		localization_key = ast_manufacturer_subsidies
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1258 } }
+		localization_key = ast_revisit_zoning_laws
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1259 } }
+		localization_key = auslink_in_nt
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1260 } }
+		localization_key = channel_island_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1261 } }
+		localization_key = dedicated_bus_lanes_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1262 } }
+		localization_key = develop_infrastructure_faeroerne
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1263 } }
+		localization_key = develop_infrastructure_kitaa
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1264 } }
+		localization_key = develop_infrastructure_tunu
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1268 } }
+		localization_key = eat_up_doomsday_fund
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1269 } }
+		localization_key = economic_concessions_to_oppositions
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1270 } }
+		localization_key = encourage_international_investments
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1271 } }
+		localization_key = festival_grants_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1272 } }
+		localization_key = foundation_for_regional_renewal_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1273 } }
+		localization_key = free_transport_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1274 } }
+		localization_key = grain_line_upgrades_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1275 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1276 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1277 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1278 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1279 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1280 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1281 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1282 } }
+		localization_key = levy_extra_church_tax
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1283 } }
+		localization_key = lng_megaproject_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1284 } }
+		localization_key = lng_megaproject_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1285 } }
+		localization_key = lng_megaproject_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1286 } }
+		localization_key = lng_megaproject_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1287 } }
+		localization_key = lng_megaproject_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1288 } }
+		localization_key = lng_megaproject_6
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1289 } }
+		localization_key = national_partnership_agreement_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1290 } }
+		localization_key = pastoral_lease_framework
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1291 } }
+		localization_key = provide_local_party_positions_to_business_owners
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1292 } }
+		localization_key = random_financial_police_surprise_checks
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1293 } }
+		localization_key = sell_broadcast_australia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1294 } }
+		localization_key = square_kilometre_array_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1295 } }
+		localization_key = streamlined_markets_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1296 } }
+		localization_key = street_renovations_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1297 } }
+		localization_key = syria_decision_increase_subsidies
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1298 } }
+		localization_key = tafe_programs_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1299 } }
+		localization_key = uterne_solar_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1300 } }
+		localization_key = MER_request_mercosur_associate_membership
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_action = 1301 } }
+		localization_key = MER_request_mercosur_full_membership
+	}
+	text = {
 		localization_key = MDAE_m_0
 	}
 }
@@ -28071,6 +29255,1190 @@ defined_text = {
 		localization_key = MDAE_m_139
 	}
 	text = {
+		trigger = { check_variable = { MDAE_goal = 1001 } }
+		localization_key = ALG_repay_imf_loan
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1002 } }
+		localization_key = ARM_ask_diaspora_invest
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1003 } }
+		localization_key = ARM_build_factory
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1004 } }
+		localization_key = African_Union_join_the_union
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1005 } }
+		localization_key = BOL_explore_oil_reserves_in_pando_el_beni
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1006 } }
+		localization_key = BOL_explore_oil_reserves_in_santa_cruz
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1007 } }
+		localization_key = BOS_diaspora_return_program
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1008 } }
+		localization_key = BOS_eu_anti_corruption_commitments
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1009 } }
+		localization_key = BOS_eu_growth_plan_tranche
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1010 } }
+		localization_key = BOS_eu_market_alignment
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1011 } }
+		localization_key = BOS_host_sarajevo_film_festival
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1012 } }
+		localization_key = BOS_judicial_appointments
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1013 } }
+		localization_key = BOS_public_procurement_reform
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1014 } }
+		localization_key = BRA_decision_bacia_tocantins
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1015 } }
+		localization_key = BRA_decision_reduce_fires
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1016 } }
+		localization_key = BRA_decision_support_private_sector
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1017 } }
+		localization_key = CHI_BRI_promote_resource_concessions
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1018 } }
+		localization_key = CHI_big_fund_iii_allocate_tranche_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1019 } }
+		localization_key = CHI_cxmt_hbm_qualification_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1020 } }
+		localization_key = CHI_deepseek_open_weight_release_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1021 } }
+		localization_key = CHI_deepseek_state_aligned_lab_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1022 } }
+		localization_key = CHI_doubao_recommendation_core_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1023 } }
+		localization_key = CHI_ernie_national_champion_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1024 } }
+		localization_key = CHI_fabless_provincial_subsidy_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1025 } }
+		localization_key = CHI_hainan_zero_tariff_zone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1026 } }
+		localization_key = CHI_invite_bayer_nanjing
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1027 } }
+		localization_key = CHI_kra_transit_corridor
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1028 } }
+		localization_key = CHI_moonshot_long_context_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1029 } }
+		localization_key = CHI_railway_central_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1030 } }
+		localization_key = CHI_railway_east_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1031 } }
+		localization_key = CHI_railway_north_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1032 } }
+		localization_key = CHI_railway_south_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1033 } }
+		localization_key = CHI_railway_west_upgrade
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1034 } }
+		localization_key = CHI_three_north_shelterbelt
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1035 } }
+		localization_key = CHI_zhipu_academic_pipeline_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1036 } }
+		localization_key = CHI_zhipu_state_procurement_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1037 } }
+		localization_key = CUB_alba_sport
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1038 } }
+		localization_key = CUB_alba_telesur
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1039 } }
+		localization_key = CZE_additional_laboratory_equipment
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1040 } }
+		localization_key = CZE_banks
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1041 } }
+		localization_key = CZE_cez_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1042 } }
+		localization_key = CZE_construction_site
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1043 } }
+		localization_key = CZE_czech_railways
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1044 } }
+		localization_key = CZE_praga_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1045 } }
+		localization_key = CZE_set_up_location
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1046 } }
+		localization_key = CZE_start_with_better_fuel
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1047 } }
+		localization_key = CZE_tatra_trucks_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1048 } }
+		localization_key = CZE_thermonuclear_reactor
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1049 } }
+		localization_key = CZE_vop_cz_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1050 } }
+		localization_key = Child_Soldier_Demobilization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1051 } }
+		localization_key = Confirm_an_End_to_Child_Soldier_Recruitment
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1052 } }
+		localization_key = ENG_drakeland_tungsten_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1053 } }
+		localization_key = ENG_south_crofty_tin_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1054 } }
+		localization_key = EST_bt_new_beginnings
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1055 } }
+		localization_key = Expand_Network_North
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1056 } }
+		localization_key = Expand_Network_North_east
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1057 } }
+		localization_key = Expand_Network_South
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1058 } }
+		localization_key = Expand_Network_West
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1059 } }
+		localization_key = Expand_Network_east
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1060 } }
+		localization_key = GEO_dariali_hydropower_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1061 } }
+		localization_key = GEO_expand_the_khudoni_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1062 } }
+		localization_key = GEO_namakhvani_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1063 } }
+		localization_key = GEO_nenskra_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1064 } }
+		localization_key = GEO_samtskhe_javakheti_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1065 } }
+		localization_key = GEO_shuakhevi_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1066 } }
+		localization_key = GEO_vardnili_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1067 } }
+		localization_key = GRE_aegean_extraction
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1068 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1069 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1070 } }
+		localization_key = GRE_aegean_offshore_industry
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1071 } }
+		localization_key = GRE_aegean_survey
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1072 } }
+		localization_key = GRE_austerity_placate_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1073 } }
+		localization_key = GRE_crete_extraction
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1074 } }
+		localization_key = GRE_crete_offshore_industry
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1075 } }
+		localization_key = GRE_crete_survey
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1076 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1077 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1078 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1079 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1080 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1081 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1082 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1083 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1084 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1085 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1086 } }
+		localization_key = GRN_decision_creating_dedicated_mining_operations
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1087 } }
+		localization_key = GRN_decision_creating_dedicated_mining_operations_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1088 } }
+		localization_key = GRN_decision_extensive_geological_surveying
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1089 } }
+		localization_key = GRN_decision_extensive_geological_surveying_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1090 } }
+		localization_key = GRN_decision_regional_economic_sector_synergy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1091 } }
+		localization_key = GRN_decision_regional_economic_sector_synergy_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1092 } }
+		localization_key = HOL_grey_cda3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1093 } }
+		localization_key = HOL_grey_cda4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1094 } }
+		localization_key = HOL_grey_monarchy3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1095 } }
+		localization_key = HOL_grey_monarchy4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1096 } }
+		localization_key = HOL_grey_pvda3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1097 } }
+		localization_key = HOL_grey_pvda4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1098 } }
+		localization_key = HOL_grey_pvda5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1099 } }
+		localization_key = HOL_ing_group_strategies_expansion_speciality3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1100 } }
+		localization_key = IND_aceh3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1101 } }
+		localization_key = IRQ_al_salam_palace
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1102 } }
+		localization_key = ITA_encourage_gmos_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1103 } }
+		localization_key = JAP_bibi_world_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1104 } }
+		localization_key = JAP_child_care_subsidies
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1105 } }
+		localization_key = JAP_elderly_care_reform
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1106 } }
+		localization_key = JAP_enforce_next_reforms
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1107 } }
+		localization_key = JAP_family_housing_construction
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1108 } }
+		localization_key = JAP_fertility_ivf_program
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1109 } }
+		localization_key = JAP_focus_thermal_power_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1110 } }
+		localization_key = JAP_gx_goto_floating_wind
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1111 } }
+		localization_key = JAP_gx_hokkaido_hvdc
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1112 } }
+		localization_key = JAP_gx_kanto_setsuden
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1113 } }
+		localization_key = JAP_gx_kobe_hydrogen
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1114 } }
+		localization_key = JAP_gx_shikoku_solar_storage
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1115 } }
+		localization_key = JAP_gx_tohoku_geothermal
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1116 } }
+		localization_key = JAP_increase_birth_budget
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1117 } }
+		localization_key = JAP_kansai_medical_special_zone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1118 } }
+		localization_key = JAP_kanto_industrial_recovery_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1119 } }
+		localization_key = JAP_kosaka_tsl_furnace
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1120 } }
+		localization_key = JAP_kyushu_logistics_special_zone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1121 } }
+		localization_key = JAP_neighborhood_associations_system
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1122 } }
+		localization_key = JAP_overcome_the_slump
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1123 } }
+		localization_key = JAP_restart_genkai
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1124 } }
+		localization_key = JAP_restart_ikata
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1125 } }
+		localization_key = JAP_restart_kashiwazaki_kariwa
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1126 } }
+		localization_key = JAP_restart_onagawa
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1127 } }
+		localization_key = JAP_restart_sendai
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1128 } }
+		localization_key = JAP_restart_shimane
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1129 } }
+		localization_key = JAP_restart_takahama_ohi
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1130 } }
+		localization_key = JAP_restart_tomari
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1131 } }
+		localization_key = JAP_restructure_next_tranche
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1132 } }
+		localization_key = JAP_tohoku_industrial_recovery_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1133 } }
+		localization_key = JAP_zaibatsu_empowerment_charter
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1134 } }
+		localization_key = KAZ_migration_central_asia_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1135 } }
+		localization_key = KAZ_migration_central_asia_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1136 } }
+		localization_key = KAZ_migration_central_asia_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1137 } }
+		localization_key = KAZ_migration_central_asia_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1138 } }
+		localization_key = KAZ_migration_central_asia_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1141 } }
+		localization_key = KYR_migration_central_asia_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1142 } }
+		localization_key = KYR_migration_central_asia_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1143 } }
+		localization_key = KYR_migration_central_asia_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1144 } }
+		localization_key = KYR_migration_central_asia_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1145 } }
+		localization_key = KYR_migration_central_asia_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1146 } }
+		localization_key = Large_Scale_Demobilization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1147 } }
+		localization_key = MER_release_development_fund_round
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1148 } }
+		localization_key = MER_unasul_joint_research_exchange_project
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1149 } }
+		localization_key = MER_unasul_supply_chain_strengthening
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1150 } }
+		localization_key = NIG_construct_the_gurara_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1151 } }
+		localization_key = NIG_construct_the_kashimbila_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1152 } }
+		localization_key = NIG_construct_the_mambilla_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1153 } }
+		localization_key = NIG_construct_the_zungeru_hydroelectric_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1154 } }
+		localization_key = NIG_environmental_cleanup_program
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1155 } }
+		localization_key = NIG_reintegration_training
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1156 } }
+		localization_key = NKO_accept_money
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1157 } }
+		localization_key = NKO_arms_export_capstone
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1158 } }
+		localization_key = NKO_international_assistance
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1159 } }
+		localization_key = NKO_medicine_relief
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1160 } }
+		localization_key = NRY_deep_sea_in_oslo
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1161 } }
+		localization_key = NRY_deep_sea_mining_in_trondelag
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1162 } }
+		localization_key = NRY_mines_in_norde_norge
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1163 } }
+		localization_key = NRY_mines_in_oslo
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1164 } }
+		localization_key = NRY_mines_in_vestlandet
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1165 } }
+		localization_key = PER_liquify_khorasan
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1166 } }
+		localization_key = PER_new_phase_of_economic_plans_reformists
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1167 } }
+		localization_key = PER_redesign_the_gulf
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1168 } }
+		localization_key = PER_rural_development
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1169 } }
+		localization_key = PER_tehran_shiraz_metal
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1170 } }
+		localization_key = POL_establish_first_microchips_production
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1171 } }
+		localization_key = POL_improve_oil_exploitation
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1172 } }
+		localization_key = POL_modernize_office_sectors
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1173 } }
+		localization_key = POL_remove_in_galicia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1174 } }
+		localization_key = POL_remove_in_lodz
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1175 } }
+		localization_key = POL_remove_in_lower_silesia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1176 } }
+		localization_key = POL_remove_in_lubusz
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1177 } }
+		localization_key = POL_remove_in_malopolska
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1178 } }
+		localization_key = POL_remove_in_mazovia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1179 } }
+		localization_key = POL_remove_in_podlasie
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1180 } }
+		localization_key = POL_remove_in_pomerelia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1181 } }
+		localization_key = POL_remove_in_silesia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1182 } }
+		localization_key = POL_remove_in_subcarpathia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1183 } }
+		localization_key = POL_remove_in_warmia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1184 } }
+		localization_key = POL_remove_in_west_pomerelia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1185 } }
+		localization_key = POL_remove_in_wielkopolska
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1186 } }
+		localization_key = POR_expand_the_mua_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1187 } }
+		localization_key = POR_expand_the_neves_corvo_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1188 } }
+		localization_key = POR_expand_the_panasqueira_mines
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1189 } }
+		localization_key = RAJ_samadhan_doctrine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1190 } }
+		localization_key = SAU_oil_increase_output
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1191 } }
+		localization_key = SAU_oil_new_field
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1192 } }
+		localization_key = SIA_anti_corruption_drive
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1193 } }
+		localization_key = SIA_asean_rotating_summit
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1194 } }
+		localization_key = SIA_eec_investment_phase
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1195 } }
+		localization_key = SIA_host_major_international_event
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1196 } }
+		localization_key = SIA_reconstruction_develop
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1197 } }
+		localization_key = SIA_tax_modernization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1198 } }
+		localization_key = SMA_build_final
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1199 } }
+		localization_key = SOV_500_days_fase_four
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1200 } }
+		localization_key = SOV_500_days_fase_one
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1201 } }
+		localization_key = SOV_500_days_fase_two
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1202 } }
+		localization_key = SOV_economic_buy_polus
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1203 } }
+		localization_key = SOV_economic_efko_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1204 } }
+		localization_key = SOV_economic_evraz_asset
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1205 } }
+		localization_key = SOV_economic_interrao_expand
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1206 } }
+		localization_key = SOV_economic_miratorg_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1207 } }
+		localization_key = SOV_economic_new_airports
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1208 } }
+		localization_key = SOV_economic_rusagro_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1209 } }
+		localization_key = SOV_economic_severstal_expanded
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1210 } }
+		localization_key = SOV_economic_yakut_ugol
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1211 } }
+		localization_key = SOV_first_broken_destroy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1212 } }
+		localization_key = SOV_from_center_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1213 } }
+		localization_key = SOV_from_center_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1214 } }
+		localization_key = SOV_from_center_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1215 } }
+		localization_key = SOV_from_center_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1216 } }
+		localization_key = SOV_from_center_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1217 } }
+		localization_key = SOV_from_center_6
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1218 } }
+		localization_key = SOV_from_center_7
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1219 } }
+		localization_key = SOV_from_center_8
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1220 } }
+		localization_key = SOV_mp_end_rentier_state
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1221 } }
+		localization_key = SOV_npp_digital_economy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1222 } }
+		localization_key = SOV_npp_education
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1223 } }
+		localization_key = SOV_npp_healthcare
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1224 } }
+		localization_key = SOV_npp_industry
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1225 } }
+		localization_key = SOV_npp_infrastructure
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1226 } }
+		localization_key = SOV_second_broken_destroy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1227 } }
+		localization_key = SOV_third_broken_destroy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1228 } }
+		localization_key = SPR_expand_the_huelva_copper_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1229 } }
+		localization_key = SPR_expand_the_los_santos_mine
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1230 } }
+		localization_key = SPR_exploit_the_mediterranean_province
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1231 } }
+		localization_key = SWE_economy_review
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1232 } }
+		localization_key = Small_Scale_Demobilization
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1233 } }
+		localization_key = Strengthen_Legislation_and_Regulation
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1234 } }
+		localization_key = Subsidize_Reintegration
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1235 } }
+		localization_key = TUR_encourage_communal_farming
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1236 } }
+		localization_key = TUR_incentivise_modern_farming
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1237 } }
+		localization_key = TUR_jobs_and_careers
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1238 } }
+		localization_key = TUR_pass_the_infrastructure_bill
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1239 } }
+		localization_key = TUR_power_infrastructure
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1240 } }
+		localization_key = UKR_add_resource
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1241 } }
+		localization_key = UKR_boost_economy
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1242 } }
+		localization_key = USA_anthropic_cautious_research_laboratory_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1243 } }
+		localization_key = USA_anthropic_safety_governed_frontier_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1244 } }
+		localization_key = USA_openai_nonprofit_controlled_pbc_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1245 } }
+		localization_key = USA_openai_safety_governed_laboratory_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1246 } }
+		localization_key = USA_openai_scaled_commercial_platform_decision
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1247 } }
+		localization_key = UZB_migration_central_asia_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1248 } }
+		localization_key = UZB_migration_central_asia_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1249 } }
+		localization_key = UZB_migration_central_asia_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1250 } }
+		localization_key = UZB_migration_central_asia_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1251 } }
+		localization_key = UZB_migration_central_asia_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1252 } }
+		localization_key = VEN_construct_caruachi_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1253 } }
+		localization_key = VEN_construct_the_tocoma_hydro_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1254 } }
+		localization_key = VEN_exploit_eastern_anzoategui_venezuelan_oil_reserves
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1255 } }
+		localization_key = VEN_exploit_eastern_bolivar_venezuelan_oil_reserves
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1256 } }
+		localization_key = ast_approach_the_unions
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1257 } }
+		localization_key = ast_manufacturer_subsidies
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1258 } }
+		localization_key = ast_revisit_zoning_laws
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1259 } }
+		localization_key = auslink_in_nt
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1260 } }
+		localization_key = channel_island_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1261 } }
+		localization_key = dedicated_bus_lanes_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1262 } }
+		localization_key = develop_infrastructure_faeroerne
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1263 } }
+		localization_key = develop_infrastructure_kitaa
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1264 } }
+		localization_key = develop_infrastructure_tunu
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1268 } }
+		localization_key = eat_up_doomsday_fund
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1269 } }
+		localization_key = economic_concessions_to_oppositions
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1270 } }
+		localization_key = encourage_international_investments
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1271 } }
+		localization_key = festival_grants_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1272 } }
+		localization_key = foundation_for_regional_renewal_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1273 } }
+		localization_key = free_transport_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1274 } }
+		localization_key = grain_line_upgrades_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1275 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1276 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1277 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1278 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1279 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1280 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1281 } }
+		localization_key = MDAE_m_999
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1282 } }
+		localization_key = levy_extra_church_tax
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1283 } }
+		localization_key = lng_megaproject_1
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1284 } }
+		localization_key = lng_megaproject_2
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1285 } }
+		localization_key = lng_megaproject_3
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1286 } }
+		localization_key = lng_megaproject_4
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1287 } }
+		localization_key = lng_megaproject_5
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1288 } }
+		localization_key = lng_megaproject_6
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1289 } }
+		localization_key = national_partnership_agreement_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1290 } }
+		localization_key = pastoral_lease_framework
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1291 } }
+		localization_key = provide_local_party_positions_to_business_owners
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1292 } }
+		localization_key = random_financial_police_surprise_checks
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1293 } }
+		localization_key = sell_broadcast_australia
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1294 } }
+		localization_key = square_kilometre_array_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1295 } }
+		localization_key = streamlined_markets_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1296 } }
+		localization_key = street_renovations_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1297 } }
+		localization_key = syria_decision_increase_subsidies
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1298 } }
+		localization_key = tafe_programs_ast
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1299 } }
+		localization_key = uterne_solar_power_plant
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1300 } }
+		localization_key = MER_request_mercosur_associate_membership
+	}
+	text = {
+		trigger = { check_variable = { MDAE_goal = 1301 } }
+		localization_key = MER_request_mercosur_full_membership
+	}
+	text = {
 		localization_key = MDAE_m_0
 	}
 }
@@ -28123,6 +30491,10 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { MDAE_last_building = 12 } }
 		localization_key = MDAE_b_12
+	}
+	text = {
+		trigger = { check_variable = { MDAE_last_building = 13 } }
+		localization_key = MDAE_b_13
 	}
 	text = {
 		localization_key = MDAE_b_0

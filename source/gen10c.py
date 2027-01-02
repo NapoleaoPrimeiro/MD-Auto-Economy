@@ -2,8 +2,8 @@
 from gen10b import *
 # code, building, cost (thousands), extra per level, uses a shared slot, number for the panel, name for the log
 B=[('civ','industrial_complex',33.15,0,1,1),('off','offices',40,0,1,2),('agr','agriculture_district',15,1.25,1,3),('chp','microchip_plant',45,4,1,4),
-('cmp','composite_plant',45,4,1,5),('ref','synthetic_refinery',32,0,1,6),('arm','arms_factory',42,0,1,7),('net','internet_station',5,1.45,0,8),('ral','rail_terminal',4,2.5,0,9),('inf','infrastructure',10,4.5,0,10),('fos','fossil_powerplant',9.5,0,0,11),('sil','fuel_silo',4,0,0,12)]
-WORK={'civ':'workers_per_civ_fac_display','off':'workers_per_office_display','agr':'workers_per_agriculture_district_display','chp':'workers_per_microchip_plant_display','cmp':'workers_per_composite_plant_display','ref':'workers_per_synthetic_refinery_display','arm':'workers_per_mil_fac_display'}
+('cmp','composite_plant',45,4,1,5),('ref','synthetic_refinery',32,0,1,6),('arm','arms_factory',42,0,1,7),('net','internet_station',5,1.45,0,8),('ral','rail_terminal',4,2.5,0,9),('inf','infrastructure',10,4.5,0,10),('fos','fossil_powerplant',9.5,0,0,11),('sil','fuel_silo',4,0,0,12)]+([('doc','dockyard',45,0,1,13)] if P['docks'] else [])
+WORK={'doc':'workers_per_dockyard_display','civ':'workers_per_civ_fac_display','off':'workers_per_office_display','agr':'workers_per_agriculture_district_display','chp':'workers_per_microchip_plant_display','cmp':'workers_per_composite_plant_display','ref':'workers_per_synthetic_refinery_display','arm':'workers_per_mil_fac_display'}
 def fits(b,var,n):
     """free slots for building b beyond the orders already open there (var), for up to n open orders"""
     return 'any('+' | '.join(f'{var} == {k} & {{free_building_slots = {{ building = {b} size > {k} include_locked = no }}}}' for k in range(n))+')'
@@ -15,7 +15,7 @@ MDAE_track:
     v.open_power := 0
     v.open_work := 0
     v.open_roads := 0
-    v.open_chips := 0
+'''+('' if not P['docks'] else '    v.open_arms := 0\n    v.open_docks := 0\n')+'''    v.open_chips := 0
     t.finished := 0
     every_owned_state where {is_controlled_by = ROOT} & MDAE_open > 0:
 '''
@@ -34,7 +34,7 @@ TRACK+='''        # too long without any news: the orders were deleted
         t.all := v.open
         t.roads := v.p_inf
         t.chips := v.p_chp
-        t.work := v.p_civ*ROOT.workers_per_civ_fac_display + v.p_off*ROOT.workers_per_office_display + v.p_agr*ROOT.workers_per_agriculture_district_display + v.p_ref*ROOT.workers_per_synthetic_refinery_display + v.p_chp*ROOT.workers_per_microchip_plant_display + v.p_cmp*ROOT.workers_per_composite_plant_display + v.p_arm*ROOT.workers_per_mil_fac_display
+'''+('' if not P['docks'] else '        t.arms := v.p_arm\n        t.docks := v.p_doc\n')+'''        t.work := '''+' + '.join(f'v.p_{c}*ROOT.{WORK[c]}' for c,*_ in B if c in WORK)+'''
         ROOT:
             v.open += t.all
             v.open -= t.power
@@ -42,7 +42,7 @@ TRACK+='''        # too long without any news: the orders were deleted
             v.open_work += t.work
             v.open_roads += t.roads
             v.open_chips += t.chips
-    v.forget := 0
+'''+('' if not P['docks'] else '            v.open_arms += t.arms\n            v.open_docks += t.docks\n')+'''    v.forget := 0
     if any(t.finished == 1 | v.open == 0 & v.open_power == 0):
         v.quiet := 0
     else:
@@ -121,7 +121,7 @@ MDAE_order_{c}:
         {"v.shared += 1" if sh else ""}
         log = "[GetDateText]: AUTO ECONOMY [ROOT.GetTag]: queued {nm} in [THIS.GetName]"
     {"v.open_power += 1" if c=="fos" else "v.open += 1"}
-    {"v.open_roads += 1" if c=="inf" else "v.open_chips += 1" if c=="chp" else ""}
+    {"v.open_roads += 1" if c=="inf" else "v.open_chips += 1" if c=="chp" else "v.open_arms += 1" if c=="arm" and P['docks'] else "v.open_docks += 1" if c=="doc" else ""}
     {f"v.open_work += {WORK[c]}" if c in WORK else ""}
     v.orders += 1
     v.last_building := {n}
@@ -324,7 +324,7 @@ MDAE_scan:
 +best('chp','t.sq*t.v_chp/(45 + (bl.microchip_plant + v.p_chp)*4)','            ','t.a_chp == 1 & '+fits('microchip_plant','v.p_chp',5))\
 +best('cmp','t.sq*t.v_cmp/(45 + (bl.composite_plant + v.p_cmp)*4)','            ','t.a_cmp == 1 & '+fits('composite_plant','v.p_cmp',5))\
 +best('ref','t.sq*t.v_ref/32','            ','t.a_ref == 1 & '+fits('synthetic_refinery','v.p_ref',2))\
-+best('arm','t.sq','            ','t.want_arms == 1 & '+fits('arms_factory','v.p_arm',5))+'''        # share of the people living here, for growth effects of roads, rails and internet
++best('arm','t.sq','            ','t.want_arms == 1 & '+fits('arms_factory','v.p_arm',5))+(best('doc','t.sq','            ','t.want_docks == 1 & {is_coastal = yes} & '+fits('dockyard','v.p_doc',3)) if P['docks'] else '')+'''        # share of the people living here, for growth effects of roads, rails and internet
         t.shr := state_population_k/max(ROOT.population_total_m, 0.01)/1000
 '''+best('net','(t.shr*t.gscale*0.05 + t.pr*3.5)*t.sp/(5 + (bl.internet_station + v.p_net)*1.45)','        ',fits('internet_station','v.p_net',2))\
 +best('ral','(t.shr*t.gscale*0.025 + t.pr*2.5 + t.v_chp*0.15*t.fewslots)*t.sp/(4 + (bl.rail_terminal + v.p_ral)*2.5)','        ',fits('rail_terminal','v.p_ral',2))\
@@ -375,13 +375,19 @@ MDAE_build:
         v.turn += 1
         t.half := mod_(v.turn, 2)
         t.want_arms := 0
-        if t.half == 1:
+'''+('        t.want_docks := 0\n' if P['docks'] else '')+'''        if t.half == 1:
             # a small far-off war can last for years and must not take half of all construction
             if any(MDAE_mode == 2 | MDAE_mode == 0 & {has_war = yes} & any({enemies_strength_ratio > 0.5} | {surrender_progress > 0.1})):
                 t.want_arms := 1
 '''+('' if not P['armd'] else '''            # in peace weapons wait while the country spends far more than it earns: idle arms factories cost money every week
             if MDAE_mode == 2 & {has_war = no} & any(t.soft < -§armd§ | t.brake > §armb§):
                 t.want_arms := 0
+''')+''''''+('' if not P['docks'] else '''        # a country with a navy gets one dockyard for every four arms factories; the player can pause that or order it for a small navy
+        if t.want_arms == 1 & MDAE_mode == 2 & !flag(MDAE_no_docks) & any(num_of_naval_factories > 2 | flag(MDAE_docks)):
+            t.x := (num_of_military_factories + v.open_arms)*§dockr§
+            t.y := num_of_naval_factories + v.open_docks
+            if t.y < t.x:
+                t.want_docks := 1
 ''')+'''        MDAE_look!
         if t.ref > 0:
             v.worth := t.ref*0.3 + v.worth*0.7
@@ -409,8 +415,10 @@ MDAE_build:
         t.b_inf := t.b_inf/(t.x*t.x*0.167 + t.x*0.5 + 1)
         t.pick := max(t.b_off, t.b_agr, t.b_chp, t.b_cmp, t.b_ref, t.b_net, t.b_ral, t.b_inf)
         t.done := 0
-        if t.want_arms == 1 & t.b_arm > 0:
-            MDAE_order_arm!
+'''+('        if t.want_arms == 1 & t.b_arm > 0:\n' if not P['docks'] else '''        if t.want_docks == 1 & t.b_doc > 0:
+            MDAE_order_doc!
+        elif t.want_arms == 1 & t.b_arm > 0:
+''')+'''            MDAE_order_arm!
         else:
             if t.top > 0:
                 if t.b_civ == t.top:

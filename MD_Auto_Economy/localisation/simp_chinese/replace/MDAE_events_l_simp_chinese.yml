@@ -23,7 +23,7 @@
  internal_factions_events.33.b:0 "把它送给农民！[MDAE_GetBestFarm]"
  internal_factions_events.35.b:0 "拒绝交易[MDAE_GetBestMini]"
  internal_factions_events.36.b:0 "拒绝投资[MDAE_GetBestTiny]"
- internal_factions_events.38.b:0 "允许有限参与[MDAE_GetBest]"
+ internal_factions_events.38.b:0 "允许有限领事。[MDAE_GetBest]"
  internal_factions_events.4.o3:0 "为小公司提供国家支持的贷款[MDAE_GetBest]"
  internal_factions_events.41.c:0 "拒绝要求[MDAE_GetBest]"
  internal_factions_events.42.b:0 "别理他，他疯了[MDAE_GetBest]"

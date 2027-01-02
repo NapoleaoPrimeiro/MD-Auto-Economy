@@ -296,6 +296,30 @@ MDAE_category = {
 		ai_will_do = { factor = 0 }
 	}
 
+	MDAE_docks_on = {
+		icon = GFX_decision_generic_factory
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings check_variable = { MDAE_mode = 2 } num_of_naval_factories < 3 NOT = { has_country_flag = MDAE_docks } NOT = { has_country_flag = MDAE_no_docks } }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button docks_on"
+			set_country_flag = MDAE_docks
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_docks_off = {
+		icon = GFX_decision_generic_factory
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_docks }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button docks_off"
+			clr_country_flag = MDAE_docks
+		}
+		ai_will_do = { factor = 0 }
+	}
+
 	MDAE_build_stop = {
 		icon = GFX_decision_generic_construction
 		cost = 0
@@ -460,6 +484,54 @@ MDAE_category = {
 		complete_effect = {
 			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button peace_go"
 			clr_country_flag = MDAE_no_peace
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_nation_stop = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_nation } }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button nation_stop"
+			set_country_flag = MDAE_no_nation
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_nation_go = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_nation }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button nation_go"
+			clr_country_flag = MDAE_no_nation
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_docks_stop = {
+		icon = GFX_decision_generic_factory
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings NOT = { has_country_flag = MDAE_no_docks } }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button docks_stop"
+			set_country_flag = MDAE_no_docks
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MDAE_docks_go = {
+		icon = GFX_decision_generic_factory
+		cost = 0
+		fire_only_once = no
+		visible = { has_country_flag = MDAE_enabled has_country_flag = MDAE_settings has_country_flag = MDAE_no_docks }
+		complete_effect = {
+			log = "[GetDateText]: AUTO ECONOMY [THIS.GetTag]: button docks_go"
+			clr_country_flag = MDAE_no_docks
 		}
 		ai_will_do = { factor = 0 }
 	}

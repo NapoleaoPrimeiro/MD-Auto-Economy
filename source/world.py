@@ -542,6 +542,7 @@ class World(Lang):
                 if a is None or b is None or a is b:return False
                 a,b=a.ex.get('origtag'),b.ex.get('origtag');return any(a in z and b in z for z in(fdimodel.NATO,fdimodel.CSTO))
             return h
+        for n in('has_wargoal_against','strength_ratio'):T(n,lambda o,v,c:(lambda f:False))   # no wars here: nobody has a reason for one (wartest.py sets these by hand)
         T('has_war_with',lambda o,v,c:(lambda f:False));T('is_in_faction_with',facw);T('is_subject_of',lambda o,v,c:(lambda f,q=W.scopeof(v):q is not None and f.s.ex.get('overlord') is not None and W.tags.get(f.s.ex['overlord']) is q(f)));T('is_puppet_of',lambda o,v,c:(lambda f:False));T('has_opinion',hasop)
         T('enemies_strength_ratio',cmp(lambda s:W.ENEMY));T('surrender_progress',cmp(lambda s:0.0))
         T('has_subject',lambda o,v,c:(lambda f:False));T('has_trait',lambda o,v,c:(lambda f:False));T('has_character',lambda o,v,c:(lambda f:False));T('is_special_project_completed',lambda o,v,c:(lambda f:v.replace('sp:','') in f.s.ex.get('sp',())))

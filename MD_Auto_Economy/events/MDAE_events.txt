@@ -1,0 +1,86 @@
+add_namespace = mdae
+
+country_event = {
+	id = mdae.1
+	title = MDAE_ev_war_t
+	desc = MDAE_ev_war_d
+	picture = GFX_military_exercise
+	is_triggered_only = yes
+
+	option = {
+		name = MDAE_ev_war_1
+		hidden_effect = {
+			MDAE_get_ready = yes
+		}
+	}
+
+	option = {
+		name = MDAE_ev_war_2
+		hidden_effect = {
+			set_variable = { MDAE_mode = 0 }
+		}
+	}
+
+	option = {
+		name = MDAE_ev_war_3
+	}
+}
+
+country_event = {
+	id = mdae.2
+	title = MDAE_ev_plan_t
+	desc = MDAE_ev_plan_d
+	picture = GFX_military_exercise
+	is_triggered_only = yes
+
+	option = {
+		name = MDAE_ev_plan_1
+	}
+
+	option = {
+		name = MDAE_ev_plan_2
+		hidden_effect = {
+			add_to_variable = { MDAE_war_year = 1 }
+			set_variable = { MDAE_mode = MDAE_war_old }
+			clr_country_flag = MDAE_war_ready
+		}
+	}
+}
+
+country_event = {
+	id = mdae.3
+	title = MDAE_ev_peace_t
+	desc = MDAE_ev_peace_d
+	picture = GFX_military_exercise
+	is_triggered_only = yes
+
+	option = {
+		name = MDAE_ev_peace_1
+	}
+
+	option = {
+		name = MDAE_ev_peace_2
+		hidden_effect = {
+			set_variable = { MDAE_mode = MDAE_war_old }
+		}
+	}
+}
+
+country_event = {
+	id = mdae.4
+	title = MDAE_ev_foe_t
+	desc = MDAE_ev_foe_d
+	picture = GFX_military_exercise
+	is_triggered_only = yes
+
+	option = {
+		name = MDAE_ev_foe_1
+		hidden_effect = {
+			MDAE_get_ready = yes
+		}
+	}
+
+	option = {
+		name = MDAE_ev_foe_2
+	}
+}

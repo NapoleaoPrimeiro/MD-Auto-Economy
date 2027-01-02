@@ -2,7 +2,7 @@
 
 A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any country: construction, taxes, budgets, laws, debt, the economic cycle, power and protests.
 
-**Version 1.2**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
+**Version 1.3**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
 
 > Not tested in the real game yet. It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts. Try it in a new game or on a copy of your save first.
 
@@ -12,7 +12,7 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 2. Delete the old `MD_Auto_Economy` folder and `MD_Auto_Economy.mod` if you have them.
 3. Copy **both** `MD_Auto_Economy.mod` and the folder `MD_Auto_Economy` into `Documents\Paradox Interactive\Hearts of Iron IV\mod`.
 4. In the launcher, add "Auto Economy for Millennium Dawn" to your Millennium Dawn playset, placed **below** Millennium Dawn.
-5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself and starts with the goal "balanced".
+5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself. A game from 1.2 keeps its goal, an older one starts with the goal "balanced".
 
 ## Choose a goal
 
@@ -22,7 +22,11 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 | **Balanced** | §TABLE_BAL§ | Little debt, low inflation, and military factories work normally. In a serious war (enemies with at least half your strength, or you are losing land) every second new building is a military factory. |
 | **Army** | Like balanced, but every second new building is a military factory, in peace too. While the country is running out of money in peace it waits with new military factories, and lowers a military budget that eats up the economy. | The economy grows more slowly: §TABLE_ARMY§ |
 
-**If you plan a war that is ten or more years away, start with fastest growth and change the goal to army about six years before the war.** Inflation needs years to come down (40 points a year at most), and military factories stand still until then. In a test with an earlier draft of this version, five years of growth followed by army gave about twice the GDP of army from the start after 15 years, and the same weapons per week from the tenth year on. In the years between, such a country makes almost no weapons, so do not do this next to an enemy who may attack early.
+**If you plan a war that is ten or more years away, start with fastest growth and tell the mod the year of the war** (settings, "I am planning a war"). Six years before it the mod changes the goal to army, and a window tells you. There you can also put the war off by a year. When the year is over and you are at peace, another window offers your old goal back. Six years are needed because inflation comes down by 40 points a year at most, and military factories stand still until then. In 12 simulated games in six countries (Poland, Turkey, India, Brazil, Egypt and Ukraine) with a war after 12 years, this gave in the middle 1.9 times the GDP and 1.6 times the weapons per week of army from the first day (more weapons in 10 of the 12 games). Changing only four years before gave clearly fewer weapons than six, and two years before hardly any. The change also works from balanced, but it pays less there: in four games it gave 1.2 times the GDP and 0.8 times the weapons of army from the first day. In the years of growth the country makes almost no weapons, so do not do this next to an enemy who may attack early.
+
+**If you are attacked while the goal is fastest growth,** a window opens as soon as the war is serious (the same rule as for balanced) and asks if the goal should change to army or balanced. It opens once in every war.
+
+**Signs of a coming war.** When another country justifies a war against you, or already has a reason for one, the panel shows its name. If it has at least half your strength, a window also asks if the goal should change to army. The mod cannot see what the computer players plan, and wars that start from a focus or an event can come without any sign. When you change to army in one of these windows, the mod offers your old goal back once the war is over or did not come.
 
 ## What it does
 
@@ -74,7 +78,7 @@ Some countries start with a national problem that locks their economic cycle or 
 
 **Say how long you will play.** When you turn the mod on, four buttons in the decision list ask how many years you plan to play: about 5 to 7, about 10, about 15, or 20 and more. The mod builds factories first and switches to offices, farms and other buildings that raise the GDP itself when the end comes near. In tests with an earlier draft the right answer made the economy about 10% bigger in games of 5 to 7 years and about 6% bigger after 10 years. If you don't answer, the mod plans for 25 years. You can change the year at any time with "Plan until" in the settings (plus 5 or minus 5 years per click). When the year is reached, the question comes back, and the plan goes on for 10 more years until you answer.
 
-"Show settings" in the panel: the goal, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals and the foreign policy law.
+"Show settings" in the panel: the goal, the year of a war you plan, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals and the foreign policy law.
 
 The texts are in English and Portuguese. Other game languages show the English text.
 

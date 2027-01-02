@@ -76,7 +76,12 @@ class Ver:
         for i,x in V.X.items():
             for j in x['mx']:V.mx.setdefault(i,set()).add(j);V.mx.setdefault(j,set()).add(i)
     def ok(V,i):return i in V.X and not focsafe.why(V.X[i],V.E,i)   # nothing that starts a war, gives land away, changes the government or is about religion, rights and repression
-    def knows(V,s):return all(w in V.W or w[:4]=='MDAE' for w in re.findall(r'\w+',s))
+    def knows(V,s):
+        # A texture filename can still contain the old tech name after a rename.
+        foreign = vers.TECH if V.root == 'md' else vers.TECH.values()
+        if any(name in foreign for name in re.findall(r'\bhas_tech\s*=\s*(\w+)',s)):
+            return False
+        return all(w in V.W or w[:4]=='MDAE' for w in re.findall(r'\w+',s))
 def js(n):return json.load(open(SP+'data/'+n)) if os.path.exists(SP+'data/'+n) else {}
 def plan(C={}):
     """[(number of the tree, tree, version, [(number, focus, version)])], version = both, old or new: every focus has a plain number (tree x 1000 + place in the list), so the mod needs no tokens"""

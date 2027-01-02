@@ -1,8 +1,8 @@
-"""readme.py : the README from one source (readme13.md, numbers in data/numbers.json): md() for the web page, txt() for the file next to the mod"""
+"""readme.py : the README from one source (readme15.md, numbers in data/numbers.json): md() for the web page, txt() for the file next to the mod"""
 import re,json,textwrap,os
 SP=os.path.dirname(os.path.abspath(__file__))+'/'
 def source():
-    s=open(SP+'readme13.md',encoding='utf-8').read();N=json.load(open(SP+'data/numbers.json'))
+    s=open(SP+'readme15.md',encoding='utf-8').read();N=json.load(open(SP+'data/numbers.json'))
     for k,v in N.items():s=s.replace('§'+k+'§',v)
     left=re.findall('§[A-Z_0-9]+§',s);assert not left,left
     return s

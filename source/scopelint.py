@@ -36,6 +36,10 @@ def walk(L,s,eff):
             for q in v:
                 if q[0]=='var':W[q[2]].add(s)
             continue
+        if k=='round_variable' and isinstance(v,str):
+            rd(v,s,eff)
+            W[v].add(s)
+            continue
         if k in SETV:
             for q in v:
                 if len(q)!=3:print('ODD',k,v);continue
@@ -88,3 +92,4 @@ for k,s in calls.items():
     if s!={'country'}:print('effect',k,'called in',s)
 print('only in saves of older versions:',sorted(old))
 print('variables',len(R),'flags',len(FASK),'scripted triggers',len(TR),'problems',bad)
+sys.exit(bool(bad))

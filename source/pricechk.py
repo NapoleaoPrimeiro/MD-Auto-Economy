@@ -38,7 +38,9 @@ if __name__=='__main__':
     t=time.time();SP=HERE;ROOT=sys.argv[4] if len(sys.argv)>4 else 'md203';T=table(SP+ROOT);G=json.load(open(SP+'gdp0.json'))
     L=sys.argv[3].split(',') if not sys.argv[3].isdigit() else random.Random(3).sample(sorted(G),int(sys.argv[3]))
     ok=collections.Counter();bad=collections.defaultdict(list)
-    with Pool(4,maxtasksperchild=8) as p:
+    from stress import prime
+    prime(ROOT,[sys.argv[1]])
+    with Pool(int(os.environ.get('MDAE_JOBS','4')),maxtasksperchild=8) as p:
         for tag,o in p.imap_unordered(one,[(g,float(sys.argv[2]),sys.argv[1],T,ROOT) for g in sorted(L,key=lambda t:-G[t][0])],1):
             if isinstance(o,str):print('ERROR',tag,o);continue
             for g,i,paid,want in o:

@@ -7,7 +7,9 @@ M=sys.argv[1].rstrip('/')+'/MD_Auto_Economy/' if len(sys.argv)>1 else S+'build/f
 err=[]
 def E(*a):err.append(' '.join(map(str,a)));print('  !!',*a)
 def names(f):return set(re.findall(r'^#+ `?(\w+)`?',open(S+f,errors='ignore').read(),re.M))
-DOC={'2.0.3':names('doc_v2.0.3.triggers.md')|names('doc_v2.0.3.effects.md'),'dev':names('trig.md')|names('eff.md')}
+DOC={ver:names(root+'/resources/documentation/triggers_documentation.md') |
+         names(root+'/resources/documentation/effects_documentation.md')
+     for ver,root in (('2.0.3','md203'),('dev','md'))}
 print('documented names',{k:len(v) for k,v in DOC.items()})
 def words(root):
     c=S+'words_'+os.path.basename(root)+'.pkl'
@@ -30,7 +32,9 @@ for p in glob.glob(M+'common/**/*.txt',recursive=True)+glob.glob(M+'events/*.txt
     if '\t ' in raw or ' \t' in raw:pass
     T[os.path.basename(p)]=parse(raw)
 DEFS={k for k,_,v in T['MDAE_effects.txt']+T['MDAE_triggers.txt']+T.get('MDAE_focus_effects.txt',[]) if k and k.startswith('MDAE')}
-dup=[k for k in DEFS if len(re.findall(r'^'+k+r' = \{',own,re.M))>1]
+from collections import Counter
+counts=Counter(re.findall(r'^(MDAE_\w+) = \{',own,re.M))
+dup=[k for k in DEFS if counts[k]>1]
 if dup:E('defined twice',dup)
 # input: part of a collection; on_daily: on_actions of the game; nuclear_facility: the level of a building, asked in a state
 STRUCT=set('''immediate integer ratio add_namespace country_event id title desc picture option is_triggered_only name hidden_effect N Y T [T] input on_daily nuclear_facility limit if else else_if effect value add subtract multiply divide max min mod var flag days clamp round NOT OR AND compare array index name text trigger localization_key allowed icon priority visible available cost fire_only_once complete_effect ai_will_do factor modifier on_weekly on_monthly on_actions defined_text building size level type instant_build include_locked target ROOT PREV THIS FROM no yes hidden_effect custom_effect_tooltip tooltip while_loop_effect break end start always count_triggers less_than greater_than equals idea amount exporter resource mission'''.split())

@@ -3,7 +3,7 @@ import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 from gen10d import *
 import gen10h,gen10i,gen10k,gen10l,vers
 import os,sys
-VER='1.4'
+VER=VT
 ON='has_country_flag = MDAE_enabled'
 SET=ON+' has_country_flag = MDAE_settings'
 G='GFX_decision_generic_'
@@ -21,6 +21,8 @@ TOGGLES=[ # key, flag, icon, English name, English text, Portuguese name, Portug
 ('sats','MDAE_no_sats','operation','satellites','Launches satellites one at a time for faster construction and more Political Power. Only for countries with a finished space program.','satélites','Lança satélites, um de cada vez, para construir mais rápido e ganhar mais poder político. Só para países com o programa espacial pronto.'),
 ('peace','MDAE_no_peace','decision','foreign policy law','Socialist and green governments earn more Political Power when they stay out of the affairs of others. This law makes it harder to start wars and to join factions, so switch it off if you plan a war.','lei de política externa','Governos socialistas e verdes ganham mais poder político quando não se metem nos assuntos dos outros. Essa lei dificulta começar guerras e entrar em facções: desligue se você planeja uma guerra.')]
 TOGGLES=[x for x in TOGGLES if x[0]!='sats' or P['sats']]
+if P['nat']:TOGGLES.append(('nation','MDAE_no_nation','decision','special decisions','Takes the special decisions of your own country that help the economy: mines, oil fields, dams, railways, reforms. Decisions about politics, the army and other countries stay yours.','decisões especiais','Usa as decisões especiais do seu próprio país que ajudam a economia: minas, petróleo, hidrelétricas, ferrovias, reformas. As decisões de política, exército e outros países continuam suas.'))
+if P['docks']:TOGGLES.append(('docks','MDAE_no_docks','factory','dockyards','With the goal army, a country with a navy (3 dockyards or more) also gets one dockyard for every four military factories.','estaleiros','Com o objetivo exército, um país com marinha (3 estaleiros ou mais) também ganha um estaleiro para cada quatro fábricas militares.'))
 D=[] # name, icon, visible, effect, available, en, en_desc, pt, pt_desc
 def dec(n,icon,vis,eff,avail,*t):D.append((n,icon,vis,eff,avail,*t))
 if not P['dual']:dec('MDAE_turn_on','construction',no('MDAE_enabled'),'custom_effect_tooltip = MDAE_turn_on_tt\n\t\t\thidden_effect = { MDAE_enable = yes }','',
@@ -71,6 +73,11 @@ dec('MDAE_pp_up','political_discourse',SET,'add_to_variable = { MDAE_keep_pp = 5
  'Keep 50 more Political Power for me','The mod only spends Political Power above this amount.','Guardar mais 50 de poder político para mim','O mod só gasta o poder político acima desse valor.')
 dec('MDAE_pp_down','political_discourse',SET,'add_to_variable = { MDAE_keep_pp = -50 }',var('MDAE_keep_pp > 0'),
  'Keep 50 less Political Power for me','The mod only spends Political Power above this amount.','Guardar menos 50 de poder político para mim','O mod só gasta o poder político acima desse valor.')
+if P['docks']:
+    dec('MDAE_docks_on','factory',SET+' check_variable = { MDAE_mode = 2 } num_of_naval_factories < 3 '+no('MDAE_docks')+' '+no('MDAE_no_docks'),'set_country_flag = MDAE_docks','',
+     'Build up a navy: order dockyards too','Your country has fewer than 3 dockyards, so the mod builds none. Press this if you want a navy: one dockyard for every four military factories, in states at the sea.','Criar uma marinha: encomendar estaleiros também','Seu país tem menos de 3 estaleiros, então o mod não constrói nenhum. Use se você quer uma marinha: um estaleiro para cada quatro fábricas militares, em estados no litoral.')
+    dec('MDAE_docks_off','factory',SET+' has_country_flag = MDAE_docks','clr_country_flag = MDAE_docks','',
+     'No navy: stop ordering dockyards','','Sem marinha: parar de encomendar estaleiros','')
 for k,f,ic,en,ent,pt,ptt in TOGGLES:
     dec(f'MDAE_{k}_stop',ic,SET+' '+no(f),f'set_country_flag = {f}'+(' hidden_effect = { MDAE_end_fuel_order = yes }' if k=='trade' and P['stopf'] else ''),'',f'Pause {en}',ent+' Pause it to do this yourself.',f'Pausar {pt}',ptt+' Pause para fazer isso você mesmo.')
     dec(f'MDAE_{k}_go',ic,SET+' '+yes(f),f'clr_country_flag = {f}','',f'§RPaused§! - resume {en}',ent,f'§RPausado§! - retomar {pt}',ptt)
@@ -152,6 +159,10 @@ for _k,_n in(('wom',(151,)),('offl',(154,)),('cons',(155,156)),('nukl',(157,))):
         for _i in _n:MOVES.pop(_i)
 BNAMES={1:('Civilian factory','Fábrica civil'),2:('Offices','Escritórios'),3:('Agriculture district','Distrito agrícola'),4:('Microchip plant','Fábrica de microchips'),5:('Composite plant','Fábrica de compósitos'),
 6:('Synthetic refinery','Refinaria sintética'),7:('Military factory','Fábrica militar'),8:('Internet station','Estação de internet'),9:('Rail terminal','Terminal ferroviário'),10:('Infrastructure','Infraestrutura'),11:('Fossil power plant','Usina a combustível fóssil'),12:('Strategic resource reserve','Reserva de recursos estratégicos'),0:('Nothing yet','Nada ainda')}
+if P['docks']:BNAMES[13]=('Dockyard','Estaleiro')
+NAT=[]   # (number, text) of the special decisions: Millennium Dawn's own names, a plain one where it has none
+if P['nat']:
+    import gen10m,natrev;gen10m.parts();MOVES[999]=('A special decision of your country','Uma decisão especial do seu país');_L=natrev.loc();NAT=[(i,n if n in _L else 'MDAE_m_999') for i,n in sorted(gen10m.NAMES.items())]
 # ---------------------------------------------------------------- live texts
 def text(cond,key):
     return '\ttext = {\n'+(f'\t\ttrigger = {{ {cond} }}\n' if cond else '')+f'\t\tlocalization_key = {key}\n\t}}\n'
@@ -250,7 +261,7 @@ def sloc():
     paused=' '.join(yes(f) for _,f,*_ in TOGGLES)
     s+=defined('MDAE_GetPaused',[(f'OR = {{ {paused} }}','MDAE_paused'),(None,'MDAE_paused_none')])
     for n,v_,T,k in(('MDAE_GetAction','MDAE_last_action',MOVES,'MDAE_m_'),('MDAE_GetGoal','MDAE_goal',MOVES,'MDAE_m_'),('MDAE_GetBuilding','MDAE_last_building',BNAMES,'MDAE_b_')):
-        s+=defined(n,[(var(f'{v_} = {i}'),f'{k}{i}') for i in T if i]+[(None,k+'0')])
+        s+=defined(n,[(var(f'{v_} = {i}'),f'{k}{i}') for i in T if i and i!=999]+([(var(f'{v_} = {i}'),x) for i,x in NAT] if T is MOVES else [])+[(None,k+'0')])
     return s
 EN={'MDAE_category':'Auto Economy','MDAE_category_desc':'[MDAE_GetStatus]',
 'MDAE_status_off':'Auto Economy is §ROFF§!.\\n\\nTurn it on and it runs your economy: construction, taxes, budgets, laws, debt, economic cycle, corruption, power and protests. It also shows which national focus and which research help your economy most. Politics and war stay yours.',

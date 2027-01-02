@@ -23,7 +23,7 @@
  internal_factions_events.33.b:0 "Отдайте его фермеру![MDAE_GetBestFarm]"
  internal_factions_events.35.b:0 "Отказаться от сделки[MDAE_GetBestMini]"
  internal_factions_events.36.b:0 "Отказаться от инвестиций[MDAE_GetBestTiny]"
- internal_factions_events.38.b:0 "Разрешить ограниченный доступ к адвокату.[MDAE_GetBest]"
+ internal_factions_events.38.b:0 "Разрешить ограниченный консул.[MDAE_GetBest]"
  internal_factions_events.4.o3:0 "Предоставить небольшим компаниям кредиты от государства[MDAE_GetBest]"
  internal_factions_events.41.c:0 "Отклонить запрос[MDAE_GetBest]"
  internal_factions_events.42.b:0 "Игнорируйте его, он не в своем уме[MDAE_GetBest]"

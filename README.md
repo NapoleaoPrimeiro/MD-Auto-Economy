@@ -2,7 +2,7 @@
 
 A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any country: construction, taxes, budgets, laws, debt, the economic cycle, power and protests.
 
-**Version 1.4**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
+**Version 1.5**, made for Millennium Dawn 2.0.3 on Hearts of Iron IV 1.19. It is also prepared for Millennium Dawn 2.1: it was tested with the developers' files of 1 January 2027, but 2.1 can still change before its release.
 
 > Not tested in the real game yet. It was tested in a simulator that runs Millennium Dawn 2.0.3's own economy scripts. Try it in a new game or on a copy of your save first.
 
@@ -12,15 +12,17 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 2. Delete the old `MD_Auto_Economy` folder and `MD_Auto_Economy.mod` if you have them.
 3. Copy **both** `MD_Auto_Economy.mod` and the folder `MD_Auto_Economy` into `Documents\Paradox Interactive\Hearts of Iron IV\mod`.
 4. In the launcher, add "Auto Economy for Millennium Dawn" to your Millennium Dawn playset, placed **below** Millennium Dawn.
-5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself. A game from 1.2 or 1.3 keeps its goal, an older one starts with the goal "balanced".
+5. In game: **Decisions > Auto Economy**, choose a goal to turn it on, then click how many years you plan to play. You can also update in a running game: the mod carries on with the new version by itself. A game from 1.2, 1.3 or 1.4 keeps its goal, an older one starts with the goal "balanced".
 
 ## Choose a goal
+
+The ten-year GDP estimates below come from earlier simulator runs. They are a guide to the three goals. The [1.5 test report](source/TESTS-1.5.md) compares the new version with 1.4.
 
 | Goal | What you get | What it costs |
 |---|---|---|
 | **Fastest growth** | About **13 times** the GDP of the year 2000 after ten years (1.9 times what version 1.1 reached). | It lives on debt (usually 50 to 120% of the GDP) and very high inflation (up to 200%), because Millennium Dawn's scripts make construction and productivity faster when prices rise. After about two years military factories and dockyards make almost nothing. A financial collapse is rare but possible (in the simulator in 2 of 462 games within ten years): then your debt is cut, but another party may come to power and your subjects go free. |
 | **Balanced** | About 9 times the GDP of the year 2000 after ten years (30% more than version 1.1). | Little debt, low inflation, and military factories work normally. In a serious war (enemies with at least half your strength, or you are losing land) every second new building is a military factory. |
-| **Army** | Like balanced, but every second new building is a military factory, in peace too. While the country is running out of money in peace it waits with new military factories, and lowers a military budget that eats up the economy. | The economy grows more slowly: about 7 times the GDP of the year 2000 after ten years. |
+| **Army** | About half of new construction goes to military factories and dockyards, even in peacetime. While the country is running out of money in peace it waits with new military factories, and lowers a military budget that eats up the economy. A country with a navy (3 dockyards or more) aims for one dockyard per four military factories. Smaller navies can opt in under settings. | The economy grows more slowly: about 7 times the GDP of the year 2000 after ten years. |
 
 **If you plan a war that is ten or more years away, start with fastest growth and tell the mod the year of the war** (settings, "I am planning a war"). Six years before it the mod changes the goal to army, and a window tells you. There you can also put the war off by a year. When the year is over and you are at peace, another window offers your old goal back. Six years are needed because inflation comes down by 40 points a year at most, and military factories stand still until then. In 12 simulated games in six countries (Poland, Turkey, India, Brazil, Egypt and Ukraine) with a war after 12 years, this gave in the middle 1.9 times the GDP and 1.6 times the weapons per week of army from the first day (more weapons in 10 of the 12 games). Changing only four years before gave clearly fewer weapons than six, and two years before hardly any. The change also works from balanced, but it pays less there: in four games it gave 1.2 times the GDP and 0.8 times the weapons of army from the first day. In the years of growth the country makes almost no weapons, so do not do this next to an enemy who may attack early.
 
@@ -41,6 +43,9 @@ A Hearts of Iron IV submod that runs Millennium Dawn's economy for you, for any 
 - Uses the internal factions of your country (small businesses, unions, farmers, bankers and so on).
 - Sends workers where they bring the most. Rich countries run out of people after six to eight years, so from then on this matters as much as new buildings. It also keeps both taxes low when the goal is "fastest growth", because low taxes and a lasting deficit keep productivity rising.
 - Asks the United Nations for aid and leaves its programs when they cost more than they bring.
+- Weighs 296 country and regional decisions against other uses of money and Political Power. Examples include dams in Nigeria and Georgia, mining in Norway and Greece, and railways in China. It delays long projects with uncertain returns when a deficit and high debt payments put the budget under pressure.
+- When eligible, the mod can request associate and full Mercosur membership. Pause special decisions to keep control of those requests. Joining the EU and adopting the euro remain your choice.
+- When Political Power is available, the mod gradually demobilizes child soldiers. The tests showed no clear GDP benefit from this step alone.
 - For Japan: uses the decisions that end the "lost decade", as soon as your national focuses unlock them.
 - For Germany: funds the three departments that watch extremists. If one of them collapses, Germany falls into a depression around 2003. If you change one of these budgets yourself, the mod leaves that one to you.
 - Under a socialist or green government: picks a more peaceful foreign intervention law, which brings Political Power. It makes it harder to start wars and join factions, so pause "foreign policy law" if you plan a war.
@@ -65,7 +70,7 @@ You can ignore all of it. The mod works without it, but the economy grows more s
 
 ## What it does not do
 
-Politics and war.
+You control politics and war. The builder skips new nuclear plants and battery parks because their estimated returns were low for the cost. It can still supply existing reactors.
 
 When an economic event opens a window, you choose the answer yourself. While the mod is on, the answer that is best for the economy has a green mark. Follow the marks above all when the debt is high: with a debt above 125% of the GDP companies threaten to leave, and each one that goes takes a civilian factory with it.
 
@@ -78,7 +83,7 @@ Some countries start with a national problem that locks their economic cycle or 
 
 **Say how long you will play.** When you turn the mod on, four buttons in the decision list ask how many years you plan to play: about 5 to 7, about 10, about 15, or 20 and more. The mod builds factories first and switches to offices, farms and other buildings that raise the GDP itself when the end comes near. In tests with an earlier draft the right answer made the economy about 10% bigger in games of 5 to 7 years and about 6% bigger after 10 years. If you don't answer, the mod plans for 25 years. You can change the year at any time with "Plan until" in the settings (plus 5 or minus 5 years per click). When the year is reached, the question comes back, and the plan goes on for 10 more years until you answer.
 
-"Show settings" in the panel: the goal, the year of a war you plan, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals and the foreign policy law. There you can also stop the record of the game.
+"Show settings" in the panel: the goal, the year of a war you plan, the year your plan ends, Political Power to keep for yourself, and pause buttons for construction, taxes, budgets and laws, money tools, fuel imports, foreign deals, the foreign policy law, special decisions and dockyards. There you can also stop the record of the game.
 
 The texts are in English and Portuguese. Other game languages show the English text.
 

@@ -23,7 +23,7 @@
  internal_factions_events.33.b:0 "¡Dáselo a un granjero![MDAE_GetBestFarm]"
  internal_factions_events.35.b:0 "Rechazar el trato[MDAE_GetBestMini]"
  internal_factions_events.36.b:0 "Rechazar la inversión[MDAE_GetBestTiny]"
- internal_factions_events.38.b:0 "Allow Limited Counsel.[MDAE_GetBest]"
+ internal_factions_events.38.b:0 "Permitir Cónsul Limitado.[MDAE_GetBest]"
  internal_factions_events.4.o3:0 "Proporcionar a las empresas más pequeñas préstamos respaldados por el estado[MDAE_GetBest]"
  internal_factions_events.41.c:0 "Rechazar la solicitud[MDAE_GetBest]"
  internal_factions_events.42.b:0 "Ignoralo, esta loco[MDAE_GetBest]"

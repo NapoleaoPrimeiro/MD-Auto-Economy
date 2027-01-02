@@ -312,6 +312,10 @@ class World(Lang):
         elif n in World.OPMOD:
             v,tr,dec=World.OPMOD[n]
             if not tr:L[n]=(v,W.day,dec)
+    COAST={}
+    def coastset(W):
+        if W.root not in World.COAST:World.COAST[W.root]=W.coastal()
+        return World.COAST[W.root]
     def coastal(W):
         """states with a harbour or dockyards on the first day"""
         S=set()
@@ -361,7 +365,7 @@ class World(Lang):
                     for a,z in W.D.bld[b]['ct'].items():c[a]=c.get(a,0.0)+z*n
             for a,z in s.ex.get('extra',{}).items():c[a]=c.get(a,0.0)+z
             for d in s.ex.get('decmod',()):
-                for a,z in W.facdecs()[d]['mod'].items():c[a]=c.get(a,0.0)+z
+                for a,z in W.decof(d)['mod'].items():c[a]=c.get(a,0.0)+(z(Fr(s)) if callable(z) else z)
             c['_']=1.0
         t=c.get(name,0.0);D=s.ex['dyn']
         if D:
@@ -608,7 +612,7 @@ class World(Lang):
             if v in('yes','no'):return lambda f:(f.s is not None)==(v=='yes')
             q=W.scopeof(v);return lambda f:v in alive or bool(q and q(f))
         T('country_exists',cexists)
-        T('state',lambda o,v,c:(lambda f:f.s.id==-int(v)));T('is_coastal',lambda o,v,c:(lambda f:True))
+        T('state',lambda o,v,c:(lambda f:f.s.id==-int(v)));T('is_coastal',lambda o,v,c:(lambda f:(f.s.id in W.coastset())==(v=='yes')))
         T('is_in_home_area',lambda o,v,c:(lambda f:v=='yes'));T('impassable',lambda o,v,c:(lambda f:v=='no'))
         def fbs(o,v,c):
             d={a:(op,z) for a,op,z in v};b=d['building'][1];op,n=d.get('size',('>','0'));g=W.val(n,c);cons=d.get('include_constructions',('','no'))[1]=='yes'
@@ -703,7 +707,7 @@ class World(Lang):
                 elif m=='MD_incoming_protest_movement' and W.pmday is not None:W.pmday+=g(f)
             return h
         F('add_days_mission_timeout',addt)
-        F('activate_decision',lambda o,v,c:(lambda f:W.imfask(f) if v=='bankruptcy_seek_bailout_from_imf' else W.imfloan(f) if v=='bankruptcy_cheap_loans_from_imf' else W.bailask(f,v) if v in W.BAIL else W.facdecide(f.s,v) if v in W.facdecs() else (f.s.ex['decisions'].add(v),W.decq.append((W.day+90,f.s,v)))));F('remove_decision',lambda o,v,c:(lambda f:f.s.ex['decisions'].discard(v)))
+        F('activate_decision',lambda o,v,c:(lambda f:W.imfask(f) if v=='bankruptcy_seek_bailout_from_imf' else W.imfloan(f) if v=='bankruptcy_cheap_loans_from_imf' else W.bailask(f,v) if v in W.BAIL else W.facdecide(f.s,v) if v in W.facdecs() or W.natdec(v) else (f.s.ex['decisions'].add(v),W.decq.append((W.day+90,f.s,v)))));F('remove_decision',lambda o,v,c:(lambda f:f.s.ex['decisions'].discard(v)))
         def csp(o,v,c):
             n=(v if isinstance(v,str) else {a:z for a,_,z in v}.get('project','')).replace('sp:','')
             def h(f):
@@ -726,7 +730,7 @@ class World(Lang):
                         if W.free(f.s,b,True)<=0:W.warn['overfull '+b]+=1
                         f.s.ex['q'].append(b);W.queue.append([f.s,b,0.0]);W.ordered[b]+=1
             return h
-        W.decq=[];W.queue=[];W.ordered=collections.Counter();W.built=collections.Counter()
+        W.natl={};W.decq=[];W.queue=[];W.ordered=collections.Counter();W.built=collections.Counter()
         F('add_building_construction',abc)
         F('add_extra_state_shared_building_slots',lambda o,v,c:(lambda f,g=W.val(v,c):f.s.ex.__setitem__('extra',f.s.ex['extra']+int(g(f)))))
         F('add_resource',lambda o,v,c:None)
@@ -928,15 +932,41 @@ class World(Lang):
         for n,d in World.FACDEC.items():
             if 'fds_'+n not in W.E:W.E['fds_'+n]=(d['start'],{});W.E['fde_'+n]=(d['end'],{})
         return World.FACDEC
+    NATDEC={}
+    def natdec(W,n):
+        """any other decision without a target, straight from Millennium Dawn's files: price, duration, modifiers, start and end effect"""
+        k=(W.root,n)
+        if k not in World.NATDEC:
+            import aidec
+            d=aidec.load(W.root)[0].get(n)
+            if d is None:World.NATDEC[k]=None
+            else:
+                C=d['_C'];K={**W.consts,**C};L=lambda b:b if isinstance(b,list) else [];cat=aidec.load(W.root)[1].get(d['_cat'],{})
+                num=lambda q:float(C[q[1:]]) if isinstance(q,str) and q.startswith('@') and q[1:] in C else float(q) if isinstance(q,str) and isnum(q) else 0.0
+                World.NATDEC[k]=dict(cost=num(d.get('cost','0')),days=num(d.get('days_remove','0')),wait=num(d.get('days_re_enable','0')),once=d.get('fire_only_once')=='yes',raw=[(a,z) for a,_,z in L(d.get('modifier')) if isinstance(z,str)],C=C,
+                    start=L(d.get('complete_effect')),end=L(d.get('remove_effect')),visible=L(cat.get('visible'))+L(d.get('visible')),available=L(cat.get('available'))+L(d.get('available'))+L(d.get('custom_cost_trigger')))
+        d=World.NATDEC[k]
+        if d and 'fds_'+n not in W.E:
+            W.E['fds_'+n]=(d['start'],d['C']);W.E['fde_'+n]=(d['end'],d['C'])
+        return d
+    def decof(W,n):
+        q=W.facdecs()
+        if n in q:return q[n]
+        if n not in W.natl:
+            d=W.natdec(n);K={**W.consts,**d['C']};W.natl[n]=dict(d,mod={a:(float(z) if isnum(z) else W.val(z,K)) for a,z in d['raw']})
+        return W.natl[n]
     facn=None
     def facdecide(W,s,n):
-        d=W.facdecs()[n]
+        d=W.decof(n)
         if W.facn is None:W.facn=collections.Counter();W.facwait={}
-        if not W.trig(d['visible'],W.consts)(Fr(s)) or not W.trig(d['available'],W.consts)(Fr(s)):W.warn['decision not visible: '+n]+=1
+        K={**W.consts,**d.get('C',{})}
+        if not W.trig(d['visible'],K)(Fr(s)) or not W.trig(d['available'],K)(Fr(s)):W.warn['decision not visible: '+n]+=1
+        if d.get('once') and n in s.ex.setdefault('decdone',set()):W.warn['decision done twice: '+n]+=1
+        s.ex.setdefault('decdone',set()).add(n)
         if W.facwait.get((id(s),n),0)>W.day:W.warn['decision still waiting: '+n]+=1
         W.facwait[id(s),n]=W.day+d['days']+d['wait'];W.facn[n]+=1
         W.run('fds_'+n,s)
-        if d['days']:s.ex['decisions'].add(n);s.ex.setdefault('decmod',[]).append(n);W.decq.append((W.day+d['days'],s,n));W.mdirty=True
+        if d['days']:s.ex['decisions'].add(n);s.ex.setdefault('decmod',[]).append(n);W.decq.append((W.day+d['days'] if d['days']>0 else 1e9,s,n));W.mdirty=True
         else:W.run('fde_'+n,s)
     def facend(W,s,n):
         if n in s.ex.get('decmod',()):s.ex['decmod'].remove(n)
@@ -1220,6 +1250,7 @@ class World(Lang):
                 W.tmp.clear()
                 try:W.run(n,me)
                 except Exception as e:W.warn[f'{n}: {type(e).__name__} {str(e)[:80]}']+=1;W.nomonth.add(n) if W.warn[f'{n}: {type(e).__name__} {str(e)[:80]}']>3 else None
+        if 'child_soldiers' in me.ex['ideas'] and me.v.get('child_soldiers_recruitment'):me.v['child_soldiers']=max(0.0,me.v.get('child_soldiers',0.0)+me.v['child_soldiers_recruitment'])
         if W.R.get('fdi2'):                 # default game rule: own influence grows by .05 % a month
             W.tmp.clear();W.tmp['percent_change']=(.05+W.mod(me,'foreign_influence_monthly_domestic_independence_gain_modifier'))*(1+W.mod(me,'foreign_influence_monthly_domestic_independence_gain_factor'));W.run('change_domestic_influence_percentage',me);W.tmp.clear()
         # population
@@ -1302,7 +1333,7 @@ class World(Lang):
             if d<=W.day:W.remidea(me,i);me.ex['timed'].pop(i)
         for q in [q for q in W.decq if q[0]<=W.day]:
             W.decq.remove(q);q[1].ex['decisions'].discard(q[2])
-            if q[2] in W.facdecs():W.facend(q[1],q[2]);continue
+            if q[2] in W.facdecs() or W.natdec(q[2]):W.facend(q[1],q[2]);continue
             if q[2] in('gdp_gain_slot','gdp_c_gain_slot'):
                 if W.R['clock']:W.tmp.clear();W.run('dec_'+q[2],q[1]);continue
                 n='next_slot_from_gdp'+('_c' if '_c_' in q[2] else '');q[1].v[n]=q[1].v.get(n,1)+1;q[1].ex['slots']+=1

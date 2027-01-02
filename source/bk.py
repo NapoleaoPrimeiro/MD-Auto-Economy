@@ -22,7 +22,9 @@ def one(a):
     finally:run10.loadmod=ld
 if __name__=='__main__':
     t=time.time();mod=None if sys.argv[1]=='none' else sys.argv[1];yr=float(sys.argv[2]);G=json.load(open(HERE+'gdp0.json'));T=list(G) if sys.argv[3]=='all' else sys.argv[3].split(',')
-    with Pool(4,maxtasksperchild=12) as p:R=list(p.imap_unordered(one,[(x,yr,mod) for x in sorted(T,key=lambda t:-G.get(t,[0])[0])],chunksize=1))
+    from stress import prime
+    if mod:prime('md203',[mod])
+    with Pool(int(os.environ.get('MDAE_JOBS','4')),maxtasksperchild=12) as p:R=list(p.imap_unordered(one,[(x,yr,mod) for x in sorted(T,key=lambda t:-G.get(t,[0])[0])],chunksize=1))
     B=[r for r in R if r[2]];print(len(R),'countries,',len(B),'with the bankruptcy mission; leases during it:',sum(r[3].get('leases in bankruptcy',0) for r in B))
     for r in sorted(B,key=lambda r:-r[2].get('days',0)):print(f"  {r[0]} x{r[1]} {r[2]} {r[3]} debt {r[4]}% stab {r[5]} pp {r[7]} { {k:n for k,n in r[6].items() if k in('revolts','civil wars')} }")
     print('time',round(time.time()-t))

@@ -4,3 +4,10 @@ __pycache__/
 /md203
 /build/
 /data/*.jsonl
+/cw/
+/fin/
+/pwsh/
+/rl/
+/mk.log
+/smoke_*.json
+/data/eq15.log

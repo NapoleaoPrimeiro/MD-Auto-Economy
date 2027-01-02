@@ -20,6 +20,8 @@ def one(a):
         import traceback;return t,0,{},{},[],traceback.format_exc()[-400:]
 if __name__=='__main__':
     b,n,p=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);T=open('all231.txt').read().replace('\n','').replace(' ','').split(',')
+    from stress import prime
+    prime('md203',[run10.SP+f'build/{b}/MD_Auto_Economy'])
     with Pool(p,maxtasksperchild=8) as q:R=q.map(one,[(b,t,n) for t in T],1)
     json.dump(R,open(f'smoke_{b}.json','w'));U=collections.Counter();w=collections.Counter()
     for r in R:U.update(r[2]);w.update(r[3])
